@@ -9,7 +9,6 @@ import EditProfileModal from '@/components/profile/EditProfileModal';
 import ProfilePreviewModal from '@/components/profile/ProfilePreviewModal';
 import FreelancerFAQManager from '@/components/faq/FreelancerFAQManager';
 import { supabase } from '@/integrations/supabase/client';
-import FreelancerProfileCard from '@/components/profile/FreelancerProfileCard';
 import PortfolioManager from '@/components/profile/PortfolioManager';
 import { FREELANCER_PUBLIC_COLUMNS } from '@/lib/freelancerEarnings';
 import CopyLinkButton from '@/components/common/CopyLinkButton';
@@ -72,7 +71,7 @@ const FreelancerProfile = () => {
 
   return (
     <div className="min-h-screen bg-muted/30 p-3 sm:p-6">
-      <div className="mx-auto max-w-6xl px-1 sm:px-4 lg:px-8">
+      <div className="mx-auto max-w-[1500px] px-1 sm:px-4 lg:px-6">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground">My Profile</h1>
@@ -170,6 +169,12 @@ const FreelancerProfile = () => {
 
           </aside>
           <div className="grid min-w-0 gap-5">
+          {/* Feedback Display */}
+          <FeedbackDisplay
+            freelancerUserId={userId}
+            freelancerId={freelancerData?.id}
+            averageRating={averageRating}
+          />
           {/* About Section */}
           <Card>
             <CardHeader>
@@ -188,6 +193,7 @@ const FreelancerProfile = () => {
             </CardContent>
           </Card>
 
+          <div className="grid gap-5 2xl:grid-cols-2 2xl:items-start">
           {/* FAQ Manager */}
           {freelancerData?.id && (
             <FreelancerFAQManager freelancerId={freelancerData.id} />
@@ -197,22 +203,8 @@ const FreelancerProfile = () => {
           {freelancerData?.id && freelancerData.is_verified && (
             <PortfolioManager freelancerId={freelancerData.id} isVerified={true} />
           )}
+          </div>
 
-
-          {/* Public preview — exactly what buyers see */}
-          {freelancerData?.id && (
-            <Card>
-              <CardHeader><CardTitle className="text-lg sm:text-xl flex items-center gap-2"><Eye className="w-5 h-5" /> Public Profile Preview</CardTitle></CardHeader>
-              <CardContent><FreelancerProfileCard freelancerId={freelancerData.id} /></CardContent>
-            </Card>
-          )}
-
-          {/* Feedback Display */}
-          <FeedbackDisplay
-            freelancerUserId={userId}
-            freelancerId={freelancerData?.id}
-            averageRating={averageRating}
-          />
           </div>
         </div>
       </div>
