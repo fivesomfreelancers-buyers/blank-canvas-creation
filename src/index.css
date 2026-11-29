@@ -804,3 +804,11 @@
 .academy-classroom .lk-chat-entry .lk-message-body { color: #f1f5f9; }
 .academy-classroom .lk-video-conference, .academy-classroom .lk-video-conference-inner { min-height: 0; }
 .academy-classroom .lk-grid-layout, .academy-classroom .lk-focus-layout { overflow: hidden; }
+
+@media (min-width: 1024px) {
+  .dash-tab-on { position: relative; }
+  .dash-tab-on::before, .dash-tab-on::after { content: ''; position: absolute; right: 0; width: 1.25rem; height: 1.25rem; pointer-events: none; }
+  .dash-tab-on::before { top: -1.25rem; background: radial-gradient(circle at 0 0, transparent 1.25rem, hsl(var(--card)) 1.3rem); }
+  .dash-tab-on::after { bottom: -1.25rem; background: radial-gradient(circle at 0 100%, transparent 1.25rem, hsl(var(--card)) 1.3rem); }
+}
+.dark .brand-wordmark { color: hsl(0 0% 100%); }

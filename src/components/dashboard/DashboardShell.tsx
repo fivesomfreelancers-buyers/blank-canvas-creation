@@ -34,7 +34,7 @@ const NavList = ({ items, active, onSelect }: Pick<Props, 'items' | 'active' | '
         aria-current={on ? 'page' : undefined}
         onClick={() => onSelect(item.key)}
         className={`group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition-all duration-200 ${
-          on ? 'bg-card font-semibold text-primary shadow-md hover:bg-card hover:text-primary lg:-mr-3 lg:rounded-r-none' : 'text-primary-foreground/80 hover:translate-x-1 hover:bg-primary-foreground/15 hover:text-primary-foreground'
+          on ? 'bg-card font-semibold text-primary shadow-md hover:bg-card hover:text-primary lg:-mr-3 lg:w-[calc(100%+0.75rem)] lg:rounded-r-none lg:shadow-none dash-tab-on' : 'text-primary-foreground/80 hover:translate-x-1 hover:bg-primary-foreground/15 hover:text-primary-foreground'
         }`}
       >
         <item.icon className="h-4 w-4 shrink-0" />
