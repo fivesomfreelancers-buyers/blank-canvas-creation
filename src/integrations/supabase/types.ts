@@ -53,6 +53,36 @@ export type Database = {
         }
         Relationships: []
       }
+      academy_calendar_notes: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          instructor_id: string
+          note_date: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          instructor_id: string
+          note_date: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          instructor_id?: string
+          note_date?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       academy_community_posts: {
         Row: {
           author_id: string
@@ -173,6 +203,168 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "academy_enrollments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "academy_courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_exam_answers: {
+        Row: {
+          answer_index: number
+          created_at: string
+          game_id: string
+          points: number
+          question_index: number
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          answer_index: number
+          created_at?: string
+          game_id: string
+          points: number
+          question_index: number
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          answer_index?: number
+          created_at?: string
+          game_id?: string
+          points?: number
+          question_index?: number
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_exam_answers_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "academy_exam_games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_exam_games: {
+        Row: {
+          course_id: string
+          created_at: string
+          exam_id: string
+          id: string
+          instructor_id: string
+          opened_at: string | null
+          phase: string
+          question_index: number
+          questions: Json
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          exam_id: string
+          id?: string
+          instructor_id: string
+          opened_at?: string | null
+          phase?: string
+          question_index?: number
+          questions: Json
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          exam_id?: string
+          id?: string
+          instructor_id?: string
+          opened_at?: string | null
+          phase?: string
+          question_index?: number
+          questions?: Json
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_exam_games_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "academy_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_exam_games_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "academy_exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_exam_players: {
+        Row: {
+          created_at: string
+          display_name: string
+          game_id: string
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name: string
+          game_id: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          game_id?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_exam_players_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "academy_exam_games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_exams: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          questions: Json
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          questions?: Json
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          questions?: Json
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_exams_course_id_fkey"
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "academy_courses"
@@ -3224,6 +3416,36 @@ export type Database = {
           student_id: string
         }[]
       }
+      academy_exam_answer: {
+        Args: { _answer: number; _game: string; _index: number }
+        Returns: number
+      }
+      academy_exam_control: {
+        Args: { _action: string; _game: string }
+        Returns: undefined
+      }
+      academy_exam_course_games: {
+        Args: { _course: string }
+        Returns: {
+          created_at: string
+          id: string
+          phase: string
+          title: string
+        }[]
+      }
+      academy_exam_join: { Args: { _game: string }; Returns: undefined }
+      academy_exam_question_limit: { Args: { _plan: string }; Returns: number }
+      academy_exam_save: {
+        Args: {
+          _course: string
+          _id?: string
+          _questions: Json
+          _title: string
+        }
+        Returns: string
+      }
+      academy_exam_start: { Args: { _exam: string }; Returns: string }
+      academy_exam_state: { Args: { _game: string }; Returns: Json }
       academy_has_access: { Args: { _lesson: string }; Returns: boolean }
       academy_post_live_announcement: {
         Args: { _body: string; _session: string }
