@@ -171,7 +171,7 @@ const BuyerDashboard = () => {
                     <AvatarFallback className="text-lg">{initials}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-1">Welcome back, {profile?.full_name || 'Buyer'}! 👋</h1>
+                    <h2 className="text-lg font-semibold mb-0.5">{profile?.full_name || 'Buyer'}</h2>
                     <p className="text-muted-foreground text-sm sm:text-base">
                       {profile?.email}{profile?.location ? ` · ${profile.location}` : ''}
                     </p>

@@ -275,7 +275,7 @@ const FreelancerDashboard = () => {
           <div className="space-y-6">
             <SomAdSlot placement="dashboard_banner" viewerRole="freelancer" className="rounded-lg overflow-hidden">
               <div className="p-1">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-1 inline-flex items-center gap-2">Welcome back, {userProfile?.full_name?.split(' ')[0] || 'Freelancer'}{isVerified && <VerifiedBadge size="lg" />}! 👋</h1>
+                <h2 className="text-lg font-semibold mb-0.5 inline-flex items-center gap-2">{userProfile?.full_name?.split(' ')[0] || 'Freelancer'}{isVerified && <VerifiedBadge size="lg" />}</h2>
                 <p className="text-muted-foreground text-sm sm:text-base">Here is what is happening with your work today.</p>
               </div>
             </SomAdSlot>
