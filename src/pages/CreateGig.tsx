@@ -384,12 +384,12 @@ const CreateGig = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center gap-4 px-3 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6">
           <Link to="/freelancer/gigs" aria-label="Back to My Gigs" className="shrink-0 rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><ArrowLeft className="h-4 w-4" /></Link>
-          <div className="overflow-x-auto"><StepIndicator currentStep={currentStep} steps={steps} /></div>
+          <StepIndicator currentStep={currentStep} steps={steps} />
         </div>
       </div>
-      <div className="mx-auto max-w-5xl px-3 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">
         <div className="mb-5">
           <h1 className="text-xl font-bold text-foreground sm:text-2xl">{isEditMode ? 'Edit Gig' : 'Create New Gig'}</h1>
           <p className="text-sm text-muted-foreground">Step {currentStep} of {steps.length} · {steps[currentStep - 1].title}</p>

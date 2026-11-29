@@ -1,10 +1,9 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { FileText, Tag, ArrowRight, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { GigData } from '../../pages/CreateGig';
 import { CATEGORIES, getCategoryBySlug } from '@/lib/categories';
 
@@ -16,140 +15,94 @@ interface GigOverviewProps {
   isLastStep?: boolean;
 }
 
+const FormRow = ({ children, title, description, htmlFor }: { children: React.ReactNode; title: string; description: string; htmlFor?: string }) => (
+  <div className="grid gap-3 border-b border-border pb-7 md:grid-cols-[190px_minmax(0,1fr)] md:gap-8">
+    <div>
+      <Label htmlFor={htmlFor} className="text-base font-semibold text-foreground">{title}</Label>
+      <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
+    </div>
+    <div className="min-w-0">{children}</div>
+  </div>
+);
+
+const selectClass = 'h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring';
+
 const GigOverview = ({ gigData, updateGigData, onNext }: GigOverviewProps) => {
   const [newTag, setNewTag] = useState('');
   const activeCategory = getCategoryBySlug(gigData.category);
 
   const addTag = () => {
-    if (newTag.trim() && gigData.tags.length < 5 && !gigData.tags.includes(newTag.trim())) {
-      updateGigData({ tags: [...gigData.tags, newTag.trim()] });
+    const tag = newTag.trim();
+    if (tag && gigData.tags.length < 5 && !gigData.tags.includes(tag)) {
+      updateGigData({ tags: [...gigData.tags, tag] });
       setNewTag('');
     }
   };
 
-  const removeTag = (tagToRemove: string) => {
-    updateGigData({ tags: gigData.tags.filter(tag => tag !== tagToRemove) });
-  };
-
-  const handleNext = () => {
-    if (gigData.title && gigData.category && gigData.subcategory && gigData.tags.length >= 3) {
-      onNext();
-    }
-  };
-
-  const isValid = gigData.title && gigData.category && gigData.subcategory && gigData.tags.length >= 3;
+  const isValid = Boolean(gigData.title.trim() && gigData.category && gigData.subcategory && gigData.tags.length >= 3);
 
   return (
-    <div className="space-y-8">
-      <div className="mb-6 border-b border-border pb-4">
-        <h2 className="text-xl font-semibold text-foreground mb-1">Gig Overview</h2>
-        <p className="text-muted-foreground">Tell us about the service you want to offer</p>
-      </div>
-
-      {/* Gig Title */}
+    <div className="space-y-7">
       <div>
-        <Label htmlFor="title" className="text-foreground font-medium text-lg">Gig Title *</Label>
-        <p className="text-sm text-muted-foreground mb-2">Create a catchy title that clearly describes your service</p>
-        <div className="relative">
-          <FileText className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
-          <Input
-            id="title"
-            value={gigData.title}
-            onChange={(e) => updateGigData({ title: e.target.value })}
-            className="pl-10 h-12 bg-muted/50 border-border"
-            placeholder="I will design a professional modern logo"
-            maxLength={80}
-          />
-        </div>
-        <div className="text-right text-xs text-muted-foreground mt-1">
-          {gigData.title.length}/80 characters
-        </div>
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">Gig overview</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Start with the service buyers will see in search.</p>
       </div>
 
-      {/* Category */}
-      <div>
-        <Label htmlFor="category" className="text-foreground font-medium text-lg">Category *</Label>
-        <select
-          id="category"
-          value={gigData.category}
-          onChange={(e) => updateGigData({ category: e.target.value, subcategory: '' })}
-          className="mt-2 w-full h-12 px-3 bg-background text-foreground border border-border rounded-md focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
-        >
-          <option value="">Select your service category</option>
-          {CATEGORIES.map(cat => (
-            <option key={cat.slug} value={cat.slug}>{cat.name}</option>
-          ))}
-        </select>
-      </div>
+      <FormRow title="Gig title *" htmlFor="title" description="Write a clear title with the words buyers are most likely to search for.">
+        <Input
+          id="title"
+          value={gigData.title}
+          onChange={(e) => updateGigData({ title: e.target.value })}
+          className="h-20 items-start pb-8 pt-3 text-base"
+          placeholder="I will design a professional modern logo"
+          maxLength={80}
+        />
+        <p className="-mt-7 pr-3 text-right text-xs text-muted-foreground">{gigData.title.length} / 80 max</p>
+      </FormRow>
 
-      {/* Subcategory */}
-      {gigData.category && (
-        <div>
-          <Label htmlFor="subcategory" className="text-foreground font-medium text-lg">Subcategory *</Label>
-          <select
-            id="subcategory"
-            value={gigData.subcategory}
-            onChange={(e) => updateGigData({ subcategory: e.target.value })}
-            className="mt-2 w-full h-12 px-3 bg-background text-foreground border border-border rounded-md focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
-          >
-            <option value="">Select subcategory</option>
-            {activeCategory?.subcategories.map(subcat => (
-              <option key={subcat.slug} value={subcat.slug}>{subcat.name}</option>
-            ))}
+      <FormRow title="Category *" htmlFor="category" description="Choose the category and subcategory that best match your service.">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <select id="category" value={gigData.category} onChange={(e) => updateGigData({ category: e.target.value, subcategory: '' })} className={selectClass} aria-label="Service category">
+            <option value="">Select a category</option>
+            {CATEGORIES.map((cat) => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
+          </select>
+          <select id="subcategory" value={gigData.subcategory} onChange={(e) => updateGigData({ subcategory: e.target.value })} className={selectClass} disabled={!gigData.category} aria-label="Service subcategory">
+            <option value="">Select a subcategory</option>
+            {activeCategory?.subcategories.map((subcat) => <option key={subcat.slug} value={subcat.slug}>{subcat.name}</option>)}
           </select>
         </div>
-      )}
+      </FormRow>
 
-      {/* Tags */}
-      <div>
-        <Label className="text-foreground font-medium text-lg">Tags * (3-5 required)</Label>
-        <p className="text-sm text-muted-foreground mb-2">Add relevant keywords to help buyers find your gig</p>
-        
-        <div className="flex flex-wrap gap-2 mb-3">
-          {gigData.tags.map((tag, index) => (
-            <Badge key={index} variant="secondary" className="flex items-center space-x-1">
-              <span>{tag}</span>
-              <X 
-                className="w-3 h-3 cursor-pointer hover:text-red-500" 
-                onClick={() => removeTag(tag)}
-              />
-            </Badge>
-          ))}
+      <FormRow title="Search tags *" description="Add 3–5 relevant keywords so the right buyers can find your Gig.">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Input
+            value={newTag}
+            onChange={(e) => setNewTag(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
+            className="h-11 flex-1"
+            placeholder="Type a keyword and press Enter"
+            maxLength={20}
+            disabled={gigData.tags.length >= 5}
+            aria-label="New search tag"
+          />
+          <Button type="button" variant="outline" onClick={addTag} disabled={!newTag.trim() || gigData.tags.length >= 5} className="h-11">Add tag</Button>
         </div>
-
-        {gigData.tags.length < 5 && (
-          <div className="flex space-x-2">
-            <div className="relative flex-1">
-              <Tag className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
-              <Input
-                value={newTag}
-                onChange={(e) => setNewTag(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && addTag()}
-                className="pl-10 h-12 bg-muted/50 border-border"
-                placeholder="Type a tag and press Enter"
-                maxLength={20}
-              />
-            </div>
-            <Button onClick={addTag} disabled={!newTag.trim()}>
-              Add Tag
-            </Button>
+        {gigData.tags.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {gigData.tags.map((tag) => (
+              <Badge key={tag} variant="secondary" className="gap-1.5 px-3 py-1.5">
+                {tag}
+                <button type="button" onClick={() => updateGigData({ tags: gigData.tags.filter((item) => item !== tag) })} aria-label={`Remove ${tag}`} className="rounded-full hover:text-destructive"><X className="h-3 w-3" /></button>
+              </Badge>
+            ))}
           </div>
         )}
-        
-        <p className="text-xs text-muted-foreground mt-1">
-          {gigData.tags.length}/5 tags added {gigData.tags.length < 3 && `(${3 - gigData.tags.length} more required)`}
-        </p>
-      </div>
+        <p className="mt-2 text-xs text-muted-foreground">{gigData.tags.length}/5 added{gigData.tags.length < 3 ? ` · ${3 - gigData.tags.length} more required` : ''}</p>
+      </FormRow>
 
-      {/* Next Button */}
-      <div className="flex justify-end pt-6 border-t border-border">
-        <Button
-          onClick={handleNext}
-          disabled={!isValid}
-          className="flex items-center space-x-2 bg-cyan-500 hover:bg-cyan-600"
-        >
-          <span>Next: Pricing Packages</span>
-          <ArrowRight className="w-4 h-4" />
+      <div className="flex justify-end pt-1">
+        <Button onClick={onNext} disabled={!isValid} className="w-full gap-2 sm:w-auto">
+          Save & continue <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
     </div>
