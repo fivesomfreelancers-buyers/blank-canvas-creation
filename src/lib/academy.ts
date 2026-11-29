@@ -6,7 +6,7 @@ export const ACADEMY_PLANS = {
   golden: { name: 'Golden', price: 5, firstMonth: 1, courses: 1, liveDays: 1,
     features: ['Student Dashboard', '1 live teaching session per week', 'Dedicated Course Community Group', 'Publish 1 course', 'Upload and manage lessons', 'Manage enrolled students', 'Student questions and discussions'] },
   platinum: { name: 'Platinum', price: 20, firstMonth: 10, courses: 3, liveDays: 3,
-    features: ['Student Dashboard', '3 live teaching days per week', 'Dedicated Course Community Group', 'Voice Chat Community Group', 'Publish up to 3 courses', 'Upload and manage lessons for all courses', 'Manage enrolled students', 'Expanded teaching and community features'] },
+    features: ['Student Dashboard', '3 live sessions per week (up to 10 students each)', 'Dedicated Course Community Group', 'Voice Chat Community Group', 'Publish up to 3 courses', 'Upload and manage lessons for all courses', 'Manage enrolled students', 'Expanded teaching and community features'] },
 } as const;
 export type AcademyPlan = keyof typeof ACADEMY_PLANS;
 

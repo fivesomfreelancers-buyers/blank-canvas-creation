@@ -25,3 +25,4 @@
 - The classroom function owns its Deno dependency configuration so server SDK tests resolve independently of frontend packages.
 - Enrolled students access course community through the same RLS-protected posts as Instructor Studio; never expose community posts on public course previews.
 - Marketplace presentation shares semantic theme tokens and existing cards; dashboard activity derives from live order counts, and gig confirmations appear only after the existing persisted-state check.
+- Academy live sessions are invite-only: up to 10 enrolled students per session via academy_set_live_invites RPC, weekly limits (Golden 1, Platinum 3, UTC Monday reset) in the schedule trigger, and the classroom function checks invites, so limits cannot be bypassed in the browser.

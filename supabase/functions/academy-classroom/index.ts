@@ -25,6 +25,8 @@ Deno.serve(async req => {
   if(!host){
    const {data:en}=await admin.from('academy_enrollments').select('id').eq('course_id',s.course_id).eq('student_id',uid).maybeSingle();
    if(!mayEnterClassroom(host,Boolean(en),s.academy_courses?.status==='published',false)) return reply({error:'Only the course instructor and enrolled students can enter.'},403);
+   const {data:inv}=await admin.from('academy_live_invites').select('id').eq('session_id',s.id).eq('student_id',uid).maybeSingle();
+   if(!inv) return reply({error:'Only students invited to this live session can enter.'},403);
   }
   const {data:record}=await admin.from('academy_live_attendance').select('removed').eq('session_id',s.id).eq('user_id',uid).maybeSingle();
   if(record?.removed && !host) return reply({error:'You have been removed from this classroom.'},403);

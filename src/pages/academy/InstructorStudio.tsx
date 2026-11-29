@@ -13,6 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, Trash2, Video, MessagesSquare, LayoutGrid, GraduationCap, ChevronDown, Users, Crown, BookOpen, FilePlus2, Layers, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
+import LiveCenter from '@/components/academy/LiveCenter';
 import { ACADEMY_PLANS, courseLimit, db, uploadAcademyFile, uploadPublicCourseMedia, videoDurationSeconds } from '@/lib/academy';
 
 const emptyCourse = { title: '', short_description: '', description: '', category: '', language: 'English', level: 'Beginner', price: '0', duration: '', objectives: '', requirements: '' };
@@ -131,12 +132,12 @@ const InstructorStudio = () => {
       { key: 'published', title: 'Published', count: by(['published']).length },
       { key: 'rejected', title: 'Rejected', count: by(['rejected']).length } ] },
     { key: 'content', title: 'Course Content', icon: Layers },
-    { key: 'live', title: 'Live Classes', icon: Video },
+    { key: 'live', title: 'Live Management Center', icon: Video },
     { key: 'community', title: 'Community', icon: MessagesSquare },
     { key: 'students', title: 'Students', icon: Users },
     { key: 'plan', title: 'Subscription & Plan', icon: Crown },
   ];
-  const titles: Record<string, string> = { overview: 'Overview', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', students: 'Students', live: 'Live Classes', community: 'Community', plan: 'Subscription & Plan' };
+  const titles: Record<string, string> = { overview: 'Overview', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', students: 'Students', live: 'Live Management Center', community: 'Community', plan: 'Subscription & Plan' };
 
   const sidebar = (<aside className="lg:w-64 shrink-0 rounded-3xl border border-border bg-card p-3 lg:sticky lg:top-24 self-start">
     <p className="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Instructor Studio</p>
@@ -219,27 +220,14 @@ const InstructorStudio = () => {
       <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Course List</h2><Button onClick={() => setView('create')}><FilePlus2 className="h-4 w-4" /> New course</Button></div>{table(courses)}</div>),
     all: table(courses), draft: table(by(['draft', 'changes_requested', 'unpublished'])), pending: table(by(['pending_review'])), published: table(by(['published'])), rejected: table(by(['rejected'])),
     create, content,
-    live: (<div className="space-y-5"><div className="rounded-2xl border border-border bg-card p-5 space-y-4"><h2 className="text-lg font-bold">Schedule a live class</h2><div className="grid sm:grid-cols-2 gap-3">
-      <div className="space-y-1.5"><Label>Course *</Label><select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={lvf.course_id} onChange={(e) => setLvf({ ...lvf, course_id: e.target.value })}><option value="">Choose course</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></div>
-      <div className="space-y-1.5"><Label>Title *</Label><Input value={lvf.title} onChange={(e) => setLvf({ ...lvf, title: e.target.value })} /></div>
-      <div className="space-y-1.5"><Label>Date & time *</Label><Input type="datetime-local" value={lvf.starts_at} onChange={(e) => setLvf({ ...lvf, starts_at: e.target.value })} /></div>
-      <div className="space-y-1.5"><Label>Duration (minutes)</Label><Input type="number" value={lvf.duration} onChange={(e) => setLvf({ ...lvf, duration: e.target.value })} /></div>
-      
-      <div className="space-y-1.5 sm:col-span-2"><Label>Notes for students</Label><Textarea rows={2} value={lvf.notes} onChange={(e) => setLvf({ ...lvf, notes: e.target.value })} /></div></div>
-      <p className="text-xs text-muted-foreground">{p?.name} plan: {p?.liveDays} live day(s) per week.</p><Button onClick={addLive}>Schedule class</Button></div>
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">{lives.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">No live classes scheduled.</p> : lives.map((l) => (<div key={l.id} className="flex flex-wrap items-center gap-3 border-b border-border p-4 last:border-0">
-        <div className="flex-1 min-w-0"><p className="font-semibold">{l.title}</p><p className="text-xs text-muted-foreground">{courses.find((c) => c.id === l.course_id)?.title} · {new Date(l.starts_at).toLocaleString()} · {l.duration_minutes} min</p></div>
-        <Badge variant={l.status === 'live' ? 'default' : 'secondary'}>{l.status === 'live' ? 'Live now' : l.status === 'ended' ? 'Ended' : l.status === 'cancelled' ? 'Cancelled' : 'Upcoming'}</Badge>
-        {!['ended','cancelled'].includes(l.status) && <Button size="sm" asChild><Link to={`/academy/classroom/${l.id}`}>{l.status === 'live' ? 'Open classroom' : 'Start live class'}</Link></Button>}
-        {l.status === 'scheduled' && <Button size="sm" variant="outline" onClick={async()=>{const {error}=await db.from('academy_live_sessions').update({status:'cancelled'}).eq('id',l.id); if(error) toast.error(error.message); else loadLives();}}>Cancel</Button>}
-        </div>))}</div></div>),
+    live: user ? <LiveCenter userId={user.id} plan={plan} courses={courses} /> : null,
     community: (<div className="rounded-2xl border border-border bg-card p-5 space-y-4">
       <div className="flex flex-wrap gap-2">{courses.length === 0 ? <p className="text-sm text-muted-foreground">Create a course first.</p> : courses.map((c) => <Button key={c.id} size="sm" variant={cc === c.id ? 'default' : 'outline'} onClick={() => loadPosts(c.id)}>{c.title}</Button>)}</div>
       {cc && (<><div className="flex gap-2"><Textarea rows={2} placeholder="Post an announcement or answer students…" value={post} onChange={(e) => setPost(e.target.value)} /><Button onClick={addPost}>Post</Button></div>
       <div className="space-y-2">{posts.length === 0 ? <p className="text-sm text-muted-foreground">No posts yet.</p> : posts.map((x) => (<div key={x.id} className="rounded-xl border border-border p-3"><div className="flex justify-between text-xs text-muted-foreground"><span>{x.author_id === user?.id ? 'You (instructor)' : 'Student'} · {new Date(x.created_at).toLocaleString()}</span><button onClick={async () => { await db.from('academy_community_posts').delete().eq('id', x.id); loadPosts(cc); }}>Delete</button></div><p className="mt-1 whitespace-pre-wrap text-sm">{x.body}</p></div>))}</div></>)}
     </div>),
     students: (<div className="overflow-hidden rounded-2xl border border-border bg-card"><table className="w-full text-sm"><thead className="bg-muted/50 text-left text-muted-foreground"><tr><th className="p-4">Course</th><th className="p-4">Enrolled students</th></tr></thead><tbody>{courses.map((c) => <tr key={c.id} className="border-t border-border"><td className="p-4 font-medium">{c.title}</td><td className="p-4">{students[c.id] ?? 0}</td></tr>)}</tbody></table>{courses.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">No students yet.</p>}</div>),
-    plan: (<div className="grid gap-4 sm:grid-cols-3">{stat('Current plan', p.name, Crown)}{stat('Courses used', `${used}/${limit}`, GraduationCap)}{stat('Live days / week', p.liveDays, Users)}</div>),
+    plan: (<div className="grid gap-4 sm:grid-cols-3">{stat('Current plan', p.name, Crown)}{stat('Courses used', `${used}/${limit}`, GraduationCap)}{stat('Live sessions / week', p.liveDays, Users)}</div>),
   };
 
   return shell(<div className="flex flex-col gap-6 lg:flex-row">
