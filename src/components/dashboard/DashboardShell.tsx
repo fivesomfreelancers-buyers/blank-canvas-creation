@@ -34,7 +34,7 @@ const NavList = ({ items, active, onSelect }: Pick<Props, 'items' | 'active' | '
         aria-current={on ? 'page' : undefined}
         onClick={() => onSelect(item.key)}
         className={`group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition-all duration-200 ${
-          on ? 'bg-card font-semibold text-primary shadow-md hover:bg-card hover:text-primary lg:-mr-3 lg:w-[calc(100%+0.75rem)] lg:rounded-r-none lg:shadow-none dash-tab-on' : 'text-primary-foreground/80 hover:translate-x-1 hover:bg-primary-foreground/15 hover:text-primary-foreground'
+          on ? 'bg-card font-semibold text-primary shadow-md hover:bg-card hover:text-primary lg:rounded-r-none lg:shadow-none dash-tab-on' : 'text-primary-foreground/80 lg:w-[calc(100%-0.75rem)] hover:translate-x-1 hover:bg-primary-foreground/15 hover:text-primary-foreground'
         }`}
       >
         <item.icon className="h-4 w-4 shrink-0" />
@@ -71,16 +71,16 @@ const DashboardShell: React.FC<Props> = ({ items, active, onSelect, roleLabel, n
   const timeLabel = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
   const sidebar = (close?: () => void) => (
-    <div className="flex h-full flex-col bg-primary px-3 py-6 text-primary-foreground">
+    <div className="flex h-full flex-col bg-primary px-3 py-6 lg:pr-0 text-primary-foreground">
       <Link to="/" className="mb-8 flex items-center gap-2 px-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-card shadow"><img src={logo} alt="Fivesom" className="h-6 w-6 object-contain" /></span>
         <span className="text-xl font-semibold">Fivesom</span>
       </Link>
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden py-5">
         <NavList items={items} active={active} onSelect={(k) => { onSelect(k); close?.(); }} />
         {sidebarExtra && <div className="mt-6 pr-3">{sidebarExtra}</div>}
       </div>
-      <div className="mt-4 flex items-center gap-3 border-t border-primary-foreground/20 px-2 pt-5">
+      <div className="mt-4 flex items-center gap-3 lg:mr-3 border-t border-primary-foreground/20 px-2 pt-5">
         <Avatar className="h-9 w-9"><AvatarImage src={photo || undefined} className="object-cover" /><AvatarFallback className="text-xs">{initials}</AvatarFallback></Avatar>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{name}</p>
