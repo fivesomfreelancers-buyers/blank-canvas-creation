@@ -72,7 +72,7 @@ const FreelancerProfile = () => {
 
   return (
     <div className="min-h-screen bg-muted/30 p-3 sm:p-6">
-      <div className="max-w-4xl mx-auto">
+      <div className="mx-auto max-w-6xl px-1 sm:px-4 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-foreground">My Profile</h1>
@@ -97,21 +97,22 @@ const FreelancerProfile = () => {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:gap-6">
+        <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8">
+          <aside className="grid gap-5 lg:sticky lg:top-24">
           {/* Profile Header */}
           <Card>
             <CardContent className="pt-4 sm:pt-6">
-              <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:space-x-6">
-                <Avatar className="w-20 h-20 sm:w-24 sm:h-24 mx-auto sm:mx-0 flex-shrink-0">
+              <div className="flex flex-col items-center gap-4 text-center">
+                <Avatar className="w-28 h-28 ring-4 ring-primary/15 flex-shrink-0">
                   <AvatarImage src={profile?.profile_image_url || ''} className="object-cover" />
                   <AvatarFallback className="bg-primary text-primary-foreground text-xl sm:text-2xl font-bold">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex-1 text-center sm:text-left">
+                <div className="w-full">
                   <h2 className="text-xl sm:text-2xl font-bold text-foreground">{profile?.full_name || 'Your Name'}</h2>
                   <p className="text-muted-foreground mb-3 sm:mb-2 text-sm sm:text-base">{profile?.professional_title || freelancerData?.bio || 'Add your professional title'}</p>
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:space-x-4 text-xs sm:text-sm text-muted-foreground mb-4">
+                  <div className="flex flex-col gap-2 border-y border-border py-4 text-sm text-muted-foreground mb-4">
                     <div className="flex items-center justify-center sm:justify-start">
                       <MapPin className="w-4 h-4 mr-1" />
                       <span>{profile?.location || 'Add location'}</span>
@@ -121,7 +122,7 @@ const FreelancerProfile = () => {
                       <span>Member since {new Date(profile?.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
                     </div>
                   </div>
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:space-x-6">
+                  <div className="flex flex-col gap-2 text-sm">
                     {totalReviews > 0 ? (
                       <>
                         <div className="flex items-center justify-center sm:justify-start">
@@ -145,6 +146,30 @@ const FreelancerProfile = () => {
             </CardContent>
           </Card>
 
+          {/* Skills */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg sm:text-xl">Skills & Expertise</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {skills.length > 0 ? (
+                <div className="flex flex-wrap gap-2 ">
+                  {skills.map((skill: string) => (
+                    <Badge key={skill} variant="secondary" className="px-2 sm:px-3 py-1 text-xs sm:text-sm">
+                      {skill}
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-center py-8">
+                  Add your skills to help buyers find you
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          </aside>
+          <div className="grid min-w-0 gap-5">
           {/* About Section */}
           <Card>
             <CardHeader>
@@ -158,28 +183,6 @@ const FreelancerProfile = () => {
               ) : (
                 <p className="text-muted-foreground text-center py-8">
                   Add your bio to tell buyers about your experience and expertise
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Skills */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg sm:text-xl">Skills & Expertise</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {skills.length > 0 ? (
-                <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
-                  {skills.map((skill: string) => (
-                    <Badge key={skill} variant="secondary" className="px-2 sm:px-3 py-1 text-xs sm:text-sm">
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-muted-foreground text-center py-8">
-                  Add your skills to help buyers find you
                 </p>
               )}
             </CardContent>
@@ -210,6 +213,7 @@ const FreelancerProfile = () => {
             freelancerId={freelancerData?.id}
             averageRating={averageRating}
           />
+          </div>
         </div>
       </div>
 
