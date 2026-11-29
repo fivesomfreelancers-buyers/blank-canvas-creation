@@ -34,7 +34,7 @@ const NavList = ({ items, active, onSelect }: Pick<Props, 'items' | 'active' | '
         aria-current={on ? 'page' : undefined}
         onClick={() => onSelect(item.key)}
         className={`group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition-all duration-200 ${
-          on ? 'bg-primary font-semibold text-primary-foreground shadow-md shadow-primary/30 hover:bg-primary hover:text-primary-foreground' : 'text-background/70 hover:translate-x-1 hover:bg-background/10 hover:text-background'
+          on ? 'bg-card font-semibold text-primary shadow-md hover:bg-card hover:text-primary lg:-mr-3 lg:rounded-r-none' : 'text-primary-foreground/80 hover:translate-x-1 hover:bg-primary-foreground/15 hover:text-primary-foreground'
         }`}
       >
         <item.icon className="h-4 w-4 shrink-0" />
@@ -49,9 +49,9 @@ const NavList = ({ items, active, onSelect }: Pick<Props, 'items' | 'active' | '
   };
   return (
     <nav className="space-y-1">
-      <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-background/40">Menu</p>
+      <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/60">Menu</p>
       {main.map(row)}
-      {secondary.length > 0 && <p className="px-3 pb-2 pt-6 text-[11px] font-semibold uppercase tracking-wider text-background/40">Account</p>}
+      {secondary.length > 0 && <p className="px-3 pb-2 pt-6 text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/60">Account</p>}
       {secondary.map(row)}
     </nav>
   );
@@ -71,22 +71,22 @@ const DashboardShell: React.FC<Props> = ({ items, active, onSelect, roleLabel, n
   const timeLabel = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
   const sidebar = (close?: () => void) => (
-    <div className="flex h-full flex-col bg-foreground px-3 py-6 text-background">
+    <div className="flex h-full flex-col bg-primary px-3 py-6 text-primary-foreground">
       <Link to="/" className="mb-8 flex items-center gap-2 px-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-background shadow"><img src={logo} alt="Fivesom" className="h-6 w-6 object-contain" /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-card shadow"><img src={logo} alt="Fivesom" className="h-6 w-6 object-contain" /></span>
         <span className="text-xl font-semibold">Fivesom</span>
       </Link>
       <div className="flex-1 overflow-y-auto">
         <NavList items={items} active={active} onSelect={(k) => { onSelect(k); close?.(); }} />
         {sidebarExtra && <div className="mt-6 pr-3">{sidebarExtra}</div>}
       </div>
-      <div className="mt-4 flex items-center gap-3 border-t border-background/10 px-2 pt-5">
+      <div className="mt-4 flex items-center gap-3 border-t border-primary-foreground/20 px-2 pt-5">
         <Avatar className="h-9 w-9"><AvatarImage src={photo || undefined} className="object-cover" /><AvatarFallback className="text-xs">{initials}</AvatarFallback></Avatar>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{name}</p>
-          <p className="truncate text-xs text-background/60">{roleLabel}</p>
+          <p className="truncate text-xs text-primary-foreground/70">{roleLabel}</p>
         </div>
-        <Button variant="ghost" size="icon" type="button" title="Log out" aria-label="Log out" className="h-9 w-9 shrink-0 text-background/70 hover:bg-background/10 hover:text-background"
+        <Button variant="ghost" size="icon" type="button" title="Log out" aria-label="Log out" className="h-9 w-9 shrink-0 text-primary-foreground/80 hover:bg-primary-foreground/15 hover:text-primary-foreground"
           onClick={async () => { await supabase.auth.signOut(); window.location.href = '/'; }}>
           <LogOut className="h-4 w-4" />
         </Button>
@@ -95,13 +95,13 @@ const DashboardShell: React.FC<Props> = ({ items, active, onSelect, roleLabel, n
   );
 
   return (
-    <div className="dashboard-workspace min-h-screen bg-background">
+    <div className="dashboard-workspace min-h-screen bg-primary">
       <div className="flex min-h-screen">
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 p-3 lg:block"><div className="h-full overflow-hidden rounded-3xl">{sidebar()}</div></aside>
+        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 py-3 pl-3 lg:block"><div className="h-full">{sidebar()}</div></aside>
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetContent side="left" className="w-72 border-0 p-0">{sidebar(() => setMobileOpen(false))}</SheetContent>
         </Sheet>
-        <main className="min-w-0 flex-1 bg-background">
+        <main className="min-w-0 flex-1 bg-background lg:my-3 lg:mr-3 lg:overflow-hidden lg:rounded-[2rem]">
           <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-card/90 px-4 backdrop-blur sm:px-6">
             <Button variant="ghost" size="icon" type="button" className="lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
               <Menu className="h-5 w-5" />
@@ -130,7 +130,7 @@ const DashboardShell: React.FC<Props> = ({ items, active, onSelect, roleLabel, n
             </div>
           </header>
           <div className="p-4 sm:p-6 lg:p-8">
-            <section className="dash-fade mb-6 flex flex-col gap-3 rounded-3xl bg-gradient-to-r from-primary to-primary/70 p-5 text-primary-foreground shadow-lg shadow-primary/20 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            {active === 'dashboard' && <section className="dash-fade mb-6 flex flex-col gap-3 rounded-3xl bg-gradient-to-r from-primary to-primary/70 p-5 text-primary-foreground shadow-lg shadow-primary/20 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div className="min-w-0">
                 <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">{greeting}{firstName ? `, ${firstName}` : ''} 👋</h1>
                 <p className="mt-1 text-sm text-primary-foreground/80">{active !== 'dashboard' && current ? current.title : 'Here is what is happening with your account today'}</p>
@@ -139,7 +139,7 @@ const DashboardShell: React.FC<Props> = ({ items, active, onSelect, roleLabel, n
                 <p className="text-lg font-semibold tabular-nums">{timeLabel}</p>
                 <p className="text-xs text-primary-foreground/80">{dateLabel}</p>
               </div>
-            </section>
+            </section>}
             <div key={active} className="dash-fade">{children}</div>
           </div>
         </main>
