@@ -48,6 +48,11 @@
     --ring: 205 98% 50%;
 
     --radius: 0.5rem;
+    --exam-answer-a: 347 85% 43%;
+    --exam-answer-b: 211 85% 40%;
+    --exam-answer-c: 43 95% 35%;
+    --exam-answer-d: 134 74% 29%;
+    --exam-answer-foreground: 0 0% 100%;
 
     /* Neutral light plate behind brand tool logos so they stay legible in both themes */
     --tool-logo-bg: 0 0% 100%;
@@ -122,6 +127,15 @@
     --sidebar-ring: 205 98% 50%;
   }
 }
+
+.exam-answer { color: hsl(var(--exam-answer-foreground)); border-color: transparent; transition: transform 150ms ease, opacity 150ms ease; }
+.exam-answer-a, .exam-answer-a:hover { background: hsl(var(--exam-answer-a)); color: hsl(var(--exam-answer-foreground)); }
+.exam-answer-b, .exam-answer-b:hover { background: hsl(var(--exam-answer-b)); color: hsl(var(--exam-answer-foreground)); }
+.exam-answer-c, .exam-answer-c:hover { background: hsl(var(--exam-answer-c)); color: hsl(var(--exam-answer-foreground)); }
+.exam-answer-d, .exam-answer-d:hover { background: hsl(var(--exam-answer-d)); color: hsl(var(--exam-answer-foreground)); }
+.exam-answer:disabled { opacity: 1; }
+.exam-answer:not(:disabled):hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .exam-answer { transition: none; } .exam-answer:not(:disabled):hover { transform: none; } }
 
 @layer base {
   * {

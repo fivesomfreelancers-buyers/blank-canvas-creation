@@ -10,10 +10,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, Trash2, Video, MessagesSquare, LayoutGrid, GraduationCap, ChevronDown, Users, Crown, BookOpen, FilePlus2, Layers, Eye } from 'lucide-react';
+import { Loader2, Trash2, Video, MessagesSquare, LayoutGrid, GraduationCap, ChevronDown, Users, Crown, BookOpen, FilePlus2, Layers, Eye, ClipboardList } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import LiveCenter from '@/components/academy/LiveCenter';
+import ExamCenter from '@/components/academy/ExamCenter';
 import { ACADEMY_PLANS, courseLimit, db, uploadAcademyFile, uploadPublicCourseMedia, videoDurationSeconds } from '@/lib/academy';
 
 const emptyCourse = { title: '', short_description: '', description: '', category: '', language: 'English', level: 'Beginner', price: '0', duration: '', objectives: '', requirements: '' };
@@ -112,7 +113,7 @@ const InstructorStudio = () => {
   };
   const removeLesson = async (id: string) => { await db.from('academy_lessons').delete().eq('id', id); loadLessons(selected); };
 
-  const shell = (c: React.ReactNode) => (<div className="min-h-screen bg-background"><SEO title="Instructor Studio — Fivesom Academy" description="Manage your Fivesom Academy courses." canonical="/academy/studio" /><Navbar /><main className="w-full max-w-[1800px] mx-auto px-4 sm:px-8 pt-24 pb-10">{c}</main><Footer /></div>);
+  const shell = (c: React.ReactNode) => (<div className="min-h-screen bg-background"><SEO title="Instructor Studio — Fivesom Academy" description="Manage your Fivesom Academy courses." canonical="/academy/studio" /><Navbar /><main className="w-full px-3 sm:px-5 lg:px-6 pt-24 pb-10">{c}</main><Footer /></div>);
   if (plan === undefined) return shell(<Loader2 className="h-6 w-6 animate-spin mx-auto" />);
   if (!plan) return shell(<Card><CardContent className="p-8 text-center space-y-3"><p>Instructor Studio opens after your instructor application is approved.</p><Button asChild><Link to="/academy/become-instructor">Become an Instructor</Link></Button></CardContent></Card>);
 
@@ -132,25 +133,26 @@ const InstructorStudio = () => {
       { key: 'published', title: 'Published', count: by(['published']).length },
       { key: 'rejected', title: 'Rejected', count: by(['rejected']).length } ] },
     { key: 'content', title: 'Course Content', icon: Layers },
+    { key: 'exams', title: 'Exams & Quizzes', icon: ClipboardList },
     { key: 'live', title: 'Live Management Center', icon: Video },
     { key: 'community', title: 'Community', icon: MessagesSquare },
     { key: 'students', title: 'Students', icon: Users },
     { key: 'plan', title: 'Subscription & Plan', icon: Crown },
   ];
-  const titles: Record<string, string> = { overview: 'Overview', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', students: 'Students', live: 'Live Management Center', community: 'Community', plan: 'Subscription & Plan' };
+  const titles: Record<string, string> = { overview: 'Overview', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', exams: 'Exams & Quizzes', students: 'Students', live: 'Live Management Center', community: 'Community', plan: 'Subscription & Plan' };
 
   const sidebar = (<aside className="lg:w-64 shrink-0 rounded-3xl border border-border bg-card p-3 lg:sticky lg:top-24 self-start">
     <p className="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Instructor Studio</p>
     <nav className="space-y-1">{nav.map((n) => {
       const active = view === n.key || n.children?.some((c) => c.key === view);
       return (<div key={n.key}>
-        <button type="button" onClick={() => n.children ? setOpen({ ...open, [n.key]: !open[n.key] }) : setView(n.key)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${active && !n.children ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'}`}>
+        <Button variant="ghost" type="button" onClick={() => n.children ? setOpen({ ...open, [n.key]: !open[n.key] }) : setView(n.key)} className={`flex h-auto w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${active && !n.children ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground' : 'text-foreground hover:bg-muted'}`}>
           <n.icon className="h-4 w-4" /><span className="flex-1 text-left">{n.title}</span>
           {n.children && <ChevronDown className={`h-4 w-4 transition-transform ${open[n.key] ? 'rotate-180 text-primary' : ''}`} />}
-        </button>
+        </Button>
         {n.children && open[n.key] && (<div className="ml-5 mt-1 space-y-1 border-l-2 border-primary/30 pl-3 animate-fade-in">{n.children.map((c) => (
-          <button key={c.key} type="button" onClick={() => setView(c.key)} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors ${view === c.key ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
-            <span>{c.title}</span>{c.count !== undefined && <span className="text-xs opacity-80">{c.count}</span>}</button>))}</div>)}
+          <Button variant="ghost" key={c.key} type="button" onClick={() => setView(c.key)} className={`flex h-auto w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors ${view === c.key ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
+            <span>{c.title}</span>{c.count !== undefined && <span className="text-xs opacity-80">{c.count}</span>}</Button>))}</div>)}
       </div>);
     })}</nav>
   </aside>);
@@ -220,6 +222,7 @@ const InstructorStudio = () => {
       <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Course List</h2><Button onClick={() => setView('create')}><FilePlus2 className="h-4 w-4" /> New course</Button></div>{table(courses)}</div>),
     all: table(courses), draft: table(by(['draft', 'changes_requested', 'unpublished'])), pending: table(by(['pending_review'])), published: table(by(['published'])), rejected: table(by(['rejected'])),
     create, content,
+    exams: <ExamCenter courses={courses} plan={plan} />,
     live: user ? <LiveCenter userId={user.id} plan={plan} courses={courses} /> : null,
     community: (<div className="rounded-2xl border border-border bg-card p-5 space-y-4">
       <div className="flex flex-wrap gap-2">{courses.length === 0 ? <p className="text-sm text-muted-foreground">Create a course first.</p> : courses.map((c) => <Button key={c.id} size="sm" variant={cc === c.id ? 'default' : 'outline'} onClick={() => loadPosts(c.id)}>{c.title}</Button>)}</div>

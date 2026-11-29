@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { db } from '@/lib/academy';
+import CalendarNotes from '@/components/academy/CalendarNotes';
 
 export const MAX_LIVE_STUDENTS = 10;
 export const weeklyLiveLimit = (plan?: string | null) => (plan === 'platinum' ? 3 : 1);
@@ -114,7 +115,7 @@ export default function LiveCenter({ userId, plan, courses }: { userId: string; 
           </AccordionContent></AccordionItem>
         </Accordion>
       </TabsContent>
-      <TabsContent value="calendar"><LiveCalendar sessions={sessions} invites={invites} onOpen={setOpen} courseTitle={courseTitle} /></TabsContent>
+      <TabsContent value="calendar"><LiveCalendar userId={userId} sessions={sessions} invites={invites} onOpen={setOpen} courseTitle={courseTitle} /></TabsContent>
       <TabsContent value="sessions" className="space-y-3">{upcoming.length ? upcoming.map((s) => <Row key={s.id} s={s} />) : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No upcoming live sessions.</p>}</TabsContent>
       <TabsContent value="history" className="space-y-3">{past.length ? past.map((s) => <Row key={s.id} s={s} />) : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No previous sessions yet.</p>}</TabsContent>
     </Tabs>
@@ -122,8 +123,9 @@ export default function LiveCenter({ userId, plan, courses }: { userId: string; 
   </div>;
 }
 
-function LiveCalendar({ sessions, invites, onOpen, courseTitle }: { sessions: any[]; invites: Record<string, string[]>; onOpen: (s: any) => void; courseTitle: (id: string) => string }) {
+function LiveCalendar({ userId, sessions, invites, onOpen, courseTitle }: { userId: string; sessions: any[]; invites: Record<string, string[]>; onOpen: (s: any) => void; courseTitle: (id: string) => string }) {
   const [mode, setMode] = useState<'day' | 'week' | 'month'>('month'); const [cur, setCur] = useState(() => new Date());
+  const [noteDate, setNoteDate] = useState<Date | undefined>(undefined);
   const days = useMemo(() => {
     const d0 = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate());
     if (mode === 'day') return [d0];
@@ -141,11 +143,12 @@ function LiveCalendar({ sessions, invites, onOpen, courseTitle }: { sessions: an
     <div className={`grid gap-1 ${mode === 'day' ? 'grid-cols-1' : 'grid-cols-7'}`}>
       {mode !== 'day' && ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <p key={d} className="py-1 text-center text-xs font-semibold text-muted-foreground">{d}</p>)}
       {days.map((d) => <div key={d.toISOString()} className={`min-h-[72px] rounded-lg border p-1 ${mode === 'month' && d.getMonth() !== cur.getMonth() ? 'opacity-40' : ''} ${d.toDateString() === today ? 'border-primary' : 'border-border'} ${mode !== 'month' ? 'min-h-[160px]' : ''}`}>
-        <p className="text-right text-xs tabular-nums text-muted-foreground">{d.getDate()}</p>
-        {on(d).map((s) => <button key={s.id} type="button" onClick={() => onOpen(s)} className={`mt-1 block w-full truncate rounded px-1 py-0.5 text-left text-[10px] font-medium sm:text-xs ${statusMeta[s.status]?.cls}`} title={`${s.title} · ${courseTitle(s.course_id)}`}>
-          {new Date(s.starts_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} {s.title}{mode !== 'month' && ` · ${invites[s.id]?.length ?? 0} invited`}</button>)}
+        <Button variant="ghost" className="h-7 w-full min-w-0 justify-end rounded px-1 text-xs tabular-nums text-muted-foreground" onClick={() => setNoteDate(d)} aria-label={`Notes for ${d.toDateString()}`}>{d.getDate()}</Button>
+        {on(d).map((s) => <Button variant="ghost" key={s.id} type="button" onClick={() => onOpen(s)} className={`mt-1 block h-auto w-full min-w-0 truncate rounded px-1 py-0.5 text-left text-[10px] font-medium sm:text-xs ${statusMeta[s.status]?.cls}`} title={`${s.title} · ${courseTitle(s.course_id)}`}>
+          {new Date(s.starts_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} {s.title}{mode !== 'month' && ` · ${invites[s.id]?.length ?? 0} invited`}</Button>)}
       </div>)}
     </div>
+    <div className="mt-5 space-y-3 border-t border-border pt-5">{noteDate && <Button size="sm" variant="ghost" onClick={() => setNoteDate(undefined)}>Show all notes</Button>}<CalendarNotes userId={userId} date={noteDate} /></div>
   </div>;
 }
 
