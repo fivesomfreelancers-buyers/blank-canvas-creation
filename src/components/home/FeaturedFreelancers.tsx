@@ -22,7 +22,7 @@ const AWARDS = [
   { label: 'Excellence', Icon: Award, cls: 'top-freelancer-award-blue' },
 ];
 
-function RatingStars({ rating }: { rating: number }) {
+export function RatingStars({ rating }: { rating: number }) {
   return (
     <span className="top-freelancer-rating" aria-label={rating > 0 ? `${rating.toFixed(1)} out of 5 stars` : 'No ratings yet'}>
       <span className="top-freelancer-stars" aria-hidden="true">
@@ -35,7 +35,7 @@ function RatingStars({ rating }: { rating: number }) {
   );
 }
 
-export default function FeaturedFreelancers({ gigs }: { gigs: SearchGigResult[] }) {
+export function useTopFreelancers(gigs: SearchGigResult[]) {
   const [top, setTop] = React.useState<RankedFreelancer[]>([]);
   const [loaded, setLoaded] = React.useState(false);
 
@@ -77,6 +77,12 @@ export default function FeaturedFreelancers({ gigs }: { gigs: SearchGigResult[] 
     return () => { active = false; };
   }, [gigs]);
 
+  return top;
+}
+
+export default function FeaturedFreelancers({ gigs }: { gigs: SearchGigResult[] }) {
+  const top = useTopFreelancers(gigs);
+  const loaded = true;
   if (!loaded || top.length === 0) return null;
 
   return (

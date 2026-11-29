@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Sparkles, Code2, Palette, PenLine, Video, Megaphone, ArrowRight, ShieldCheck, Briefcase, GraduationCap, Globe2, Star, ChevronLeft, ChevronRight, Database, Mic2 } from 'lucide-react';
 import type { SearchGigResult } from '@/hooks/useGigSearch';
+import { useTopFreelancers, RatingStars } from './FeaturedFreelancers';
 import { gigsForHomeWorkGroup, HOME_WORK_GROUPS } from '@/lib/homeWorkDiscovery';
 
 const TABS = [
@@ -35,6 +36,8 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
   const [q, setQ] = useState('');
   const [tab, setTab] = useState(0);
   const [workGroupIndex, setWorkGroupIndex] = useState(0);
+  const top = useTopFreelancers(gigs);
+  const SLICES = [[0, 3], [3, 5], [5, 7], [7, 10]];
   const go = (s: string) => nav(`/explore?q=${encodeURIComponent(s)}`);
   const withImg = gigs.filter(g => g.image);
   const tabGigs = withImg.filter(g => `${g.title} ${g.category} ${g.tags.join(' ')}`.toLowerCase().includes(TABS[tab].q.toLowerCase())).slice(0, 4);
@@ -76,12 +79,36 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
       <section className="mx-auto max-w-7xl px-4 py-14">
         <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-5xl">Services to power your best work</h2>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {TOOLS.map(c => (
-            <button key={c.t} onClick={() => go(c.q)} className={`${c.c} ${c.wide ? 'md:col-span-2' : ''} group flex min-h-[260px] flex-col items-start rounded-3xl p-7 text-left transition hover:-translate-y-1 hover:shadow-xl sm:min-h-[320px] ${c.dark ? 'text-foreground' : 'text-primary-foreground'}`}>
+          {TOOLS.map((c, ci) => {
+            const people = top.slice(SLICES[ci][0], SLICES[ci][1]);
+            return (
+            <div key={c.t} className={`${c.c} ${c.wide ? 'md:col-span-2' : ''} flex min-h-[260px] flex-col items-start rounded-3xl p-6 text-left transition hover:shadow-xl sm:min-h-[320px] sm:p-7 ${c.dark ? 'text-foreground' : 'text-primary-foreground'}`}>
               <h3 className="max-w-md text-2xl font-semibold leading-tight sm:text-3xl">{c.t}</h3>
-              <span className="mt-5 rounded-lg bg-card px-4 py-2 text-sm font-semibold text-foreground shadow">{c.cta}</span>
-            </button>
-          ))}
+              <button type="button" onClick={() => go(c.q)} className="mt-4 rounded-lg bg-card px-4 py-2 text-sm font-semibold text-foreground shadow transition hover:-translate-y-0.5">{c.cta}</button>
+              {people.length > 0 && (
+                <ol className={`mt-6 grid w-full gap-3 ${c.wide ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
+                  {people.map((f, i) => {
+                    const rank = SLICES[ci][0] + i + 1;
+                    return (
+                      <li key={f.id} className="min-w-0">
+                        <Link to={f.username ? `/freelancer/${f.username}` : `/profile/${f.id}`} aria-label={`Rank ${rank}: ${f.name}, score ${f.score}`} className="flex h-full flex-col items-center rounded-2xl bg-card/95 p-3 text-center text-foreground shadow-lg backdrop-blur transition hover:-translate-y-1">
+                          <span className="self-start text-xs font-bold text-primary">#{rank}</span>
+                          <span className="mt-1 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-lg font-bold text-primary ring-2 ring-primary/30">
+                            {f.avatar ? <img src={f.avatar} alt={`${f.name} profile`} loading="lazy" className="h-full w-full object-cover" /> : f.name.charAt(0).toUpperCase()}
+                          </span>
+                          <span className="mt-2 w-full truncate text-sm font-semibold">{f.name}</span>
+                          <span className="w-full truncate text-xs text-muted-foreground">{f.skill}</span>
+                          <span className="mt-1 text-[11px]"><RatingStars rating={f.rating} /></span>
+                          <span className="mt-1 text-xs text-muted-foreground"><strong className="text-base text-primary">{f.score.toFixed(0)}</strong> score</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
+            );
+          })}
         </div>
       </section>
 
