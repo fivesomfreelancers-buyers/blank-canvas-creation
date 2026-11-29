@@ -1,5 +1,11 @@
 # Mobile-first FIVESOM redesign
 
+## Academy exams and instructor workspace
+- [ ] Add course-linked teacher-written exams, Golden 50 / Platinum 100 mixed questions, private answer keys and server-scored live play.
+- [ ] Add student entry, host pacing, results and leaderboard; preserve reusable exams.
+- [ ] Expand Studio to the viewport and add private editable Calendar notes.
+- [ ] Test limits, authorization and mobile/desktop layouts; authenticated teacher/student verification requires an available session.
+
 ## Academy live classroom
 - [x] Add internal classroom entry, device preview and responsive teaching layout.
 - [x] Verify saved LiveKit credentials against the room service; four deployed-function/security tests and eleven Academy rule tests pass.
