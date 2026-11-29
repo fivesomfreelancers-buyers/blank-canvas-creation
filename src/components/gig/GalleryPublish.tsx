@@ -119,8 +119,8 @@ const GalleryPublish = ({ gigData, updateGigData, onPrevious, onPublish, hasExis
 
   return (
     <div className="space-y-8">
-      <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-foreground mb-2">Step 4: Gallery & Publish</h2>
+      <div className="mb-6 border-b border-border pb-4">
+        <h2 className="text-xl font-semibold text-foreground mb-1">Gallery & Publish</h2>
         <p className="text-muted-foreground">Upload visuals and publish your gig</p>
       </div>
 

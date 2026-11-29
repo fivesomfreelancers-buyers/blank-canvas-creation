@@ -43,8 +43,8 @@ const GigDescription = ({ gigData, updateGigData, onNext, onPrevious }: GigDescr
 
   return (
     <div className="space-y-8">
-      <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-foreground mb-2">Step 3: Description & Requirements</h2>
+      <div className="mb-6 border-b border-border pb-4">
+        <h2 className="text-xl font-semibold text-foreground mb-1">Description & Requirements</h2>
         <p className="text-muted-foreground">Provide detailed information about your service</p>
       </div>
 

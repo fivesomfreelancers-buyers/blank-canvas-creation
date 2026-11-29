@@ -382,21 +382,24 @@ const CreateGig = () => {
   const CurrentStepComponent = steps[currentStep - 1].component;
 
   return (
-    <div className="min-h-screen bg-background px-3 py-8 sm:px-6 sm:py-10">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-6 sm:mb-8">
-          <h1 className="text-2xl font-bold text-foreground mb-1">{isEditMode ? 'Edit Gig' : 'Create New Gig'}</h1>
-          <p className="text-sm sm:text-base text-muted-foreground px-2">Follow these steps to {isEditMode ? 'update' : 'create'} your service offering</p>
+    <div className="min-h-screen bg-background">
+      <div className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center gap-4 px-3 py-3 sm:px-6">
+          <Link to="/freelancer/gigs" aria-label="Back to My Gigs" className="shrink-0 rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><ArrowLeft className="h-4 w-4" /></Link>
+          <div className="overflow-x-auto"><StepIndicator currentStep={currentStep} steps={steps} /></div>
         </div>
-        <div className="mb-6 sm:mb-8 overflow-x-auto">
-          <StepIndicator currentStep={currentStep} steps={steps} />
+      </div>
+      <div className="mx-auto max-w-5xl px-3 py-6 sm:px-6 sm:py-8">
+        <div className="mb-5">
+          <h1 className="text-xl font-bold text-foreground sm:text-2xl">{isEditMode ? 'Edit Gig' : 'Create New Gig'}</h1>
+          <p className="text-sm text-muted-foreground">Step {currentStep} of {steps.length} · {steps[currentStep - 1].title}</p>
         </div>
-        <div className="mt-4 rounded-lg border border-border bg-card p-4 sm:mt-8 sm:p-6 lg:p-8">
+        <div className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:p-8">
           <CurrentStepComponent gigData={gigData} updateGigData={updateGigData} onNext={goToNextStep} onPrevious={goToPreviousStep} onPublish={handlePublish} hasExistingMedia={hasExistingMedia} isFirstStep={currentStep === 1} isLastStep={currentStep === 4} />
         </div>
-        <div className="mt-4 sm:mt-6 text-center">
-          <Link to="/freelancer/gigs" className="inline-flex items-center space-x-2 text-primary hover:text-primary/80 font-medium text-sm sm:text-base">
-            <ArrowLeft className="w-4 h-4" />
+        <div className="mt-5">
+          <Link to="/freelancer/gigs" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80">
+            <ArrowLeft className="h-4 w-4" />
             <span>Back to My Gigs</span>
           </Link>
         </div>

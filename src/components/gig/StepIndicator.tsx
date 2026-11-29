@@ -1,60 +1,27 @@
-
 import React from 'react';
-import { Check } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 
-interface Step {
-  number: number;
-  title: string;
-}
+interface Step { number: number; title: string; }
+interface StepIndicatorProps { currentStep: number; steps: Step[]; }
 
-interface StepIndicatorProps {
-  currentStep: number;
-  steps: Step[];
-}
-
-const StepIndicator = ({ currentStep, steps }: StepIndicatorProps) => {
-  return (
-    <div className="flex items-center justify-between max-w-2xl mx-auto">
-      {steps.map((step, index) => (
-        <div key={step.number} className="flex items-center">
-          {/* Step Circle */}
-          <div className="flex flex-col items-center">
-            <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm transition-colors ${
-                step.number < currentStep
-                  ? 'bg-green-500 text-white'
-                  : step.number === currentStep
-                  ? 'bg-cyan-500 text-white'
-                  : 'bg-muted text-muted-foreground'
-              }`}
-            >
-              {step.number < currentStep ? (
-                <Check className="w-5 h-5" />
-              ) : (
-                step.number
-              )}
-            </div>
-            <span
-              className={`mt-2 text-xs font-medium text-center max-w-20 ${
-                step.number <= currentStep ? 'text-foreground' : 'text-muted-foreground'
-              }`}
-            >
-              {step.title}
+const StepIndicator = ({ currentStep, steps }: StepIndicatorProps) => (
+  <ol className="flex min-w-max items-center gap-1 sm:gap-2">
+    {steps.map((step, index) => {
+      const done = step.number < currentStep;
+      const active = step.number === currentStep;
+      return (
+        <li key={step.number} className="flex items-center gap-1 sm:gap-2">
+          <div className={`flex items-center gap-2 rounded-full px-2 py-1.5 text-sm font-medium ${active ? 'text-foreground' : done ? 'text-foreground' : 'text-muted-foreground'}`}>
+            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${done ? 'bg-primary text-primary-foreground' : active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+              {done ? <Check className="h-3.5 w-3.5" /> : step.number}
             </span>
+            <span className="whitespace-nowrap">{step.title}</span>
           </div>
-
-          {/* Connector Line */}
-          {index < steps.length - 1 && (
-            <div
-              className={`w-16 h-0.5 mx-4 transition-colors ${
-                step.number < currentStep ? 'bg-green-500' : 'bg-muted'
-              }`}
-            />
-          )}
-        </div>
-      ))}
-    </div>
-  );
-};
+          {index < steps.length - 1 && <ChevronRight className="h-4 w-4 text-muted-foreground/60" />}
+        </li>
+      );
+    })}
+  </ol>
+);
 
 export default StepIndicator;
