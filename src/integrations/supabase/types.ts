@@ -1015,6 +1015,64 @@ export type Database = {
         }
         Relationships: []
       }
+      connection_requests: {
+        Row: {
+          conversation_id: string | null
+          created_at: string
+          freelancer_id: string
+          gig_id: string | null
+          id: string
+          message: string
+          requester_id: string
+          responded_at: string | null
+          status: string
+        }
+        Insert: {
+          conversation_id?: string | null
+          created_at?: string
+          freelancer_id: string
+          gig_id?: string | null
+          id?: string
+          message: string
+          requester_id: string
+          responded_at?: string | null
+          status?: string
+        }
+        Update: {
+          conversation_id?: string | null
+          created_at?: string
+          freelancer_id?: string
+          gig_id?: string | null
+          id?: string
+          message?: string
+          requester_id?: string
+          responded_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connection_requests_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connection_requests_gig_id_fkey"
+            columns: ["gig_id"]
+            isOneToOne: false
+            referencedRelation: "gigs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connection_requests_gig_id_fkey"
+            columns: ["gig_id"]
+            isOneToOne: false
+            referencedRelation: "public_gig_rating_stats"
+            referencedColumns: ["gig_id"]
+          },
+        ]
+      }
       conversations: {
         Row: {
           buyer_id: string
@@ -3632,6 +3690,10 @@ export type Database = {
       freelancer_privileged_snapshot: { Args: { _id: string }; Returns: Json }
       get_account_state: { Args: never; Returns: Json }
       get_blue_tick_eligibility: { Args: { _user_id?: string }; Returns: Json }
+      get_connection_state: {
+        Args: { _freelancer_user_id: string }
+        Returns: Json
+      }
       get_freelancer_earnings: {
         Args: { _ids?: string[] }
         Returns: {
@@ -3755,6 +3817,18 @@ export type Database = {
       }
       report_content_scan: {
         Args: { _content: string; _context: string; _ref_id?: string }
+        Returns: Json
+      }
+      request_connection: {
+        Args: {
+          _freelancer_user_id: string
+          _gig_id?: string
+          _message: string
+        }
+        Returns: Json
+      }
+      respond_connection_request: {
+        Args: { _decision: string; _request_id: string }
         Returns: Json
       }
       review_academy_course: {
