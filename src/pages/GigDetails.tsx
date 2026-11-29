@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Star, Shield, Clock, CheckCircle, ChevronLeft, ChevronRight, Tag, Play } from 'lucide-react';
+import { Star, Shield, Clock, CheckCircle, ChevronLeft, ChevronRight, Tag, Play, MessageSquare } from 'lucide-react';
 import UnifiedGallery from '@/components/gig/UnifiedGallery';
 import ConnectionRequestPanel from '@/components/messaging/ConnectionRequestPanel';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -485,23 +485,6 @@ const GigDetails = () => {
               </Card>
             )}
 
-            {user?.id !== gig.freelancerUserId && (
-            <Card className={vipCardClass} style={vipCardStyle}>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-xl">Ask {gig.freelancerName} before you order</CardTitle>
-                <p className="text-sm leading-6 text-muted-foreground">Start with a service question. You can chat directly once the seller accepts your connection request.</p>
-              </CardHeader>
-              <CardContent>
-                <ConnectionRequestPanel
-                  freelancerUserId={gig.freelancerUserId}
-                  freelancerName={gig.freelancerName}
-                  gigId={gig.id}
-                  category={gig.category_slug}
-                  onRequestSent={() => trackBuyerEvent('contact_seller')}
-                />
-              </CardContent>
-            </Card>
-            )}
           </div>
 
           {/* Right Column */}
@@ -622,6 +605,27 @@ const GigDetails = () => {
                 )}
               </CardContent>
             </Card>
+
+            {user?.id !== gig.freelancerUserId && (
+              <Card className={vipCardClass} style={vipCardStyle}>
+                <CardHeader className="pb-3">
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <MessageSquare className="h-5 w-5 text-primary" />
+                    Message {gig.freelancerName}
+                  </CardTitle>
+                  <p className="text-sm leading-6 text-muted-foreground">Ask a question before you order. Direct chat opens after the seller accepts your request.</p>
+                </CardHeader>
+                <CardContent>
+                  <ConnectionRequestPanel
+                    freelancerUserId={gig.freelancerUserId}
+                    freelancerName={gig.freelancerName}
+                    gigId={gig.id}
+                    category={gig.category_slug}
+                    onRequestSent={() => trackBuyerEvent('contact_seller')}
+                  />
+                </CardContent>
+              </Card>
+            )}
 
             {/* Share this gig */}
             <div className="flex justify-center">
