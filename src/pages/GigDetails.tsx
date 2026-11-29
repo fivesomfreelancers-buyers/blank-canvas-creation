@@ -485,6 +485,7 @@ const GigDetails = () => {
               </Card>
             )}
 
+            {user?.id !== gig.freelancerUserId && (
             <Card className={vipCardClass} style={vipCardStyle}>
               <CardHeader className="pb-3">
                 <CardTitle className="text-xl">Ask {gig.freelancerName} before you order</CardTitle>
@@ -500,6 +501,7 @@ const GigDetails = () => {
                 />
               </CardContent>
             </Card>
+            )}
           </div>
 
           {/* Right Column */}

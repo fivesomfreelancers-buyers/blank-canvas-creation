@@ -8,7 +8,7 @@ import { connectionQuestions } from '../src/lib/connectionQuestions';
   });
 
   it('tailors the first question to the real service category', () => {
-    expect(connectionQuestions('graphic-design')[0]).toBe('Have you completed similar graphic design projects?');
+    expect(connectionQuestions('graphic-design')[0]).toBe('Have you completed similar Graphic Design projects?');
   });
 
   it('uses a truthful general question when no category exists', () => {

@@ -22,6 +22,7 @@ import FreelancerProfileCard from '@/components/profile/FreelancerProfileCard';
 import { SoftwareDef } from '@/lib/verificationCatalog';
 import { supabase } from '@/integrations/supabase/client';
 import { isUuid, freelancerPath, gigPath } from '@/lib/urls';
+import { useAuth } from '@/hooks/useAuth';
 import { languageFlag } from '@/lib/languages';
 
 
@@ -29,6 +30,7 @@ const FreelancerProfilePage = () => {
   const { username: usernameParam, freelancerId: idParam } = useParams();
   const profileRef = usernameParam || idParam;
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { theme: mode } = useTheme();
   const [profileData, setProfileData] = useState<any>(null);
   const [gigs, setGigs] = useState<any[]>([]);
@@ -339,6 +341,8 @@ const FreelancerProfilePage = () => {
             </div>
 
             {/* Connection request */}
+            {user?.id !== profileData.userId && (
+            <>
             <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="font-semibold text-foreground">Interested in working with {profileData.name}?</p>
@@ -365,6 +369,8 @@ const FreelancerProfilePage = () => {
                 />
               </DialogContent>
             </Dialog>
+            </>
+            )}
           </CardContent>
         </Card>
 

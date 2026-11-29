@@ -1,10 +1,11 @@
 # Mobile-first FIVESOM redesign
 
 ## Buyer connection requests
-- [ ] Reorganize gig contact options and add four automatic service questions plus free-text requests.
-- [ ] Add profile Connect flow and server-enforced freelancer acceptance before new direct chats.
-- [ ] Add realtime freelancer dashboard request accept/decline controls while preserving existing conversations and orders.
-- [ ] Add rule tests and verify public mobile/desktop layouts; authenticated acceptance remains dependent on a real user session.
+- [x] Reorganize gig contact options and add four automatic service questions plus free-text requests.
+- [x] Add profile Connect flow and server-enforced freelancer acceptance before new direct chats.
+- [x] Add realtime freelancer dashboard request accept/decline controls while preserving existing conversations and orders.
+- [x] Pass 12 focused tests, mobile/desktop public checks and a rolled-back database request/accept/outsider-denial test.
+- [ ] Verify signed-in browser acceptance in the freelancer dashboard — external user-managed authentication cannot supply a testing session.
 
 ## Homepage talent, category discovery and FAQ visuals
 - [x] Add up to ten real ranked freelancers in a responsive 3 / 2 / 3 / 2 layout with names, avatars, skills, real ratings and staff scores.

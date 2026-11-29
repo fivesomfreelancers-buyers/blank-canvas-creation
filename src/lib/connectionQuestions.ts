@@ -3,7 +3,8 @@ const cleanCategory = (category?: string) => {
     .replace(/[-_]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return value.length > 48 ? value.slice(0, 48).trim() : value;
+  const shortened = value.length > 48 ? value.slice(0, 48).trim() : value;
+  return shortened.replace(/\b[a-z]/g, (letter) => letter.toUpperCase()).replace(/\bAi\b/g, 'AI');
 };
 
 /** Four short, editable prompts tailored to the service being viewed. */
