@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -3714,6 +3714,7 @@ export type Database = {
         | "delivered"
         | "completed"
         | "cancelled"
+        | "disputed"
       system_convo_type: "support" | "news"
       system_sender_type: "user" | "admin" | "system"
       ticket_status: "open" | "in_progress" | "resolved"
@@ -3865,6 +3866,7 @@ export const Constants = {
         "delivered",
         "completed",
         "cancelled",
+        "disputed",
       ],
       system_convo_type: ["support", "news"],
       system_sender_type: ["user", "admin", "system"],
