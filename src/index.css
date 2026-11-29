@@ -812,3 +812,14 @@
   .dash-tab-on::after { bottom: -1.25rem; background: radial-gradient(circle at 0 100%, transparent 1.25rem, hsl(var(--card)) 1.3rem); }
 }
 .dark .brand-wordmark { color: hsl(0 0% 100%); }
+.cv-hero { background: radial-gradient(60% 60% at 15% 0%, hsl(190 90% 85% / .55), transparent), radial-gradient(50% 60% at 85% 10%, hsl(265 90% 85% / .5), transparent); }
+.dark .cv-hero { background: radial-gradient(60% 60% at 15% 0%, hsl(200 90% 30% / .35), transparent), radial-gradient(50% 60% at 85% 10%, hsl(265 80% 35% / .35), transparent); }
+.cv-text-grad { background: linear-gradient(90deg, hsl(var(--primary)), hsl(265 85% 60%)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cv-grad-magenta { background: linear-gradient(180deg, hsl(300 95% 42%), hsl(290 85% 85%)); }
+.cv-grad-sunset { background: linear-gradient(180deg, hsl(350 90% 58%), hsl(20 95% 60%)); }
+.cv-grad-blush { background: linear-gradient(180deg, hsl(350 90% 92%), hsl(330 80% 86%)); }
+.cv-grad-ocean { background: linear-gradient(180deg, hsl(205 90% 42%), hsl(185 70% 60%)); }
+.cv-grad-teal { background: linear-gradient(180deg, hsl(188 95% 33%), hsl(185 70% 70%)); }
+.cv-grad-indigo { background: linear-gradient(180deg, hsl(245 75% 45%), hsl(240 85% 75%)); }
+.cv-grad-green { background: linear-gradient(180deg, hsl(140 85% 28%), hsl(95 70% 50%)); }
+.cv-grad-coral { background: linear-gradient(180deg, hsl(355 90% 60%), hsl(25 95% 55%)); }
