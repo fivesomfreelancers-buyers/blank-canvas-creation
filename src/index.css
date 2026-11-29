@@ -756,7 +756,7 @@
  --lk-fg: hsl(var(--foreground)); --lk-accent-bg: hsl(var(--primary));
  --lk-control-bg: hsl(var(--muted)); --lk-border-color: hsl(var(--border));
 }
-.classroom-live-grid { height: calc(100dvh - 145px); min-height: 540px; display: grid; min-width: 0; }
+.classroom-live-grid { height: auto; min-height: 0; overflow: hidden; display: grid; min-width: 0; }
 .classroom-with-host { grid-template-columns: minmax(0, 1fr) 250px; }
 .classroom-live-grid .lk-video-conference { min-width: 0; height: 100%; }
 .academy-classroom .lk-prejoin { width: 100%; max-width: 100%; min-width: 0; }
@@ -765,7 +765,8 @@
 .academy-classroom h1 { overflow-wrap: anywhere; }
 @media (max-width: 900px) {
  .classroom-with-host { grid-template-columns: minmax(0, 1fr); height: auto; }
- .classroom-live-grid .lk-video-conference { height: calc(100dvh - 190px); min-height: 420px; }
+ .classroom-live-grid .lk-video-conference { height: 100%; min-height: 0; }
+ .classroom-with-host { grid-template-rows: minmax(0,1fr) auto; height: 100%; }
  .classroom-host { border-left: 0; border-top: 1px solid hsl(var(--border)); max-height: 300px; }
  .academy-classroom .lk-control-bar { flex-wrap: wrap; height: auto; gap: 6px; }
 }
@@ -796,3 +797,10 @@
 .dash-fade .dash-tile { animation: dash-fade-in .45s ease-out both; }
 .dash-fade .dash-tile:nth-child(2) { animation-delay: .06s; } .dash-fade .dash-tile:nth-child(3) { animation-delay: .12s; } .dash-fade .dash-tile:nth-child(4) { animation-delay: .18s; }
 @media (prefers-reduced-motion: reduce) { .dash-fade, .dash-fade .dash-tile { animation: none; } }
+
+.academy-classroom .lk-chat, .academy-classroom .lk-chat-messages { color: #f1f5f9; background: #111827; }
+.academy-classroom .lk-chat-form-input { color: #0f172a !important; background: #ffffff !important; caret-color: #0f172a; }
+.academy-classroom .lk-chat-form-input::placeholder { color: #64748b; }
+.academy-classroom .lk-chat-entry .lk-message-body { color: #f1f5f9; }
+.academy-classroom .lk-video-conference, .academy-classroom .lk-video-conference-inner { min-height: 0; }
+.academy-classroom .lk-grid-layout, .academy-classroom .lk-focus-layout { overflow: hidden; }
