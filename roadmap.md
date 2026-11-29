@@ -1,10 +1,11 @@
 # Mobile-first FIVESOM redesign
 
 ## Academy exams and instructor workspace
-- [ ] Add course-linked teacher-written exams, Golden 50 / Platinum 100 mixed questions, private answer keys and server-scored live play.
-- [ ] Add student entry, host pacing, results and leaderboard; preserve reusable exams.
-- [ ] Expand Studio to the viewport and add private editable Calendar notes.
-- [ ] Test limits, authorization and mobile/desktop layouts; authenticated teacher/student verification requires an available session.
+- [x] Add course-linked teacher-written exams, Golden 50 / Platinum 100 mixed questions, private answer keys and server-scored live play.
+- [x] Add student entry, host pacing, results and leaderboard; preserve reusable exams as confirmed by the user.
+- [x] Expand Studio to the viewport and add private editable Calendar notes.
+- [x] Run 16 Academy tests and check isolated editor/calendar layouts at 320/390/834/2326px without horizontal overflow; migration and build pass.
+- [ ] Verify saved exam, host/student game and calendar persistence end-to-end — external user-managed authentication cannot supply a testing session; isolated layout checks are not authenticated workflow verification.
 
 ## Academy live classroom
 - [x] Add internal classroom entry, device preview and responsive teaching layout.
