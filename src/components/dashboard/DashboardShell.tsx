@@ -101,8 +101,8 @@ const DashboardShell: React.FC<Props> = ({ items, active, onSelect, roleLabel, n
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetContent side="left" className="w-72 border-0 p-0">{sidebar(() => setMobileOpen(false))}</SheetContent>
         </Sheet>
-        <main className="min-w-0 flex-1 bg-background lg:my-3 lg:mr-3 lg:overflow-hidden lg:rounded-[2rem]">
-          <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-card/90 px-4 backdrop-blur sm:px-6">
+        <main className="min-w-0 flex-1 bg-card lg:my-3 lg:mr-3 lg:overflow-hidden lg:rounded-[2rem]">
+          <header className="sticky top-0 z-20 flex h-16 items-center gap-3 bg-card/95 px-4 backdrop-blur sm:px-6">
             <Button variant="ghost" size="icon" type="button" className="lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
               <Menu className="h-5 w-5" />
             </Button>
@@ -129,7 +129,7 @@ const DashboardShell: React.FC<Props> = ({ items, active, onSelect, roleLabel, n
               </div>
             </div>
           </header>
-          <div className="p-4 sm:p-6 lg:p-8">
+          <div className="p-3 sm:p-5 lg:p-6"><div className="rounded-[1.5rem] bg-muted/60 p-4 sm:p-6">
             {active === 'dashboard' && <section className="dash-fade mb-6 flex flex-col gap-3 rounded-3xl bg-gradient-to-r from-primary to-primary/70 p-5 text-primary-foreground shadow-lg shadow-primary/20 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div className="min-w-0">
                 <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">{greeting}{firstName ? `, ${firstName}` : ''} 👋</h1>
@@ -141,7 +141,7 @@ const DashboardShell: React.FC<Props> = ({ items, active, onSelect, roleLabel, n
               </div>
             </section>}
             <div key={active} className="dash-fade">{children}</div>
-          </div>
+          </div></div>
         </main>
       </div>
     </div>
