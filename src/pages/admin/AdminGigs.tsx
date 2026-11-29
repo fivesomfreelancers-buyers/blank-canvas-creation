@@ -159,7 +159,7 @@ const AdminGigs = () => {
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
-                    <a href={gigPath(gig)} target="_blank" rel="noopener noreferrer">
+                    <a href={gigPath(gig)}>
                       <ExternalLink className="w-4 h-4 mr-1" />View gig
                     </a>
                   </Button>

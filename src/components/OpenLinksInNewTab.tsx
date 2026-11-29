@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-/** Opens every link click in a new browser tab, site-wide. */
+/** Opens links in a new browser tab, except normal same-tab gig navigation. */
 const OpenLinksInNewTab = () => {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -11,6 +11,10 @@ const OpenLinksInNewTab = () => {
       if (!href || href.startsWith('#') || /^(mailto|tel|javascript):/i.test(href)) return;
       const url = new URL(a.href, window.location.href);
       if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+      if (url.origin === window.location.origin && /^\/gig(?:\/|$)/.test(url.pathname)) {
+        if (a.target === '_blank') a.removeAttribute('target');
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       window.open(url.href, '_blank', 'noopener');

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -259,8 +260,8 @@ const AdminGigReview = () => {
                         </Button>
                       </>
                     )}
-                    <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={() => window.open(gigPath(gig), '_blank')}>
-                      <Eye className="w-4 h-4 mr-1" /> Preview
+                    <Button asChild size="sm" variant="outline" className="w-full sm:w-auto">
+                      <Link to={gigPath(gig)}><Eye className="w-4 h-4 mr-1" /> Preview</Link>
                     </Button>
                     <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={() => openHistory(gig)}>
                       <History className="w-4 h-4 mr-1" /> History
