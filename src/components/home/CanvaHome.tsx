@@ -46,6 +46,12 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
   const activeGroup = HOME_WORK_GROUPS[workGroupIndex];
   const workGigs = gigsForHomeWorkGroup(withImg, activeGroup.id).slice(0, 13);
   const WORK_SHAPES = [[0, 4], [4, 8], [8, 10], [10, 13]];
+  const SHAPE_STYLE = [
+    { c: 'cv-grad-magenta', t: 'Find the perfect gig for your next project', cta: 'Explore all gigs' },
+    { c: 'cv-grad-sunset', t: 'Popular services buyers love', cta: 'See popular' },
+    { c: 'cv-grad-teal', t: 'Top picks for you', cta: 'View more' },
+    { c: 'cv-grad-indigo', t: 'Hire skilled African talent today', cta: 'Start hiring' },
+  ];
   const moveWorkGroup = (direction: number) => {
     setWorkGroupIndex((current) => (current + direction + HOME_WORK_GROUPS.length) % HOME_WORK_GROUPS.length);
   };
@@ -148,7 +154,11 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
                     const items = workGigs.slice(from, to);
                     if (!items.length) return null;
                     return (
-                      <div key={si} className={`home-work-shape home-work-shape-${si + 1} home-work-tone-${si}`}>
+                      <div key={si} className={`home-work-shape home-work-shape-${si + 1} ${SHAPE_STYLE[si].c}`}>
+                        <div className="home-work-shape-head">
+                          <h3>{SHAPE_STYLE[si].t}</h3>
+                          <Link to={activeGroup.id === 'all' ? '/explore' : `/explore?q=${encodeURIComponent(activeGroup.label)}`} className="home-work-shape-cta">{SHAPE_STYLE[si].cta}<ArrowRight aria-hidden="true" /></Link>
+                        </div>
                         {items.map((gig) => (
                           <Link key={gig.id} to={gigHref(gig)} className="home-work-mini">
                             <img src={gig.image} alt={gig.title} loading="lazy" />

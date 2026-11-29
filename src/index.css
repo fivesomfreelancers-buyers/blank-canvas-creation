@@ -927,6 +927,11 @@
 .home-work-empty a svg { width: 1rem; height: 1rem; }
 .home-work-tone-2 { background: linear-gradient(145deg, hsl(var(--home-blue-soft)), hsl(var(--card))); }
 .home-work-shape { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-content: center; border-radius: 1.75rem; padding: 1rem; }
+.home-work-shape-head { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; margin-bottom: .25rem; color: hsl(var(--primary-foreground)); }
+.home-work-shape-head h3 { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+.home-work-shape-cta { display: inline-flex; align-items: center; gap: .35rem; border-radius: .6rem; background: hsl(var(--card)); padding: .5rem .9rem; color: hsl(var(--foreground)); font-size: .82rem; font-weight: 650; box-shadow: var(--shadow-surface); transition: transform .2s ease; }
+.home-work-shape-cta:hover { transform: translateY(-2px); }
+.home-work-shape-cta svg { width: .95rem; height: .95rem; }
 .home-work-mini { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border-radius: 1rem; background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: 0 14px 30px -24px hsl(var(--foreground) / .6); transition: transform .25s ease, box-shadow .25s ease; }
 .home-work-mini:hover, .home-work-mini:focus-visible { transform: translateY(-3px); box-shadow: 0 20px 40px -26px hsl(var(--primary) / .6); }
 .home-work-mini img { height: 7.5rem; width: 100%; object-fit: cover; }
