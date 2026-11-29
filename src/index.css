@@ -878,11 +878,11 @@
 .is-champion .top-freelancer-score,
 .is-champion .top-freelancer-score span { color: hsl(var(--primary-foreground)); }
 @media (min-width: 768px) {
-  .top-freelancers-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
-  .top-freelancer-slot-1, .top-freelancer-slot-2, .top-freelancer-slot-3,
-  .top-freelancer-slot-6, .top-freelancer-slot-7, .top-freelancer-slot-8 { grid-column: span 2; }
-  .top-freelancer-slot-4, .top-freelancer-slot-5,
-  .top-freelancer-slot-9, .top-freelancer-slot-10 { grid-column: span 3; }
+  .top-freelancers-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; }
+  .top-freelancer-slot-1, .top-freelancer-slot-4, .top-freelancer-slot-5,
+  .top-freelancer-slot-8, .top-freelancer-slot-9 { grid-column: span 3; }
+  .top-freelancer-slot-2, .top-freelancer-slot-3, .top-freelancer-slot-6,
+  .top-freelancer-slot-7, .top-freelancer-slot-10 { grid-column: span 2; }
   .top-freelancer-card { min-height: 23rem; padding: 1.5rem; }
   .top-freelancer-avatar { width: 7rem; height: 7rem; }
   .top-freelancer-name { font-size: 1.2rem; }
