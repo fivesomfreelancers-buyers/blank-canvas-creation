@@ -3707,6 +3707,10 @@ export type Database = {
         Returns: number
       }
       get_job_buyer: { Args: { _job_id: string }; Returns: Json }
+      get_or_create_agreement_conversation: {
+        Args: { _agreement_id: string }
+        Returns: string
+      }
       get_top_ranked_freelancers: {
         Args: { _limit?: number }
         Returns: {
