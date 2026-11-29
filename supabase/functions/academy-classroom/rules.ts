@@ -7,3 +7,6 @@ export function joinError(status:string,host:boolean){
  return null;
 }
 export const RECORDING_ENABLED=false;
+export function mayUsePracticeClassroom(approvedInstructor:boolean,staff:boolean){
+ return approvedInstructor || staff;
+}

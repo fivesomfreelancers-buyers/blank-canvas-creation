@@ -28,3 +28,4 @@
 - Academy live sessions are invite-only: up to 10 enrolled students per session via academy_set_live_invites RPC, weekly limits (Golden 1, Platinum 3, UTC Monday reset) in the schedule trigger, and the classroom function checks invites, so limits cannot be bypassed in the browser.
 - Academy exams use owner-only saved answer keys and immutable game snapshots; authenticated RPCs enforce plan limits, enrollment, host pacing, deadlines and one server-scored answer per student/question so client input cannot award points or reveal live answers.
 - Instructor calendar notes are private RLS-protected records and independent of live-session quotas so planning does not consume teaching allowance.
+- Course-free live practice uses a server-authorized approved-instructor/staff branch and a single-participant user-scoped LiveKit room; it never creates courses or consumes scheduled-class quotas, and ordinary student invitation rules remain unchanged.

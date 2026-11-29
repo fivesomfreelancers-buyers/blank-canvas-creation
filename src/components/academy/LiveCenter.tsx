@@ -83,6 +83,7 @@ export default function LiveCenter({ userId, plan, courses }: { userId: string; 
   </button>;
 
   return <div className="space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4"><div><h2 className="font-semibold">Private live test</h2><p className="text-sm text-muted-foreground">No course or students required · Does not use your weekly sessions</p></div><Button asChild><Link to="/academy/classroom/practice"><Video className="h-4 w-4" />Test live now</Link></Button></div>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <div className="rounded-2xl bg-gradient-to-br from-primary to-primary/70 p-5 text-primary-foreground shadow-lg shadow-primary/20"><p className="text-sm text-primary-foreground/85">This week</p><p className="mt-2 text-3xl font-bold tabular-nums">{used}/{limit}</p><p className="text-xs text-primary-foreground/80">Live sessions used · {plan === 'platinum' ? 'Platinum' : 'Golden'}</p></div>
       {[{ l: 'Remaining this week', v: Math.max(0, limit - used), i: Clock }, { l: 'Student places / session', v: MAX_LIVE_STUDENTS, i: Users }, { l: 'Upcoming sessions', v: upcoming.length, i: CalendarDays }].map((x) => <div key={x.l} className="rounded-2xl border border-border bg-card p-5"><div className="flex justify-between"><p className="text-sm text-muted-foreground">{x.l}</p><x.i className="h-4 w-4 text-primary" /></div><p className="mt-2 text-3xl font-bold tabular-nums">{x.v}</p></div>)}

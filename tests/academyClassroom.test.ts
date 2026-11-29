@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mayEnterClassroom,joinError,RECORDING_ENABLED} from '../supabase/functions/academy-classroom/rules';
+import {mayEnterClassroom,mayUsePracticeClassroom,joinError,RECORDING_ENABLED} from '../supabase/functions/academy-classroom/rules';
 import {ACADEMY_PLANS} from '../src/lib/academy';
 test('only assigned instructor or enrolled student can enter',()=>{assert.equal(mayEnterClassroom(false,false,true,false),false);assert.equal(mayEnterClassroom(false,true,true,false),true);assert.equal(mayEnterClassroom(true,false,false,false),true);});
 test('students cannot enter unpublished courses',()=>assert.equal(mayEnterClassroom(false,true,false,false),false));
@@ -10,3 +10,6 @@ test('ended or cancelled classes cannot be restarted',()=>{assert.equal(joinErro
 test('live media recording is disabled',()=>assert.equal(RECORDING_ENABLED,false));
 test('Golden allows one live session weekly',()=>assert.equal(ACADEMY_PLANS.golden.liveDays,1));
 test('Platinum allows three live teaching days weekly',()=>assert.equal(ACADEMY_PLANS.platinum.liveDays,3));
+test('approved instructor can test live without a course or enrollment',()=>assert.equal(mayUsePracticeClassroom(true,false),true));
+test('staff can open a private live test',()=>assert.equal(mayUsePracticeClassroom(false,true),true));
+test('unapproved visitor cannot open a private live test',()=>assert.equal(mayUsePracticeClassroom(false,false),false));

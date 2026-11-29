@@ -2,8 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { AccessToken, RoomServiceClient, TrackSource } from 'npm:livekit-server-sdk@2';
 import { z } from 'npm:zod@3';
-import { mayEnterClassroom, joinError, RECORDING_ENABLED } from './rules.ts';
-const bodySchema = z.object({ sessionId: z.string().uuid(), action: z.enum(['inspect','join','end','leave','remove','mute','permissions','attendance']), participantId: z.string().uuid().optional(), microphone: z.boolean().optional(), camera: z.boolean().optional(), chat: z.boolean().optional() });
+import { mayEnterClassroom, mayUsePracticeClassroom, joinError, RECORDING_ENABLED } from './rules.ts';
+const bodySchema = z.object({ sessionId: z.union([z.string().uuid(),z.literal('practice')]), action: z.enum(['inspect','join','end','leave','remove','mute','permissions','attendance']), participantId: z.string().uuid().optional(), microphone: z.boolean().optional(), camera: z.boolean().optional(), chat: z.boolean().optional() });
 const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 Deno.serve(async req => {
  if (req.method === 'OPTIONS') return new Response('ok',{headers:corsHeaders});
@@ -19,6 +19,26 @@ Deno.serve(async req => {
   if(!parsed.success) return reply({error:'Invalid classroom request.'},400);
   const b=parsed.data, uid=identity.user.id;
   const admin=createClient(url,service);
+  if(b.sessionId==='practice'){
+   const [{data:plan,error:planError},{data:isAdmin,error:adminError},{data:isFounder,error:founderError}]=await Promise.all([
+    admin.rpc('is_approved_instructor',{_uid:uid}),admin.rpc('is_admin_user',{_user_id:uid}),admin.rpc('is_founder_user',{_user_id:uid})
+   ]);
+   if(planError || adminError || founderError) return reply({error:'Unable to verify instructor access. Please retry.'},503);
+   if(!mayUsePracticeClassroom(Boolean(plan),isAdmin===true||isFounder===true)) return reply({error:'Only approved instructors and staff can open a practice classroom.'},403);
+   if(b.action==='inspect') return reply({session:{id:'practice',instructor_id:uid,title:'Private live test',starts_at:new Date().toISOString(),duration_minutes:30,status:'scheduled',allow_microphone:true,allow_camera:true,chat_enabled:true,academy_courses:{title:'Practice room'},notes:'Private test · No course required · Not recorded'},isHost:true,recording:RECORDING_ENABLED,practice:true});
+   if(b.action==='leave'||b.action==='permissions') return reply({ok:true});
+   if(b.action==='attendance') return reply({attendance:[]});
+   if(!['join','end'].includes(b.action)) return reply({error:'Practice rooms are private to their host.'},400);
+   const lkUrl=Deno.env.get('LIVEKIT_URL'),key=Deno.env.get('LIVEKIT_API_KEY'),secret=Deno.env.get('LIVEKIT_API_SECRET');
+   if(!lkUrl||!key||!secret) return reply({error:'Live video is not connected yet.'},503);
+   const rooms=new RoomServiceClient(lkUrl.replace(/^wss:/,'https:').replace(/^ws:/,'http:'),key,secret);
+   const room=`academy-practice-${uid}`;
+   if(b.action==='end'){await rooms.deleteRoom(room);return reply({ok:true});}
+   await rooms.createRoom({name:room,maxParticipants:1,emptyTimeout:300,departureTimeout:60,metadata:JSON.stringify({practice:true,recording:RECORDING_ENABLED})});
+   const token=new AccessToken(key,secret,{identity:uid,name:identity.user.user_metadata?.full_name||'Instructor',ttl:'5m',metadata:JSON.stringify({isHost:true,practice:true})});
+   token.addGrant({roomJoin:true,room,canSubscribe:true,canPublish:true,canPublishData:true,canUpdateOwnMetadata:true,canPublishSources:[TrackSource.CAMERA,TrackSource.MICROPHONE,TrackSource.SCREEN_SHARE,TrackSource.SCREEN_SHARE_AUDIO]});
+   return reply({token:await token.toJwt(),serverUrl:lkUrl,isHost:true,practice:true});
+  }
   const {data:s,error}=await admin.from('academy_live_sessions').select('*,academy_courses(title,status)').eq('id',b.sessionId).maybeSingle();
   if(error || !s) return reply({error:'Classroom not found.'},404);
   const host=s.instructor_id===uid;

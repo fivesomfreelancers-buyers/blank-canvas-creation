@@ -1,6 +1,7 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { RoomServiceClient } from 'npm:livekit-server-sdk@2';
-import { mayEnterClassroom, joinError, RECORDING_ENABLED } from './rules.ts';
+import { mayEnterClassroom, mayUsePracticeClassroom, joinError, RECORDING_ENABLED } from './rules.ts';
+Deno.test('practice classroom is limited to approved instructors or staff without requiring a course',()=>{assertEquals(mayUsePracticeClassroom(true,false),true);assertEquals(mayUsePracticeClassroom(false,true),true);assertEquals(mayUsePracticeClassroom(false,false),false);});
 Deno.test('enrollment and role security',()=>{assertEquals(mayEnterClassroom(false,false,true,false),false);assertEquals(mayEnterClassroom(false,true,true,true),false);assertEquals(mayEnterClassroom(true,false,false,false),true);});
 Deno.test('live classes have no recording and wait for host',()=>{assertEquals(RECORDING_ENABLED,false);assertEquals(joinError('scheduled',false),'Your instructor has not started this class yet.');});
 Deno.test('LiveKit credentials can reach room service without creating rooms or recordings',async()=>{

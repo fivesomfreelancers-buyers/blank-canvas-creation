@@ -8,6 +8,8 @@
 - [ ] Verify saved exam, host/student game and calendar persistence end-to-end — external user-managed authentication cannot supply a testing session; isolated layout checks are not authenticated workflow verification.
 
 ## Academy live classroom
+- [x] Add course-free private live test entry for approved instructors/staff without changing student invitation rules or weekly quotas.
+- [ ] Verify practice classroom connection signed in — external user-managed authentication cannot supply a testing session.
 - [x] Add internal classroom entry, device preview and responsive teaching layout.
 - [x] Verify saved LiveKit credentials against the room service; four deployed-function/security tests and eleven Academy rule tests pass.
 - [x] Add student live schedules/My Learning and secure session lifecycle, scheduling limits and attendance.
