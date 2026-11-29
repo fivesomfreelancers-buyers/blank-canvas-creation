@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Star, MessageSquare, Shield, Clock, CheckCircle, ChevronLeft, ChevronRight, Tag, Play } from 'lucide-react';
+import { Star, Shield, Clock, CheckCircle, ChevronLeft, ChevronRight, Tag, Play } from 'lucide-react';
 import UnifiedGallery from '@/components/gig/UnifiedGallery';
 import ConnectionRequestPanel from '@/components/messaging/ConnectionRequestPanel';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -496,6 +496,7 @@ const GigDetails = () => {
                   freelancerName={gig.freelancerName}
                   gigId={gig.id}
                   category={gig.category_slug}
+                  onRequestSent={() => trackBuyerEvent('contact_seller')}
                 />
               </CardContent>
             </Card>

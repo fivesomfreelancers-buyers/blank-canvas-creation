@@ -21,8 +21,6 @@ import ReportDialog from '@/components/ReportDialog';
 import FreelancerProfileCard from '@/components/profile/FreelancerProfileCard';
 import { SoftwareDef } from '@/lib/verificationCatalog';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
-import { toast } from '@/hooks/use-toast';
 import { isUuid, freelancerPath, gigPath } from '@/lib/urls';
 import { languageFlag } from '@/lib/languages';
 
@@ -31,7 +29,6 @@ const FreelancerProfilePage = () => {
   const { username: usernameParam, freelancerId: idParam } = useParams();
   const profileRef = usernameParam || idParam;
   const navigate = useNavigate();
-  const { user } = useAuth();
   const { theme: mode } = useTheme();
   const [profileData, setProfileData] = useState<any>(null);
   const [gigs, setGigs] = useState<any[]>([]);

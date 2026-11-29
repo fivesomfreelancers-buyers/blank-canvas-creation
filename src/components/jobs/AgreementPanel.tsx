@@ -3,7 +3,7 @@ import { CreditCard, FileCheck, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Agreement, jobLabel } from '@/lib/jobs';
 import { supabase } from '@/integrations/supabase/client';
-import { getOrCreateConversation, inboxPath } from '@/lib/conversations';
+import { getOrCreateAgreementConversation, inboxPath } from '@/lib/conversations';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { useState } from 'react';
@@ -23,7 +23,7 @@ export default function AgreementPanel({ agreement: a, refresh }: { agreement: A
       {!isBuyer && a.status === 'awaiting_freelancer' && <Button disabled={!a.terms_confirmed} onClick={async () => { const { error } = await supabase.rpc('accept_job_agreement', { _agreement_id: a.id }); if (error) toast.error(error.message); else { toast.success('Agreement accepted. Awaiting buyer payment.'); refresh(); } }}>Accept Agreement</Button>}
       {isBuyer && a.status === 'awaiting_payment' && <Button onClick={async () => { const { data, error } = await supabase.functions.invoke('create-order-checkout', { body: { agreementId: a.id } }); if (error || !data?.url) toast.error(data?.error || 'Checkout could not start.'); else window.location.assign(data.url); }}><CreditCard size={16} />Secure Checkout · ${Number(a.price) + 1}</Button>}
       {a.order_id && <Button onClick={() => navigate(isBuyer ? `/buyer/orders/${a.order_id}` : `/freelancer/order/${a.order_id}`)}>Open Order</Button>}
-      <Button variant="outline" onClick={async () => { if (!user) return; const convo = await getOrCreateConversation(user.id, isBuyer ? a.freelancer_user_id : a.buyer_id); if (convo) navigate(inboxPath(convo)); else toast.error('Could not open the conversation.'); }}><MessageSquare size={16} />Message Selected {isBuyer ? 'Freelancer' : 'Buyer'}</Button>
+      <Button variant="outline" onClick={async () => { if (!user) return; try { const convo = await getOrCreateAgreementConversation(a.id); navigate(inboxPath(convo), { state: { openConversationId: convo, partnerId: isBuyer ? a.freelancer_user_id : a.buyer_id } }); } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not open the conversation.'); } }}><MessageSquare size={16} />Message Selected {isBuyer ? 'Freelancer' : 'Buyer'}</Button>
     </div>
     {a.status === 'awaiting_payment' && <p className="text-xs text-muted-foreground">Includes the existing $1 buyer service fee. Work is not funded until payment is confirmed.</p>}
   </section>;

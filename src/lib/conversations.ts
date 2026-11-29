@@ -24,6 +24,15 @@ export async function getConnectionState(freelancerUserId: string): Promise<Conn
 }
 
 /** Sends a request; the server creates no direct conversation until accepted. */
+export async function getOrCreateAgreementConversation(agreementId: string): Promise<string> {
+  const { data, error } = await (supabase as any).rpc('get_or_create_agreement_conversation', {
+    _agreement_id: agreementId,
+  });
+  if (error) throw error;
+  if (!data) throw new Error('Could not confirm the project conversation.');
+  return data as string;
+}
+
 export async function requestConnection(
   freelancerUserId: string,
   message: string,

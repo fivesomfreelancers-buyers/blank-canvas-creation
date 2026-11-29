@@ -42,8 +42,8 @@ export default function ConnectionRequests({ userId }: { userId: string | null }
       ids.length ? (supabase as any).from('public_profiles').select('id, full_name, username, profile_image_url').in('id', ids) : Promise.resolve({ data: [] }),
       gigIds.length ? supabase.from('gigs').select('id, title').in('id', gigIds) : Promise.resolve({ data: [] }),
     ]);
-    const profiles = new Map((profilesResult.data || []).map((profile: any) => [profile.id, profile]));
-    const gigs = new Map((gigsResult.data || []).map((gig: any) => [gig.id, gig]));
+    const profiles = new Map<string, any>((profilesResult.data || []).map((profile: any) => [profile.id, profile]));
+    const gigs = new Map<string, any>((gigsResult.data || []).map((gig: any) => [gig.id, gig]));
     setRequests(rows.map((row) => ({
       ...row,
       requesterName: profiles.get(row.requester_id)?.full_name || profiles.get(row.requester_id)?.username || 'Fivesom member',

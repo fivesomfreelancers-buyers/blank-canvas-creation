@@ -23,6 +23,7 @@ interface Props {
   category?: string;
   className?: string;
   onAccepted?: () => void;
+  onRequestSent?: () => void;
 }
 
 export default function ConnectionRequestPanel({
@@ -32,6 +33,7 @@ export default function ConnectionRequestPanel({
   category,
   className,
   onAccepted,
+  onRequestSent,
 }: Props) {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -97,6 +99,7 @@ export default function ConnectionRequestPanel({
         return;
       }
       setMessage('');
+      onRequestSent?.();
       toast({
         title: 'Connection request sent',
         description: `${freelancerName} can now accept your request from their dashboard.`,
