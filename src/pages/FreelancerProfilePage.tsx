@@ -7,8 +7,9 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import OnlineIndicator from '@/components/presence/OnlineIndicator';
-import { Textarea } from '@/components/ui/textarea';
-import { Star, MapPin, Calendar, MessageSquare, CheckCircle, Globe, GraduationCap, Briefcase, Wrench } from 'lucide-react';
+import { Star, MapPin, Calendar, CheckCircle, Globe, GraduationCap, Briefcase, Wrench, UserPlus } from 'lucide-react';
+import ConnectionRequestPanel from '@/components/messaging/ConnectionRequestPanel';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import Navbar from '@/components/Navbar';
 import SEO, { absoluteSeoUrl, SITE_URL } from '@/components/SEO';
 import FreelancerFAQDisplay from '@/components/faq/FreelancerFAQDisplay';
@@ -20,7 +21,6 @@ import ReportDialog from '@/components/ReportDialog';
 import FreelancerProfileCard from '@/components/profile/FreelancerProfileCard';
 import { SoftwareDef } from '@/lib/verificationCatalog';
 import { supabase } from '@/integrations/supabase/client';
-import { getOrCreateConversation, inboxPath } from '@/lib/conversations';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { isUuid, freelancerPath, gigPath } from '@/lib/urls';
@@ -41,8 +41,7 @@ const FreelancerProfilePage = () => {
 
   const [portfolio, setPortfolio] = useState<{ media_url: string; media_type: 'image' | 'video' }[]>([]);
   const [loading, setLoading] = useState(true);
-  const [contactMessage, setContactMessage] = useState('');
-  const [sendingMessage, setSendingMessage] = useState(false);
+  const [connectOpen, setConnectOpen] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -175,40 +174,6 @@ const FreelancerProfilePage = () => {
     fetchProfile();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileRef]);
-
-  const handleContact = async () => {
-    if (!user) {
-      toast({ title: "Please log in", description: "You need to be logged in to contact.", variant: "destructive" });
-      return;
-    }
-    if (!profileData?.userId) return;
-    if (user.id === profileData.userId) {
-      toast({ title: "That's you", description: "You can't message yourself.", variant: "destructive" });
-      return;
-    }
-    setSendingMessage(true);
-    try {
-      const conversationId = await getOrCreateConversation(user.id, profileData.userId);
-      if (!conversationId) throw new Error('Could not create conversation');
-      if (contactMessage.trim()) {
-        const { error } = await supabase.from('messages').insert({
-          sender_id: user.id,
-          receiver_id: profileData.userId,
-          conversation_id: conversationId,
-          message: contactMessage.trim(),
-        });
-        if (error) throw error;
-      }
-      setContactMessage('');
-      toast({ title: "Opening chat…", description: `Continuing your conversation with ${profileData.name}.` });
-      navigate(inboxPath(conversationId), { state: { openConversationId: conversationId, partnerId: profileData.userId } });
-    } catch (err: any) {
-      console.error('handleContact error', err);
-      toast({ title: "Error", description: err?.message || "Failed to open chat.", variant: "destructive" });
-    } finally {
-      setSendingMessage(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -376,26 +341,33 @@ const FreelancerProfilePage = () => {
               </div>
             </div>
 
-            {/* Contact Section */}
-            <div className="mt-6 border-t border-border pt-4">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Textarea
-                  placeholder="Send a message to this freelancer..."
-                  value={contactMessage}
-                  onChange={(e) => setContactMessage(e.target.value)}
-                  rows={2}
-                  className="flex-1"
-                />
-                <Button onClick={handleContact} disabled={sendingMessage} className="sm:self-end">
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  {sendingMessage ? 'Sending...' : 'Contact Me'}
-                </Button>
-                <div className="sm:self-end">
-                  <ReportDialog reportedUserId={profileData.userId} buttonLabel="Report" />
-                </div>
+            {/* Connection request */}
+            <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold text-foreground">Interested in working with {profileData.name}?</p>
+                <p className="mt-1 text-sm text-muted-foreground">Send a question first. Direct chat opens when they accept.</p>
               </div>
-
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <Button type="button" onClick={() => setConnectOpen(true)}>
+                  <UserPlus className="mr-2 h-4 w-4" />Connect
+                </Button>
+                <ReportDialog reportedUserId={profileData.userId} buttonLabel="Report" />
+              </div>
             </div>
+            <Dialog open={connectOpen} onOpenChange={setConnectOpen}>
+              <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+                <DialogHeader>
+                  <DialogTitle>Connect with {profileData.name}</DialogTitle>
+                  <DialogDescription>Ask about their services or introduce your project.</DialogDescription>
+                </DialogHeader>
+                <ConnectionRequestPanel
+                  freelancerUserId={profileData.userId}
+                  freelancerName={profileData.name}
+                  category={profileData.professional_title}
+                  onAccepted={() => setConnectOpen(false)}
+                />
+              </DialogContent>
+            </Dialog>
           </CardContent>
         </Card>
 

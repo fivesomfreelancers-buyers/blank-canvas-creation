@@ -37,6 +37,7 @@ import { useUnreadMessages } from '@/hooks/useUnreadMessages';
 import MyApplications from './jobs/MyApplications';
 import DashboardShell, { StatTile, OrderActivity } from '@/components/dashboard/DashboardShell';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import ConnectionRequests from '@/components/messaging/ConnectionRequests';
 
 interface UserProfile {
   full_name: string;
@@ -286,6 +287,8 @@ const FreelancerDashboard = () => {
               <StatTile label="Pending Earnings" value={`$${stats.pendingEarnings.toFixed(2)}`} hint="From active orders" icon={DollarSign} />
               <StatTile label="Completed Orders" value={stats.completedOrders} hint="Successfully delivered" icon={CheckCircle} />
             </div>
+
+            <ConnectionRequests userId={userId} />
 
             <OrderActivity active={stats.activeOrders} completed={stats.completedOrders} />
 

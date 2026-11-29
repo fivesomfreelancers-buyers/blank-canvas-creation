@@ -6,7 +6,6 @@ import newsLogoAsset from '@/assets/fivesom-news-logo.png';
 import { assertSafeContent } from '@/lib/contentSafety';
 import { toast } from 'sonner';
 import { moderateText, moderateImageFile, recordStrike, isChatBlocked } from '@/lib/chatModeration';
-import { getOrCreateConversation as createConversation } from '@/lib/conversations';
 import { useTypingIndicator } from '@/hooks/useTypingIndicator';
 import { deleteChatMessage, removeStoredFile } from '@/lib/deleteMessage';
 
@@ -322,11 +321,6 @@ export function useConversations() {
     return () => { supabase.removeChannel(channel); clearInterval(poll); };
   }, [currentUserId, selectedConversationId, selectedKind, fetchConversations, fetchMessages, markAsRead]);
 
-  const getOrCreateConversation = useCallback(async (partnerId: string): Promise<string | null> => {
-    if (!currentUserId) return null;
-    return createConversation(currentUserId, partnerId);
-  }, [currentUserId]);
-
   /**
    * Inserts a message and only reports success when the database confirms the
    * row. Returns false on failure so the caller can keep the draft + retry.
@@ -603,6 +597,5 @@ export function useConversations() {
     deleteAttachment,
     replaceAttachment,
     fetchConversations,
-    getOrCreateConversation,
   };
 }

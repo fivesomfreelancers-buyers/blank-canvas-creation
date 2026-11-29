@@ -7,7 +7,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Star, MessageSquare, Shield, Clock, CheckCircle, ChevronLeft, ChevronRight, Tag, Play } from 'lucide-react';
 import UnifiedGallery from '@/components/gig/UnifiedGallery';
-import { Textarea } from '@/components/ui/textarea';
+import ConnectionRequestPanel from '@/components/messaging/ConnectionRequestPanel';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Navbar from '@/components/Navbar';
 import OnlineIndicator from '@/components/presence/OnlineIndicator';
@@ -18,7 +18,6 @@ import ReportDialog from '@/components/ReportDialog';
 import SEO, { absoluteSeoUrl, SITE_URL } from '@/components/SEO';
 import SomAdSlot from '@/components/ads/SomAdSlot';
 import { supabase } from '@/integrations/supabase/client';
-import { getOrCreateConversation, inboxPath } from '@/lib/conversations';
 import { useAuth } from '@/hooks/useAuth';
 import { NEED_BUYER_MESSAGE } from '@/lib/roleUpgrade';
 import { toast } from '@/hooks/use-toast';
@@ -41,8 +40,6 @@ const GigDetails = () => {
   const { theme: mode } = useTheme();
   const [gig, setGig] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [contactMessage, setContactMessage] = useState('');
-  const [sendingMessage, setSendingMessage] = useState(false);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [packages, setPackages] = useState<any[]>([]);
   const [selectedPackage, setSelectedPackage] = useState<string>('basic');
@@ -152,28 +149,6 @@ const GigDetails = () => {
     return () => { supabase.removeChannel(channel); };
   }, [gigId, fetchGig]);
 
-
-  const handleContact = async () => {
-    if (!user) { toast({ title: "Please log in", description: "You need to be logged in to contact a freelancer.", variant: "destructive" }); return; }
-    if (!gig?.freelancerUserId) { toast({ title: "Error", description: "Seller information unavailable.", variant: "destructive" }); return; }
-    if (user.id === gig.freelancerUserId) { toast({ title: "That's your gig", description: "You can't message yourself.", variant: "destructive" }); return; }
-    setSendingMessage(true);
-    try {
-      const conversationId = await getOrCreateConversation(user.id, gig.freelancerUserId);
-      if (!conversationId) throw new Error('Could not create conversation');
-      trackBuyerEvent('contact_seller');
-      if (contactMessage.trim()) {
-        const { error } = await supabase.from('messages').insert({ sender_id: user.id, receiver_id: gig.freelancerUserId, conversation_id: conversationId, message: contactMessage.trim() });
-        if (error) throw error;
-      }
-      setContactMessage('');
-      toast({ title: "Opening chat…", description: `Continuing your conversation with ${gig.freelancerName}.` });
-      navigate(inboxPath(conversationId), { state: { openConversationId: conversationId, partnerId: gig.freelancerUserId } });
-    } catch (err: any) {
-      console.error('handleContact error', err);
-      toast({ title: "Error", description: err?.message || "Failed to open chat.", variant: "destructive" });
-    } finally { setSendingMessage(false); }
-  };
 
   const handleOrder = (pkg?: any) => {
     if (!user) {
@@ -509,6 +484,21 @@ const GigDetails = () => {
                 </CardContent>
               </Card>
             )}
+
+            <Card className={vipCardClass} style={vipCardStyle}>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-xl">Ask {gig.freelancerName} before you order</CardTitle>
+                <p className="text-sm leading-6 text-muted-foreground">Start with a service question. You can chat directly once the seller accepts your connection request.</p>
+              </CardHeader>
+              <CardContent>
+                <ConnectionRequestPanel
+                  freelancerUserId={gig.freelancerUserId}
+                  freelancerName={gig.freelancerName}
+                  gigId={gig.id}
+                  category={gig.category_slug}
+                />
+              </CardContent>
+            </Card>
           </div>
 
           {/* Right Column */}
@@ -627,18 +617,6 @@ const GigDetails = () => {
                     <span>Verified seller</span>
                   </div>
                 )}
-              </CardContent>
-            </Card>
-
-            {/* Contact Seller */}
-            <Card className={vipCardClass} style={vipCardStyle}>
-              <CardHeader><CardTitle>Contact Seller</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                <Textarea placeholder="Hi, I'm interested in your service..." value={contactMessage} onChange={(e) => setContactMessage(e.target.value)} rows={3} />
-                <Button onClick={handleContact} disabled={sendingMessage} className="w-full" variant="outline">
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  {sendingMessage ? 'Sending...' : 'Send Message'}
-                </Button>
               </CardContent>
             </Card>
 
