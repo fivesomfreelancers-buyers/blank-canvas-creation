@@ -14,17 +14,17 @@ const TABS = [
 ];
 
 const TOOLS = [
-  { t: 'Get a professional website built for your business', cta: 'Explore web development', q: 'website', c: 'cv-grad-primary', wide: true },
-  { t: 'Logos and brand identity that stand out', cta: 'Explore logo design', q: 'logo', c: 'cv-grad-sky' },
+  { t: 'Get a professional website built for your business', cta: 'Explore web development', q: 'website', c: 'cv-grad-magenta', wide: true },
+  { t: 'Logos and brand identity that stand out', cta: 'Explore logo design', q: 'logo', c: 'cv-grad-sunset' },
   { t: 'Writing, translation and books in many languages', cta: 'Explore writing', q: 'writing', c: 'cv-grad-blush', dark: true },
   { t: 'Videos, editing and AI content that grow your audience', cta: 'Explore video', q: 'video', c: 'cv-grad-ocean', wide: true },
 ];
 
 const ECO = [
-  { t: 'Post a job and get proposals from skilled freelancers', cta: 'Explore Jobs', to: '/jobs', c: 'cv-grad-primary', icon: Briefcase, wide: true },
-  { t: 'Learn new skills in Fivesom Academy', cta: 'Visit Academy', to: '/academy', c: 'cv-grad-sky', icon: GraduationCap },
-  { t: 'Pay safely — funds stay in escrow until you approve', cta: 'Start hiring', to: '/explore', c: 'cv-grad-blush', icon: ShieldCheck, dark: true },
-  { t: 'African talent, Somali roots, working with clients worldwide', cta: 'Join Fivesom', to: '/register', c: 'cv-grad-ocean', icon: Globe2, wide: true },
+  { t: 'Post a job and get proposals from skilled freelancers', cta: 'Explore Jobs', to: '/jobs', c: 'cv-grad-teal', icon: Briefcase, wide: true },
+  { t: 'Learn new skills in Fivesom Academy', cta: 'Visit Academy', to: '/academy', c: 'cv-grad-indigo', icon: GraduationCap },
+  { t: 'Pay safely — funds stay in escrow until you approve', cta: 'Start hiring', to: '/explore', c: 'cv-grad-green', icon: ShieldCheck },
+  { t: 'African talent, Somali roots, working with clients worldwide', cta: 'Join Fivesom', to: '/register', c: 'cv-grad-coral', icon: Globe2, wide: true },
 ];
 
 const WORK_ICONS = [Sparkles, Video, Code2, Palette, PenLine, Database, Mic2];
@@ -149,7 +149,7 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
         <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-5xl">Unlock the Fivesom ecosystem</h2>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {ECO.map(c => (
-            <Link key={c.t} to={c.to} className={`${c.c} ${c.wide ? 'md:col-span-2' : ''} group relative flex min-h-[260px] flex-col items-start overflow-hidden rounded-3xl p-7 transition hover:-translate-y-1 hover:shadow-xl sm:min-h-[320px] ${c.dark ? 'text-foreground' : 'text-primary-foreground'}`}>
+            <Link key={c.t} to={c.to} className={`${c.c} ${c.wide ? 'md:col-span-2' : ''} group relative flex min-h-[260px] flex-col items-start overflow-hidden rounded-3xl p-7 transition hover:-translate-y-1 hover:shadow-xl sm:min-h-[320px] text-primary-foreground`}>
               <h3 className="max-w-md text-2xl font-semibold leading-tight sm:text-3xl">{c.t}</h3>
               <span className="mt-5 inline-flex items-center gap-1 rounded-lg bg-card px-4 py-2 text-sm font-semibold text-foreground shadow">{c.cta}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
               <c.icon className="absolute -bottom-6 -right-6 h-40 w-40 opacity-20 transition duration-500 group-hover:scale-110" />

@@ -833,10 +833,14 @@
 .cv-hero { background: radial-gradient(60% 60% at 15% 0%, hsl(var(--home-blue-glow) / .8), transparent), radial-gradient(50% 60% at 85% 10%, hsl(var(--home-blue-soft) / .65), transparent); }
 .dark .cv-hero { background: radial-gradient(60% 60% at 15% 0%, hsl(205 98% 30% / .35), transparent), radial-gradient(50% 60% at 85% 10%, hsl(205 80% 24% / .45), transparent); }
 .cv-text-grad { background: linear-gradient(90deg, hsl(var(--primary)), hsl(200 100% 62%)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.cv-grad-primary { background: linear-gradient(145deg, hsl(var(--primary)), hsl(205 100% 68%)); }
-.cv-grad-sky { background: linear-gradient(145deg, hsl(205 96% 46%), hsl(var(--home-blue-glow))); }
-.cv-grad-blush { background: linear-gradient(145deg, hsl(var(--home-blue-glow)), hsl(var(--home-blue-soft))); }
-.cv-grad-ocean { background: linear-gradient(145deg, hsl(205 90% 40%), hsl(198 100% 64%)); }
+.cv-grad-magenta { background: linear-gradient(180deg, hsl(300 95% 42%), hsl(290 85% 85%)); }
+.cv-grad-sunset { background: linear-gradient(180deg, hsl(350 90% 58%), hsl(20 95% 60%)); }
+.cv-grad-blush { background: linear-gradient(180deg, hsl(350 90% 92%), hsl(330 80% 86%)); }
+.cv-grad-ocean { background: linear-gradient(180deg, hsl(205 90% 42%), hsl(185 70% 60%)); }
+.cv-grad-teal { background: linear-gradient(180deg, hsl(188 95% 33%), hsl(185 70% 70%)); }
+.cv-grad-indigo { background: linear-gradient(180deg, hsl(245 75% 45%), hsl(240 85% 75%)); }
+.cv-grad-green { background: linear-gradient(180deg, hsl(140 85% 28%), hsl(95 70% 50%)); }
+.cv-grad-coral { background: linear-gradient(180deg, hsl(355 90% 60%), hsl(25 95% 55%)); }
 
 /* Exactly ten real ranked profiles in a 3 / 2 / 3 / 2 desktop rhythm. */
 .top-freelancers-section { background: hsl(var(--background)); }
