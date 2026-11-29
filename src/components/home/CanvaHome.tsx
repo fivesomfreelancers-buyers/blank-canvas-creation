@@ -1,4 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+const TYPED_SKILLS = ['logo design', 'website development', 'video editing', 'AI services', 'content writing', 'translation', 'social media marketing', 'voice over', 'data entry', 'mobile app development', 'SEO', 'graphic design'];
+
+function useTypedSkill() {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setText(TYPED_SKILLS[0]); return; }
+    let i = 0, n = 0, del = false, t: number;
+    const tick = () => {
+      const w = TYPED_SKILLS[i];
+      n += del ? -1 : 1;
+      setText(w.slice(0, n));
+      let d = del ? 40 : 85;
+      if (!del && n === w.length) { del = true; d = 1400; }
+      else if (del && n === 0) { del = false; i = (i + 1) % TYPED_SKILLS.length; d = 300; }
+      t = window.setTimeout(tick, d);
+    };
+    t = window.setTimeout(tick, 400);
+    return () => window.clearTimeout(t);
+  }, []);
+  return text;
+}
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Sparkles, Code2, Palette, PenLine, Video, Megaphone, ArrowRight, ShieldCheck, Briefcase, GraduationCap, Globe2, Star, ChevronLeft, ChevronRight, Database, Mic2 } from 'lucide-react';
 import type { SearchGigResult } from '@/hooks/useGigSearch';
@@ -34,6 +56,7 @@ const gigHref = (g: SearchGigResult) => `/gig/${g.slug || g.id}`;
 export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
   const nav = useNavigate();
   const [q, setQ] = useState('');
+  const typed = useTypedSkill();
   const [tab, setTab] = useState(0);
   const [workGroupIndex, setWorkGroupIndex] = useState(0);
   const top = useTopFreelancers(gigs);
@@ -58,13 +81,16 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
 
   return (
     <div className="cv-home bg-background text-foreground">
-      <section className="cv-hero px-4 pb-14 pt-16 text-center sm:pt-24">
-        <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl">What will you <span className="cv-text-grad">get done</span> today?</h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">Hire trusted African freelancers for design, websites, writing, video and AI — with safe escrow payments.</p>
-        <form onSubmit={e => { e.preventDefault(); go(q); }} className="mx-auto mt-8 flex max-w-2xl items-center gap-2 rounded-full border bg-card p-2 shadow-lg">
-          <Search className="ml-3 h-5 w-5 shrink-0 text-muted-foreground" />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search for any service…" aria-label="Search services" className="min-w-0 flex-1 bg-transparent px-1 text-sm outline-none sm:text-base" />
-          <button className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">Search</button>
+      <section className="cv-hero px-4 pb-20 pt-20 text-center sm:pt-32">
+        <h1 className="mx-auto max-w-5xl text-5xl font-semibold leading-[1.05] tracking-tight text-primary-foreground sm:text-7xl lg:text-8xl">What will you get done today?</h1>
+        <p className="mx-auto mt-6 max-w-2xl text-base text-primary-foreground/90 sm:text-xl">Hire trusted African freelancers for design, websites, writing, video and AI — with safe escrow payments.</p>
+        <form onSubmit={e => { e.preventDefault(); go(q); }} className="mx-auto mt-10 flex max-w-3xl items-center gap-2 rounded-full bg-card p-2 shadow-2xl sm:p-3">
+          <Search className="ml-3 h-6 w-6 shrink-0 text-muted-foreground" />
+          <div className="relative min-w-0 flex-1 text-left">
+            <input value={q} onChange={e => setQ(e.target.value)} aria-label="Search services" className="w-full bg-transparent px-1 py-2 text-base text-foreground outline-none sm:text-lg" />
+            {!q && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1 flex items-center truncate text-base text-muted-foreground sm:text-lg">Search for “{typed}<span className="cv-caret">|</span>”</span>}
+          </div>
+          <button className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:px-8 sm:text-base">Search</button>
         </form>
         <div className="mx-auto mt-8 flex max-w-4xl gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center">
           {TABS.map((t, i) => (
