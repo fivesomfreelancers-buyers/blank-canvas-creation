@@ -276,9 +276,10 @@ const Navbar = () => {
                       )}
                     </button>
                   </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuContent align="end" className="max-h-[80vh] w-64 overflow-y-auto p-2">
                   <div className="px-3 py-2">
-                    <p className="text-sm font-medium text-foreground">{profile?.full_name || user.email}</p>
+                    <p className="text-sm font-semibold text-foreground">{profile?.full_name || user.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                     <p className="text-xs text-muted-foreground capitalize">{showFinishSetup ? `${setupRole} setup incomplete` : isNormal ? 'Member' : (userRole || 'User')}</p>
                   </div>
                   <DropdownMenuSeparator />
@@ -296,20 +297,29 @@ const Navbar = () => {
                     </DropdownMenuItem>
                   ) : (
                     <>
-                      <DropdownMenuItem onClick={() => navigate(dashboardPath)}>
-                        <LayoutDashboard className="mr-2 h-4 w-4" />
-                        Dashboard
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => navigate(profilePath)}>
-                        <User className="mr-2 h-4 w-4" />
-                        My Profile
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => navigate(settingsPath)}>
-                        <Settings className="mr-2 h-4 w-4" />
-                        Settings
-                      </DropdownMenuItem>
-                    </>
-                  )}
+                      {(userRole === 'freelancer'
+                        ? [
+                            [['Dashboard', dashboardPath], ['My Gigs', '/freelancer/gigs'], ['Create a gig', '/create-gig'], ['Orders', '/freelancer/orders'], ['Messages', messagesPath]],
+                            [['Explore jobs', '/jobs'], ['My applications', '/freelancer/applications'], ['Fivesom Academy', '/academy']],
+                            [['My Profile', profilePath], ['Get verified', '/freelancer/verify'], ['Wallet', '/freelancer/wallet'], ['Payouts', '/freelancer/payouts'], ['Account settings', settingsPath], ['Support', '/freelancer/help']],
+                          ]
+                        : userRole === 'buyer'
+                        ? [
+                            [['Dashboard', dashboardPath], ['Orders', '/buyer/orders'], ['Messages', messagesPath]],
+                            [['My jobs', '/buyer/jobs'], ['Post a job', '/buyer/jobs'], ['Browse services', '/explore']],
+                            [['My Profile', profilePath], ['Billing and payments', '/buyer/payments'], ['Account settings', settingsPath], ['Support', '/buyer/help']],
+                          ]
+                        : [[['Dashboard', dashboardPath], ['My Profile', profilePath], ['Settings', settingsPath]]]
+                      ).map((group, gi) => (
+                        <div key={gi}>
+                          {gi > 0 && <DropdownMenuSeparator />}
+                          {group.map(([label, to]) => (
+                            <DropdownMenuItem key={label} onClick={() => navigate(to)} className="cursor-pointer rounded-md px-3 py-2 text-sm">
+                              {label}
+                            </DropdownMenuItem>
+                          ))}
+                        </div>
+                      ))}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
                     <LogOut className="mr-2 h-4 w-4" />
@@ -390,7 +400,8 @@ const Navbar = () => {
                     <AvatarFallback className="bg-primary text-primary-foreground text-xs">{initials}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-sm font-medium text-foreground">{profile?.full_name || user.email}</p>
+                    <p className="text-sm font-semibold text-foreground">{profile?.full_name || user.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                     <p className="text-xs text-muted-foreground capitalize">{showFinishSetup ? `${setupRole} setup incomplete` : userRole}</p>
                   </div>
                 </div>
