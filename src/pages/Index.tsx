@@ -1,6 +1,7 @@
 import React from 'react';
 import Navbar from '../components/Navbar';
 import CanvaHome from '../components/home/CanvaHome';
+import FeaturedFreelancers from '../components/home/FeaturedFreelancers';
 import HomeCta from '../components/home/HomeCta';
 import HomeFAQ from '../components/HomeFAQ';
 import { Footer } from '../components/Footer';
@@ -24,6 +25,7 @@ const Index = () => {
       <Navbar />
       <main>
         <CanvaHome gigs={gigs} />
+        <FeaturedFreelancers gigs={gigs} />
         <div className="home-story">
           <HomeFAQ />
           <HomeCta />

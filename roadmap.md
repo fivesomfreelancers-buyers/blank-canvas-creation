@@ -1,5 +1,11 @@
 # Mobile-first FIVESOM redesign
 
+## Homepage talent, category discovery and FAQ visuals
+- [x] Add up to ten real ranked freelancers in a responsive 3 / 2 / 3 / 2 layout with names, avatars, skills, real ratings and staff scores.
+- [x] Rebuild Work for absolutely anything with category controls, side navigation and matching published-gig bento cards.
+- [x] Move FAQs left and add two original Fivesom marketplace/Academy illustrations using the supplied blue palette.
+- [x] Verify ten profiles, the 3 / 2 / 3 / 2 desktop layout, category interactions and FAQ visuals at 320, 390, 1280 and 2326px; no overflow or page errors.
+
 ## Academy exams and instructor workspace
 - [x] Add course-linked teacher-written exams, Golden 50 / Platinum 100 mixed questions, private answer keys and server-scored live play.
 - [x] Add student entry, host pacing, results and leaderboard; preserve reusable exams as confirmed by the user.

@@ -1,116 +1,135 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Crown, Medal, Award, Gem, BadgeCheck } from 'lucide-react';
+import { ArrowRight, Award, BadgeCheck, Crown, Gem, Medal, Star } from 'lucide-react';
 import type { SearchGigResult } from '@/hooks/useGigSearch';
 import { supabase } from '@/integrations/supabase/client';
-import ScrollReveal from './ScrollReveal';
 
-interface Props { gigs: SearchGigResult[]; loading: boolean }
-
-const VISIBLE = 5;
-const SLOT_SCALE = [1, 0.93, 0.86, 0.8, 0.74];
-const SLOT_GAP = 112;
+interface RankedFreelancer {
+  id: string;
+  name: string;
+  avatar: string;
+  username: string | null;
+  skill: string;
+  score: number;
+  rating: number;
+}
 
 const AWARDS = [
-  { label: 'Champion', Icon: Crown, cls: 'rank-award-gold' },
-  { label: 'Silver', Icon: Medal, cls: 'rank-award-silver' },
-  { label: 'Bronze', Icon: Medal, cls: 'rank-award-bronze' },
-  { label: 'Platinum', Icon: Gem, cls: 'rank-award-platinum' },
-  { label: 'Excellence', Icon: Award, cls: 'rank-award-blue' },
+  { label: 'Champion', Icon: Crown, cls: 'top-freelancer-award-gold' },
+  { label: 'Silver', Icon: Medal, cls: 'top-freelancer-award-silver' },
+  { label: 'Bronze', Icon: Medal, cls: 'top-freelancer-award-bronze' },
+  { label: 'Platinum', Icon: Gem, cls: 'top-freelancer-award-platinum' },
+  { label: 'Excellence', Icon: Award, cls: 'top-freelancer-award-blue' },
 ];
 
-const FeaturedFreelancers: React.FC<Props> = ({ gigs, loading }) => {
-  const [top, setTop] = React.useState<{ id: string; name: string; avatar: string; username: string | null; skill: string; score: number }[]>([]);
-  const [offset, setOffset] = React.useState(0);
-  const [paused, setPaused] = React.useState(false);
+function RatingStars({ rating }: { rating: number }) {
+  return (
+    <span className="top-freelancer-rating" aria-label={rating > 0 ? `${rating.toFixed(1)} out of 5 stars` : 'No ratings yet'}>
+      <span className="top-freelancer-stars" aria-hidden="true">
+        {Array.from({ length: 5 }, (_, index) => (
+          <Star key={index} className={index < Math.round(rating) ? 'is-filled' : ''} />
+        ))}
+      </span>
+      <span>{rating > 0 ? rating.toFixed(1) : 'Not rated yet'}</span>
+    </span>
+  );
+}
+
+export default function FeaturedFreelancers({ gigs }: { gigs: SearchGigResult[] }) {
+  const [top, setTop] = React.useState<RankedFreelancer[]>([]);
+  const [loaded, setLoaded] = React.useState(false);
+
   React.useEffect(() => {
-    (supabase.rpc as any)('get_top_ranked_freelancers', { _limit: 10 }).then(({ data }: any) => {
-      setTop((data ?? []).map((r: any) => ({ id: r.freelancer_id, name: r.full_name || 'Freelancer', avatar: r.avatar ?? '', username: r.username, skill: r.skill, score: Number(r.ranking_score) })));
-    });
-  }, []);
-  React.useEffect(() => {
-    if (paused || top.length <= VISIBLE) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setOffset((o) => (o + 1) % top.length), 2000);
-    return () => clearInterval(t);
-  }, [paused, top.length]);
-  if (top.length === 0) return null;
+    let active = true;
+    const load = async () => {
+      const { data, error } = await (supabase.rpc as any)('get_top_ranked_freelancers', { _limit: 10 });
+      if (!active) return;
+      if (error) {
+        console.error('Top freelancers could not be loaded:', error);
+        setLoaded(true);
+        return;
+      }
+
+      const rows = (data ?? []) as any[];
+      const gigRatings = new Map<string, number>();
+      gigs.forEach((gig) => {
+        if (gig.rating > 0 && !gigRatings.has(gig.freelancerId)) gigRatings.set(gig.freelancerId, gig.rating);
+      });
+      const { data: freelancerRows } = await supabase
+        .from('freelancers')
+        .select('id,rating')
+        .in('id', rows.map((row) => row.freelancer_id));
+      if (!active) return;
+      const ratings = new Map((freelancerRows ?? []).map((row) => [row.id, Number(row.rating ?? 0)]));
+
+      setTop(rows.map((row) => ({
+        id: row.freelancer_id,
+        name: row.full_name || 'Freelancer',
+        avatar: row.avatar ?? '',
+        username: row.username,
+        skill: row.skill || 'Freelancer',
+        score: Number(row.ranking_score ?? 0),
+        rating: ratings.get(row.freelancer_id) ?? gigRatings.get(row.freelancer_id) ?? 0,
+      })));
+      setLoaded(true);
+    };
+    void load();
+    return () => { active = false; };
+  }, [gigs]);
+
+  if (!loaded || top.length === 0) return null;
 
   return (
-    <section aria-labelledby="freelancers-heading" className="home-story-section">
-      <div className="w-full">
-        <div className="rank-panel rank-panel-bleed grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-          <ScrollReveal from="left" className="lg:sticky lg:top-28 self-start">
-            <span className="rank-kicker">Freelancers selling on FIVESOM</span>
-            <h2 id="freelancers-heading" className="rank-title">Meet the Talent. See the Results.</h2>
-            <p className="rank-copy">
-              Discover FIVESOM's highest-performing freelancers. Ranked by their performance, quality,
-              completed projects, and client satisfaction. Find the right professional and turn your
-              next idea into reality.
-            </p>
-            <Link to="/explore" className="rank-cta">
-              Explore Top Freelancers <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-            <p className="rank-trust"><BadgeCheck className="h-4 w-4" aria-hidden /> Top talent. Proven performance. Trusted results.</p>
-          </ScrollReveal>
-
-          <div
-            className="rank-columns"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            data-paused={paused || undefined}
-          >
-            {[0, 1].map((col) => {
-              const items = top.map((f, i) => ({ f, i })).filter(({ i }) => i % 2 === col);
-              return (
-                <div key={col} className="rank-col" aria-hidden={col === 1 ? undefined : undefined}>
-                  <ul className={`rank-track ${col === 0 ? 'rank-track-down' : 'rank-track-up'}`}>
-                    {[...items, ...items].map(({ f, i }, k) => {
-                      const award = AWARDS[i];
-                      const dup = k >= items.length;
-                      return (
-                        <li key={`${f.id}-${k}`} aria-hidden={dup || undefined}>
-                          <Link
-                            to={f.username ? `/freelancer/${f.username}` : `/profile/${f.id}`}
-                            tabIndex={dup ? -1 : 0}
-                            className={`rank-card rank-pill-${i + 1}`}
-                            aria-label={`Rank ${i + 1}: ${f.name}, score ${f.score}`}
-                          >
-                            <span className="flex items-start justify-between gap-2">
-                              <span className="min-w-0">
-                                <span className="block text-xl font-semibold leading-tight line-clamp-2">{f.name}</span>
-                                <span className="block text-xs opacity-85 truncate mt-1">{f.skill}</span>
-                              </span>
-                              <span className="flex flex-col items-center shrink-0">
-                                {award && (
-                                  <span className={`rank-medal ${award.cls}`} title={award.label}>
-                                    <award.Icon className="h-4 w-4" aria-hidden />
-                                  </span>
-                                )}
-                                <span className="text-lg font-black">#{i + 1}</span>
-                              </span>
-                            </span>
-                            <span className={`rank-card-photo ${award?.cls ?? ''}`}>
-                              {f.avatar ? (
-                                <img src={f.avatar} alt="" loading="lazy" className="h-full w-full object-cover" />
-                              ) : (
-                                <span className="text-4xl font-bold">{f.name.charAt(0).toUpperCase()}</span>
-                              )}
-                            </span>
-                            <span className="block text-2xl font-bold">{f.score.toFixed(0)} <span className="text-sm font-medium opacity-80">Score</span></span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
+    <section aria-labelledby="freelancers-heading" className="top-freelancers-section px-4 py-14 sm:px-6 sm:py-20">
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <span className="home-kicker">Fivesom’s leading talent</span>
+            <h2 id="freelancers-heading" className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">Top freelancers, ranked by results</h2>
+            <p className="mt-4 text-base text-muted-foreground sm:text-lg">Ten real professionals, ordered by their Fivesom performance score. Explore their skills, ratings and profiles.</p>
           </div>
+          <Link to="/explore" className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:-translate-y-0.5">
+            Explore freelancers <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
+
+        <ol className="top-freelancers-grid mt-10">
+          {top.map((freelancer, index) => {
+            const award = AWARDS[index];
+            return (
+              <li key={freelancer.id} className={`top-freelancer-slot top-freelancer-slot-${index + 1}`}>
+                <Link
+                  to={freelancer.username ? `/freelancer/${freelancer.username}` : `/profile/${freelancer.id}`}
+                  className={`top-freelancer-card ${index === 0 ? 'is-champion' : ''}`}
+                  aria-label={`Rank ${index + 1}: ${freelancer.name}, score ${freelancer.score}`}
+                >
+                  <span className="top-freelancer-card-top">
+                    <span className="top-freelancer-rank">#{index + 1}</span>
+                    {award && (
+                      <span className={`top-freelancer-award ${award.cls}`} title={award.label}>
+                        <award.Icon aria-hidden="true" />
+                        <span>{award.label}</span>
+                      </span>
+                    )}
+                  </span>
+                  <span className="top-freelancer-avatar">
+                    {freelancer.avatar ? (
+                      <img src={freelancer.avatar} alt={`${freelancer.name} profile`} loading="lazy" />
+                    ) : (
+                      <span aria-hidden="true">{freelancer.name.charAt(0).toUpperCase()}</span>
+                    )}
+                  </span>
+                  <span className="top-freelancer-name">{freelancer.name}</span>
+                  <span className="top-freelancer-skill">{freelancer.skill}</span>
+                  <RatingStars rating={freelancer.rating} />
+                  <span className="top-freelancer-score"><strong>{freelancer.score.toFixed(0)}</strong><span>Performance score</span></span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-6 flex items-center justify-center gap-2 text-center text-sm text-muted-foreground"><BadgeCheck className="h-4 w-4 text-primary" aria-hidden="true" /> Real profiles. Real marketplace activity. No invented rankings.</p>
       </div>
     </section>
   );
-};
-
-export default FeaturedFreelancers;
+}

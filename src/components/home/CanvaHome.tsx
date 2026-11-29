@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Sparkles, Code2, Palette, PenLine, Video, Megaphone, ArrowRight, ShieldCheck, Briefcase, GraduationCap, Globe2, Star } from 'lucide-react';
+import { Search, Sparkles, Code2, Palette, PenLine, Video, Megaphone, ArrowRight, ShieldCheck, Briefcase, GraduationCap, Globe2, Star, ChevronLeft, ChevronRight, Database, Mic2 } from 'lucide-react';
 import type { SearchGigResult } from '@/hooks/useGigSearch';
+import { gigsForHomeWorkGroup, HOME_WORK_GROUPS } from '@/lib/homeWorkDiscovery';
 
 const TABS = [
   { label: 'AI Services', q: 'AI', icon: Sparkles },
@@ -13,33 +14,38 @@ const TABS = [
 ];
 
 const TOOLS = [
-  { t: 'Get a professional website built for your business', cta: 'Explore web development', q: 'website', c: 'cv-grad-magenta', wide: true },
-  { t: 'Logos and brand identity that stand out', cta: 'Explore logo design', q: 'logo', c: 'cv-grad-sunset' },
+  { t: 'Get a professional website built for your business', cta: 'Explore web development', q: 'website', c: 'cv-grad-primary', wide: true },
+  { t: 'Logos and brand identity that stand out', cta: 'Explore logo design', q: 'logo', c: 'cv-grad-sky' },
   { t: 'Writing, translation and books in many languages', cta: 'Explore writing', q: 'writing', c: 'cv-grad-blush', dark: true },
   { t: 'Videos, editing and AI content that grow your audience', cta: 'Explore video', q: 'video', c: 'cv-grad-ocean', wide: true },
 ];
 
 const ECO = [
-  { t: 'Post a job and get proposals from skilled freelancers', cta: 'Explore Jobs', to: '/jobs', c: 'cv-grad-teal', icon: Briefcase, wide: true },
-  { t: 'Learn new skills in Fivesom Academy', cta: 'Visit Academy', to: '/academy', c: 'cv-grad-indigo', icon: GraduationCap },
-  { t: 'Pay safely — funds stay in escrow until you approve', cta: 'Start hiring', to: '/explore', c: 'cv-grad-green', icon: ShieldCheck },
-  { t: 'African talent, Somali roots, working with clients worldwide', cta: 'Join Fivesom', to: '/register', c: 'cv-grad-coral', icon: Globe2, wide: true },
+  { t: 'Post a job and get proposals from skilled freelancers', cta: 'Explore Jobs', to: '/jobs', c: 'cv-grad-primary', icon: Briefcase, wide: true },
+  { t: 'Learn new skills in Fivesom Academy', cta: 'Visit Academy', to: '/academy', c: 'cv-grad-sky', icon: GraduationCap },
+  { t: 'Pay safely — funds stay in escrow until you approve', cta: 'Start hiring', to: '/explore', c: 'cv-grad-blush', icon: ShieldCheck, dark: true },
+  { t: 'African talent, Somali roots, working with clients worldwide', cta: 'Join Fivesom', to: '/register', c: 'cv-grad-ocean', icon: Globe2, wide: true },
 ];
 
+const WORK_ICONS = [Sparkles, Video, Code2, Palette, PenLine, Database, Mic2];
 const gigHref = (g: SearchGigResult) => `/gig/${g.slug || g.id}`;
 
 export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const [tab, setTab] = useState(0);
+  const [workGroupIndex, setWorkGroupIndex] = useState(0);
   const go = (s: string) => nav(`/explore?q=${encodeURIComponent(s)}`);
   const withImg = gigs.filter(g => g.image);
   const tabGigs = withImg.filter(g => `${g.title} ${g.category} ${g.tags.join(' ')}`.toLowerCase().includes(TABS[tab].q.toLowerCase())).slice(0, 4);
-  const showcase = withImg.slice(0, 10);
+  const activeGroup = HOME_WORK_GROUPS[workGroupIndex];
+  const workGigs = gigsForHomeWorkGroup(withImg, activeGroup.id).slice(0, 4);
+  const moveWorkGroup = (direction: number) => {
+    setWorkGroupIndex((current) => (current + direction + HOME_WORK_GROUPS.length) % HOME_WORK_GROUPS.length);
+  };
 
   return (
     <div className="cv-home bg-background text-foreground">
-      {/* Hero */}
       <section className="cv-hero px-4 pb-14 pt-16 text-center sm:pt-24">
         <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl">What will you <span className="cv-text-grad">get done</span> today?</h1>
         <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">Hire trusted African freelancers for design, websites, writing, video and AI — with safe escrow payments.</p>
@@ -67,7 +73,6 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
         )}
       </section>
 
-      {/* Tools bento */}
       <section className="mx-auto max-w-7xl px-4 py-14">
         <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-5xl">Services to power your best work</h2>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -80,34 +85,71 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
         </div>
       </section>
 
-      {/* Showcase */}
-      {showcase.length > 0 && (
-        <section className="py-14">
-          <h2 className="px-4 text-center text-3xl font-semibold tracking-tight sm:text-5xl">Work for absolutely anything</h2>
-          <div className="mt-5 flex justify-center gap-3">
-            <Link to="/register" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Join for free</Link>
-            <Link to="/explore" className="rounded-lg border bg-card px-4 py-2 text-sm font-semibold">Browse all services</Link>
-          </div>
-          <div className="mt-10 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:px-8">
-            {showcase.map((g, i) => (
-              <Link key={g.id} to={gigHref(g)} className={`group relative shrink-0 snap-start overflow-hidden rounded-2xl shadow-sm ${i % 3 === 0 ? 'w-72 sm:w-96' : 'w-56 sm:w-64'}`}>
-                <img src={g.image} alt={g.title} loading="lazy" className="h-64 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-80" />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/80 to-transparent p-4 text-background">
-                  <p className="line-clamp-2 text-sm font-semibold">{g.title}</p>
-                  <p className="mt-1 flex items-center gap-1 text-xs opacity-90">{g.reviews > 0 && <><Star className="h-3 w-3 fill-current" />{g.rating.toFixed(1)} · </>}{g.freelancer}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      <section className="home-work-section px-4 py-14 sm:py-20" aria-labelledby="home-work-heading">
+        <div className="mx-auto max-w-7xl">
+          <h2 id="home-work-heading" className="text-center text-3xl font-semibold tracking-tight sm:text-5xl">Work for absolutely anything</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">Choose a skill to discover real Fivesom gigs in that category.</p>
 
-      {/* Ecosystem bento */}
+          <div className="home-work-tabs mx-auto mt-8" role="tablist" aria-label="Service categories">
+            {HOME_WORK_GROUPS.map((group, index) => {
+              const Icon = WORK_ICONS[index];
+              const selected = index === workGroupIndex;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setWorkGroupIndex(index)}
+                  className={`home-work-tab ${selected ? 'is-active' : ''}`}
+                >
+                  <Icon aria-hidden="true" />{group.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="home-work-stage mt-8">
+            <button type="button" className="home-work-arrow" onClick={() => moveWorkGroup(-1)} aria-label="Previous service category"><ChevronLeft aria-hidden="true" /></button>
+            <div className="min-w-0 flex-1" role="tabpanel" aria-live="polite" aria-label={activeGroup.label}>
+              {workGigs.length > 0 ? (
+                <div className="home-work-grid">
+                  {workGigs.map((gig, index) => (
+                    <Link key={gig.id} to={gigHref(gig)} className={`home-work-card home-work-card-${index + 1} home-work-tone-${index % 4}`}>
+                      <span className="home-work-card-copy">
+                        <span className="home-work-category">{gig.category.replace(/-/g, ' ')}</span>
+                        <span className="home-work-title">{gig.title}</span>
+                        <span className="home-work-meta">
+                          <span>From ${gig.price}</span>
+                          {gig.reviews > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />{gig.rating.toFixed(1)}</span>}
+                        </span>
+                      </span>
+                      <span className="home-work-visual">
+                        <img src={gig.image} alt={gig.title} loading="lazy" />
+                        <span className="home-work-open"><ArrowRight aria-hidden="true" /></span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="home-work-empty">
+                  <Sparkles aria-hidden="true" />
+                  <h3>No published gigs with images in {activeGroup.label} yet</h3>
+                  <p>Try another category or browse every available service.</p>
+                  <Link to="/explore">Browse all services <ArrowRight aria-hidden="true" /></Link>
+                </div>
+              )}
+            </div>
+            <button type="button" className="home-work-arrow" onClick={() => moveWorkGroup(1)} aria-label="Next service category"><ChevronRight aria-hidden="true" /></button>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-7xl px-4 py-14">
         <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-5xl">Unlock the Fivesom ecosystem</h2>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {ECO.map(c => (
-            <Link key={c.t} to={c.to} className={`${c.c} ${c.wide ? 'md:col-span-2' : ''} group relative flex min-h-[260px] flex-col items-start overflow-hidden rounded-3xl p-7 text-primary-foreground transition hover:-translate-y-1 hover:shadow-xl sm:min-h-[320px]`}>
+            <Link key={c.t} to={c.to} className={`${c.c} ${c.wide ? 'md:col-span-2' : ''} group relative flex min-h-[260px] flex-col items-start overflow-hidden rounded-3xl p-7 transition hover:-translate-y-1 hover:shadow-xl sm:min-h-[320px] ${c.dark ? 'text-foreground' : 'text-primary-foreground'}`}>
               <h3 className="max-w-md text-2xl font-semibold leading-tight sm:text-3xl">{c.t}</h3>
               <span className="mt-5 inline-flex items-center gap-1 rounded-lg bg-card px-4 py-2 text-sm font-semibold text-foreground shadow">{c.cta}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
               <c.icon className="absolute -bottom-6 -right-6 h-40 w-40 opacity-20 transition duration-500 group-hover:scale-110" />
