@@ -253,6 +253,35 @@ export type Database = {
           },
         ]
       }
+      academy_live_announcements: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          session_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          session_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_live_announcements_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "academy_live_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       academy_live_attendance: {
         Row: {
           created_at: string
@@ -297,6 +326,35 @@ export type Database = {
           },
         ]
       }
+      academy_live_invites: {
+        Row: {
+          created_at: string
+          id: string
+          session_id: string
+          student_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          session_id: string
+          student_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          session_id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_live_invites_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "academy_live_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       academy_live_sessions: {
         Row: {
           allow_camera: boolean
@@ -304,6 +362,7 @@ export type Database = {
           chat_enabled: boolean
           course_id: string
           created_at: string
+          description: string | null
           duration_minutes: number
           ended_at: string | null
           id: string
@@ -322,6 +381,7 @@ export type Database = {
           chat_enabled?: boolean
           course_id: string
           created_at?: string
+          description?: string | null
           duration_minutes?: number
           ended_at?: string | null
           id?: string
@@ -340,6 +400,7 @@ export type Database = {
           chat_enabled?: boolean
           course_id?: string
           created_at?: string
+          description?: string | null
           duration_minutes?: number
           ended_at?: string | null
           id?: string
@@ -3153,7 +3214,25 @@ export type Database = {
     Functions: {
       academy_can_view_course: { Args: { _course: string }; Returns: boolean }
       academy_course_owner: { Args: { _course: string }; Returns: string }
+      academy_course_students: {
+        Args: { _course: string }
+        Returns: {
+          email: string
+          enrolled_at: string
+          full_name: string
+          profile_image_url: string
+          student_id: string
+        }[]
+      }
       academy_has_access: { Args: { _lesson: string }; Returns: boolean }
+      academy_post_live_announcement: {
+        Args: { _body: string; _session: string }
+        Returns: undefined
+      }
+      academy_set_live_invites: {
+        Args: { _session: string; _students: string[] }
+        Returns: number
+      }
       accept_job_agreement: {
         Args: { _agreement_id: string }
         Returns: undefined
