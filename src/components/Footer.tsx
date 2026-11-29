@@ -15,6 +15,12 @@ const CATEGORIES = [
   { name: 'Web Design', slug: 'web-design' },
   { name: 'Content Writing', slug: 'content-writing' },
   { name: 'Web Development', slug: 'web-development' },
+  { name: 'Graphic Design', slug: 'graphic-design' },
+  { name: 'App Development', slug: 'app-development' },
+  { name: 'Translation', slug: 'translation' },
+  { name: 'AI Product Video', slug: 'ai-product-video' },
+  { name: 'Data Entry', slug: 'data-entry' },
+  { name: 'Voice & Audio', slug: 'voice-audio' },
 ];
 
 export const Footer: React.FC = () => {
@@ -64,16 +70,6 @@ export const Footer: React.FC = () => {
               <li>
                 <Link to="/explore" className={linkClass}>
                   All Categories
-                </Link>
-              </li>
-              <li>
-                <Link to="/freelancers/africa" className={linkClass}>
-                  Freelancers in Africa
-                </Link>
-              </li>
-              <li>
-                <Link to="/freelancers/somalia" className={linkClass}>
-                  Somali Freelancer Marketplace
                 </Link>
               </li>
             </ul>
@@ -145,6 +141,16 @@ export const Footer: React.FC = () => {
               <li>
                 <Link to="/academy" className={linkClass}>
                   Academy
+                </Link>
+              </li>
+              <li>
+                <Link to="/freelancers/africa" className={linkClass}>
+                  Freelancers in Africa
+                </Link>
+              </li>
+              <li>
+                <Link to="/freelancers/somalia" className={linkClass}>
+                  Somali Freelancer Marketplace
                 </Link>
               </li>
               <li>

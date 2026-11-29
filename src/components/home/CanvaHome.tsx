@@ -41,8 +41,11 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
   const go = (s: string) => nav(`/explore?q=${encodeURIComponent(s)}`);
   const withImg = gigs.filter(g => g.image);
   const tabGigs = withImg.filter(g => `${g.title} ${g.category} ${g.tags.join(' ')}`.toLowerCase().includes(TABS[tab].q.toLowerCase())).slice(0, 4);
+  // When a hero tab (e.g. Marketing) has no matching gigs yet, still show real gigs instead of an empty area.
+  const heroGigs = tabGigs.length > 0 ? tabGigs : withImg.slice(0, 4);
   const activeGroup = HOME_WORK_GROUPS[workGroupIndex];
-  const workGigs = gigsForHomeWorkGroup(withImg, activeGroup.id).slice(0, 4);
+  const workGigs = gigsForHomeWorkGroup(withImg, activeGroup.id).slice(0, 13);
+  const WORK_SHAPES = [[0, 4], [4, 8], [8, 10], [10, 13]];
   const moveWorkGroup = (direction: number) => {
     setWorkGroupIndex((current) => (current + direction + HOME_WORK_GROUPS.length) % HOME_WORK_GROUPS.length);
   };
@@ -64,9 +67,9 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
             </button>
           ))}
         </div>
-        {tabGigs.length > 0 && (
+        {heroGigs.length > 0 && (
           <div className="mx-auto mt-8 grid max-w-6xl grid-cols-2 gap-3 text-left sm:grid-cols-4 sm:gap-4">
-            {tabGigs.map(g => (
+            {heroGigs.map(g => (
               <Link key={g.id} to={gigHref(g)} className="group overflow-hidden rounded-2xl bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                 <img src={g.image} alt={g.title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                 <div className="p-3"><p className="line-clamp-2 text-sm font-medium">{g.title}</p><p className="mt-1 text-xs text-muted-foreground">From ${g.price}</p></div>
@@ -141,22 +144,26 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
             <div className="min-w-0 flex-1" role="tabpanel" aria-live="polite" aria-label={activeGroup.label}>
               {workGigs.length > 0 ? (
                 <div className="home-work-grid">
-                  {workGigs.map((gig, index) => (
-                    <Link key={gig.id} to={gigHref(gig)} className={`home-work-card home-work-card-${index + 1} home-work-tone-${index % 4}`}>
-                      <span className="home-work-card-copy">
-                        <span className="home-work-category">{gig.category.replace(/-/g, ' ')}</span>
-                        <span className="home-work-title">{gig.title}</span>
-                        <span className="home-work-meta">
-                          <span>From ${gig.price}</span>
-                          {gig.reviews > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />{gig.rating.toFixed(1)}</span>}
-                        </span>
-                      </span>
-                      <span className="home-work-visual">
-                        <img src={gig.image} alt={gig.title} loading="lazy" />
-                        <span className="home-work-open"><ArrowRight aria-hidden="true" /></span>
-                      </span>
-                    </Link>
-                  ))}
+                  {WORK_SHAPES.map(([from, to], si) => {
+                    const items = workGigs.slice(from, to);
+                    if (!items.length) return null;
+                    return (
+                      <div key={si} className={`home-work-shape home-work-shape-${si + 1} home-work-tone-${si}`}>
+                        {items.map((gig) => (
+                          <Link key={gig.id} to={gigHref(gig)} className="home-work-mini">
+                            <img src={gig.image} alt={gig.title} loading="lazy" />
+                            <span className="home-work-mini-body">
+                              <span className="home-work-mini-title">{gig.title}</span>
+                              <span className="home-work-mini-meta">
+                                <span>From ${gig.price}</span>
+                                {gig.reviews > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-current" aria-hidden="true" />{gig.rating.toFixed(1)}</span>}
+                              </span>
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="home-work-empty">

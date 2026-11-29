@@ -925,14 +925,22 @@
 .home-work-empty p { margin-top: .5rem; color: hsl(var(--muted-foreground)); }
 .home-work-empty a { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.25rem; border-radius: 999px; background: hsl(var(--primary)); padding: .75rem 1rem; color: hsl(var(--primary-foreground)); font-weight: 650; }
 .home-work-empty a svg { width: 1rem; height: 1rem; }
-@media (min-width: 640px) { .home-work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.home-work-tone-2 { background: linear-gradient(145deg, hsl(var(--home-blue-soft)), hsl(var(--card))); }
+.home-work-shape { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-content: center; border-radius: 1.75rem; padding: 1rem; }
+.home-work-mini { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border-radius: 1rem; background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: 0 14px 30px -24px hsl(var(--foreground) / .6); transition: transform .25s ease, box-shadow .25s ease; }
+.home-work-mini:hover, .home-work-mini:focus-visible { transform: translateY(-3px); box-shadow: 0 20px 40px -26px hsl(var(--primary) / .6); }
+.home-work-mini img { height: 7.5rem; width: 100%; object-fit: cover; }
+.home-work-mini-body { display: flex; flex-direction: column; gap: .3rem; padding: .6rem .7rem .7rem; }
+.home-work-mini-title { display: -webkit-box; overflow: hidden; font-size: .82rem; font-weight: 650; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.home-work-mini-meta { display: flex; gap: .6rem; color: hsl(var(--muted-foreground)); font-size: .72rem; font-weight: 600; }
 @media (min-width: 1024px) {
   .home-work-stage { display: flex; gap: 1.25rem; }
-  .home-work-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .home-work-card-1, .home-work-card-4 { grid-column: span 4; }
-  .home-work-card-2, .home-work-card-3 { grid-column: span 2; }
-  .home-work-card { min-height: 28rem; padding: 1.75rem; }
-  .home-work-title { font-size: 1.65rem; }
+  .home-work-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-work-shape { padding: 1.25rem; }
+  .home-work-shape-1 { grid-column: span 2; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-work-shape-2 { grid-column: span 1; }
+  .home-work-shape-3 { grid-column: span 1; }
+  .home-work-shape-4 { grid-column: span 2; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* Two simple Fivesom illustrations beside the left-aligned FAQs. */
