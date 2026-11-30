@@ -23,7 +23,7 @@ export default function Courses() {
   return <div className="min-h-screen bg-background">
     <SEO title="Courses — Fivesom Academy" description="Browse free and paid courses from approved Fivesom instructors." canonical="/courses" />
     <Navbar />
-    <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-7xl space-y-6 px-4 pb-8 pt-24 sm:px-6 lg:px-8">
       <header className="space-y-2"><h1 className="text-3xl font-bold sm:text-4xl">Explore courses</h1><p className="text-muted-foreground">Learn from approved Fivesom instructors. Free courses can be watched right away.</p></header>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses" className="pl-9" aria-label="Search courses" /></div>

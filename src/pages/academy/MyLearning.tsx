@@ -41,7 +41,7 @@ const MyLearning = () => {
     <div className="min-h-screen bg-background">
       <SEO title="My Learning — Fivesom Academy" description="Your enrolled courses, lessons, instructors and live classes." canonical="/academy/learning" noindex />
       <Navbar />
-      <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl space-y-10 px-4 pb-8 pt-24 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div><p className="flex items-center gap-2 text-sm text-muted-foreground"><GraduationCap className="h-4 w-4" /> Student dashboard</p>
             <h1 className="text-3xl font-bold tracking-tight">Student Studio</h1></div>
