@@ -372,6 +372,24 @@ export type Database = {
           },
         ]
       }
+      academy_instructor_follows: {
+        Row: {
+          created_at: string
+          follower_id: string
+          instructor_id: string
+        }
+        Insert: {
+          created_at?: string
+          follower_id: string
+          instructor_id: string
+        }
+        Update: {
+          created_at?: string
+          follower_id?: string
+          instructor_id?: string
+        }
+        Relationships: []
+      }
       academy_lesson_content: {
         Row: {
           attachment_path: string | null
@@ -3504,7 +3522,16 @@ export type Database = {
       }
       academy_exam_start: { Args: { _exam: string }; Returns: string }
       academy_exam_state: { Args: { _game: string }; Returns: Json }
+      academy_follower_count: { Args: { _instructor: string }; Returns: number }
       academy_has_access: { Args: { _lesson: string }; Returns: boolean }
+      academy_people: {
+        Args: { _ids: string[] }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          id: string
+        }[]
+      }
       academy_post_live_announcement: {
         Args: { _body: string; _session: string }
         Returns: undefined
