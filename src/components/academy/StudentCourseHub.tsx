@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CheckCircle2, Circle, PlayCircle, Users, MessageSquare, Video, Trophy } from 'lucide-react';
 import { Avatar } from '@/components/academy/people';
+import CourseChat from '@/components/academy/CourseChat';
 import { db } from '@/lib/academy';
 
 type Member = { id: string; full_name: string | null; avatar_url: string | null; is_instructor: boolean };

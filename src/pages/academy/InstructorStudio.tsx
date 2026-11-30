@@ -16,6 +16,7 @@ import { useAuth } from '@/hooks/useAuth';
 import LiveCenter from '@/components/academy/LiveCenter';
 import ExamCenter from '@/components/academy/ExamCenter';
 import InstructorProfile from '@/components/academy/InstructorProfile';
+import CourseChat from '@/components/academy/CourseChat';
 import { ACADEMY_PLANS, courseLimit, db, uploadAcademyFile, uploadPublicCourseMedia, videoDurationSeconds } from '@/lib/academy';
 
 const emptyCourse = { title: '', short_description: '', description: '', category: '', language: 'English', level: 'Beginner', price: '0', duration: '', objectives: '', requirements: '' };
