@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import LiveSchedule from '@/components/academy/LiveSchedule';
 import { Avatar, usePeople } from '@/components/academy/people';
 import { db } from '@/lib/academy';
+import StudentCourseHub from '@/components/academy/StudentCourseHub';
 
 const MyLearning = () => {
   const { user } = useAuth();
@@ -43,7 +44,7 @@ const MyLearning = () => {
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div><p className="flex items-center gap-2 text-sm text-muted-foreground"><GraduationCap className="h-4 w-4" /> Student dashboard</p>
-            <h1 className="text-3xl font-bold tracking-tight">My Learning</h1></div>
+            <h1 className="text-3xl font-bold tracking-tight">Student Studio</h1></div>
           <Button asChild variant="outline"><Link to="/courses">Browse more courses</Link></Button>
         </header>
 
@@ -58,7 +59,7 @@ const MyLearning = () => {
           {rows === null ? <p className="text-muted-foreground">Loading…</p> : rows.length === 0 ? (
             <Card><CardContent className="p-10 text-center text-muted-foreground">You have not enrolled in a course yet. <Link to="/courses" className="font-semibold text-primary">Find a course</Link></CardContent></Card>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4">
               {rows.map((e) => {
                 const c = e.academy_courses; const total = counts[e.course_id] || 0; const done = e.completed_lessons?.length || 0;
                 const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0; const ins = people[c?.instructor_id];
@@ -74,7 +75,9 @@ const MyLearning = () => {
                         <Button asChild size="sm"><Link to={`/academy/course/${e.course_id}`}>{done ? 'Continue learning' : 'Start learning'}</Link></Button>
                         <Button asChild size="sm" variant="outline"><Link to={`/academy/course/${e.course_id}#community`}><MessageSquare className="h-4 w-4" /> Community</Link></Button>
                       </div>
-                    </CardContent></div></Card>
+                    </CardContent></div>
+                    {user && <div className="border-t border-border p-4"><StudentCourseHub courseId={e.course_id} userId={user.id} completed={e.completed_lessons ?? []} /></div>}
+                  </Card>
                 );
               })}
             </div>
