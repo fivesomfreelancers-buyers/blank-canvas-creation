@@ -3528,8 +3528,10 @@ export type Database = {
         Args: { _ids: string[] }
         Returns: {
           avatar_url: string
+          bio: string
           full_name: string
           id: string
+          title: string
         }[]
       }
       academy_post_live_announcement: {
