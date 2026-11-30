@@ -13,14 +13,9 @@ import { ACADEMY_PLANS, db } from '@/lib/academy';
 
 const Academy = () => {
   const { user } = useAuth();
-  const [courses, setCourses] = useState<any[]>([]);
   const [learning, setLearning] = useState<any[]>([]);
   const [instructor, setInstructor] = useState<string | null>(null);
 
-  useEffect(() => {
-    db.from('academy_courses').select('*').eq('status', 'published').order('created_at', { ascending: false })
-      .then(({ data }: any) => setCourses(data ?? []));
-  }, []);
   useEffect(() => {
     if (!user) return;
     db.from('academy_enrollments').select('*, academy_courses(id,title,thumbnail_url)').eq('student_id', user.id)
@@ -39,6 +34,7 @@ const Academy = () => {
           <p className="mt-4 text-muted-foreground text-lg">Courses taught by approved Fivesom professionals. Watch lessons, join the community and grow your career.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild><Link to="/courses">Browse courses</Link></Button>
+            {user && <Button asChild variant="secondary"><Link to="/academy/learning">My Learning dashboard</Link></Button>}
             {instructor ? <Button asChild variant="outline"><Link to="/academy/studio">Instructor Studio</Link></Button>
               : <Button asChild variant="outline"><Link to="/academy/become-instructor">Become an Instructor</Link></Button>}
           </div>
@@ -46,7 +42,7 @@ const Academy = () => {
 
         {user && learning.length > 0 && (
           <section>
-            <h2 className="text-2xl font-bold mb-4">My Learning</h2>
+            <div className="mb-4 flex items-center justify-between"><h2 className="text-2xl font-bold">My Learning</h2><Link to="/academy/learning" className="text-sm font-semibold text-primary">Open dashboard →</Link></div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {learning.map((e) => (
                 <Link key={e.id} to={`/academy/course/${e.course_id}`}>
@@ -62,29 +58,6 @@ const Academy = () => {
         )}
 
         <LiveSchedule />
-        <section id="courses">
-          <h2 className="text-2xl font-bold mb-4">Courses</h2>
-          {courses.length === 0 ? (
-            <Card><CardContent className="p-10 text-center text-muted-foreground">No published courses yet. Approved instructors' courses will appear here.</CardContent></Card>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {courses.map((c) => (
-                <Link key={c.id} to={`/academy/course/${c.id}`}>
-                  <Card className="overflow-hidden h-full hover:shadow-lg transition">
-                    {c.thumbnail_url ? <img src={c.thumbnail_url} alt="" className="aspect-video w-full object-cover" />
-                      : <div className="aspect-video bg-muted flex items-center justify-center"><PlayCircle className="h-8 w-8 text-muted-foreground" /></div>}
-                    <CardContent className="p-3 space-y-1">
-                      <p className="font-semibold line-clamp-2">{c.title}</p>
-                      <p className="text-xs text-muted-foreground">{c.level} · {c.language}</p>
-                      <p className="font-bold text-primary">{Number(c.price) === 0 ? 'Free' : `$${Number(c.price).toFixed(2)}`}</p>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-
         <section>
           <h2 className="text-2xl font-bold mb-2">Teach on Fivesom Academy</h2>
           <p className="text-muted-foreground mb-6">Share your skills, publish courses and teach students live.</p>

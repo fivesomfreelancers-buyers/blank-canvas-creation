@@ -11,7 +11,6 @@ import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import LiveSchedule from '@/components/academy/LiveSchedule';
 import CourseCommunity from '@/components/academy/CourseCommunity';
-import { CourseExams } from '@/components/academy/ExamCenter';
 import { db, signedUrl } from '@/lib/academy';
 import InstructorCard from '@/components/academy/InstructorCard';
 
@@ -139,8 +138,7 @@ const CourseDetail = () => {
           <InstructorCard instructorId={course.instructor_id} />
           {course.description && <section className="space-y-4"><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">About this course</h2><p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{course.description}</p></section>}
           {(isOwner || enrollment) && <LiveSchedule courseId={course.id} />}
-          {(isOwner || enrollment) && <CourseExams courseId={course.id} />}
-          {(isOwner || enrollment) && <CourseCommunity courseId={course.id} instructorId={course.instructor_id} />}
+          {(isOwner || enrollment) && <div id="community" className="scroll-mt-24"><CourseCommunity courseId={course.id} instructorId={course.instructor_id} /></div>}
         </div>
         <aside className="order-first lg:order-none lg:sticky lg:top-24 lg:self-start">
           <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
