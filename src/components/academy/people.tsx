@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { db } from '@/lib/academy';
 
-export type Person = { id: string; full_name: string; avatar_url: string | null };
+export type Person = { id: string; full_name: string; avatar_url: string | null; bio?: string | null; title?: string | null };
 
 export function usePeople(ids: string[]) {
   const [people, setPeople] = useState<Record<string, Person>>({});
