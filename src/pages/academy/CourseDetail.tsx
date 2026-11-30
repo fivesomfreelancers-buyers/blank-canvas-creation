@@ -12,6 +12,7 @@ import LiveSchedule from '@/components/academy/LiveSchedule';
 import CourseCommunity from '@/components/academy/CourseCommunity';
 import { CourseExams } from '@/components/academy/ExamCenter';
 import { db, signedUrl } from '@/lib/academy';
+import InstructorCard from '@/components/academy/InstructorCard';
 
 const CourseDetail = () => {
   const { courseId } = useParams();
@@ -73,6 +74,7 @@ const CourseDetail = () => {
           <Link to="/academy" className="text-sm text-primary">← Fivesom Academy</Link>
           <h1 className="text-3xl font-bold">{course.title}</h1>
           <p className="text-muted-foreground">{course.short_description}</p>
+          <InstructorCard instructorId={course.instructor_id} />
           {open ? (
             <Card><CardContent className="p-4 space-y-3">
               <h2 className="font-semibold">{open.lesson.title}</h2>
@@ -89,9 +91,19 @@ const CourseDetail = () => {
           <section><h2 className="text-xl font-bold mb-2">About this course</h2><p className="whitespace-pre-wrap text-sm">{course.description}</p></section>
           {course.objectives && <section><h2 className="text-xl font-bold mb-2">What you will learn</h2><p className="whitespace-pre-wrap text-sm">{course.objectives}</p></section>}
           {course.requirements && <section><h2 className="text-xl font-bold mb-2">Requirements</h2><p className="whitespace-pre-wrap text-sm">{course.requirements}</p></section>}
+        </div>
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+          <Card><CardContent className="p-5 space-y-3">
+            <p className="text-3xl font-bold">{free ? 'Free' : `$${Number(course.price).toFixed(2)}`}</p>
+            <p className="text-sm text-muted-foreground">{course.level} · {course.language}{course.duration ? ` · ${course.duration}` : ''}</p>
+            {isOwner ? <Button asChild className="w-full"><Link to="/academy/studio">Manage in Studio</Link></Button>
+              : enrollment ? <p className="text-sm font-semibold text-primary">You are enrolled — {enrollment.completed_lessons.length}/{lessons.length} lessons completed</p>
+              : free ? <Button className="w-full" onClick={enroll}>Enroll for free</Button>
+              : <p className="text-sm text-muted-foreground">Paid enrollment opens soon. Preview lessons are available now.</p>}
+          </CardContent></Card>
           <section>
             <div className="flex flex-wrap items-end justify-between gap-2 mb-4">
-              <div><h2 className="text-2xl font-bold">Curriculum</h2>
+              <div><h2 className="text-xl font-bold">Curriculum</h2>
               <p className="text-sm text-muted-foreground"><b className="text-foreground">{modules.length}</b> sections · <b className="text-foreground">{lessons.length}</b> lessons{total > 0 && <> · <b className="text-foreground">{fmt(total)}</b> total</>}</p></div>
               {modules.length > 0 && <button className="text-sm font-medium text-primary" onClick={() => setExpanded(expanded.length === modules.length ? [] : modules)}>{expanded.length === modules.length ? 'Collapse all' : 'Expand all'}</button>}
             </div>
@@ -121,16 +133,6 @@ const CourseDetail = () => {
             })}</div>
             {lessons.length === 0 && <p className="text-sm text-muted-foreground">No lessons yet.</p>}
           </section>
-        </div>
-        <aside>
-          <Card className="sticky top-24"><CardContent className="p-5 space-y-3">
-            <p className="text-3xl font-bold">{free ? 'Free' : `$${Number(course.price).toFixed(2)}`}</p>
-            <p className="text-sm text-muted-foreground">{course.level} · {course.language}{course.duration ? ` · ${course.duration}` : ''}</p>
-            {isOwner ? <Button asChild className="w-full"><Link to="/academy/studio">Manage in Studio</Link></Button>
-              : enrollment ? <p className="text-sm font-semibold text-primary">You are enrolled — {enrollment.completed_lessons.length}/{lessons.length} lessons completed</p>
-              : free ? <Button className="w-full" onClick={enroll}>Enroll for free</Button>
-              : <p className="text-sm text-muted-foreground">Paid enrollment opens soon. Preview lessons are available now.</p>}
-          </CardContent></Card>
         </aside>
       </main>
       <Footer />

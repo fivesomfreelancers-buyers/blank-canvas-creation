@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import LiveCenter from '@/components/academy/LiveCenter';
 import ExamCenter from '@/components/academy/ExamCenter';
+import InstructorProfile from '@/components/academy/InstructorProfile';
 import { ACADEMY_PLANS, courseLimit, db, uploadAcademyFile, uploadPublicCourseMedia, videoDurationSeconds } from '@/lib/academy';
 
 const emptyCourse = { title: '', short_description: '', description: '', category: '', language: 'English', level: 'Beginner', price: '0', duration: '', objectives: '', requirements: '' };
@@ -126,6 +127,7 @@ const InstructorStudio = () => {
 
   const nav: { key: string; title: string; icon: any; children?: { key: string; title: string; count?: number }[] }[] = [
     { key: 'overview', title: 'Overview', icon: LayoutGrid },
+    { key: 'profile', title: 'My Profile', icon: Users },
     { key: 'courses', title: 'Courses', icon: GraduationCap, children: [
       { key: 'all', title: 'My Courses', count: courses.length }, { key: 'create', title: 'Add New Course' },
       { key: 'draft', title: 'Drafts', count: by(['draft', 'changes_requested', 'unpublished']).length },
@@ -139,7 +141,7 @@ const InstructorStudio = () => {
     { key: 'students', title: 'Students', icon: Users },
     { key: 'plan', title: 'Subscription & Plan', icon: Crown },
   ];
-  const titles: Record<string, string> = { overview: 'Overview', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', exams: 'Exams & Quizzes', students: 'Students', live: 'Live Management Center', community: 'Community', plan: 'Subscription & Plan' };
+  const titles: Record<string, string> = { overview: 'Overview', profile: 'My Profile', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', exams: 'Exams & Quizzes', students: 'Students', live: 'Live Management Center', community: 'Community', plan: 'Subscription & Plan' };
 
   const sidebar = (<aside className="lg:w-64 shrink-0 rounded-3xl border border-border bg-card p-3 lg:sticky lg:top-24 self-start">
     <p className="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Instructor Studio</p>
@@ -221,6 +223,7 @@ const InstructorStudio = () => {
       {stat('Active courses', by(['published']).length, GraduationCap)}{stat('Pending review', by(['pending_review']).length, Loader2)}{stat('Drafts', by(['draft', 'changes_requested', 'unpublished']).length, FilePlus2)}{stat('Students', totalStudents, Users)}</div>
       <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Course List</h2><Button onClick={() => setView('create')}><FilePlus2 className="h-4 w-4" /> New course</Button></div>{table(courses)}</div>),
     all: table(courses), draft: table(by(['draft', 'changes_requested', 'unpublished'])), pending: table(by(['pending_review'])), published: table(by(['published'])), rejected: table(by(['rejected'])),
+    profile: user ? <InstructorProfile userId={user.id} courses={courses} /> : null,
     create, content,
     exams: <ExamCenter courses={courses} plan={plan} />,
     live: user ? <LiveCenter userId={user.id} plan={plan} courses={courses} /> : null,
