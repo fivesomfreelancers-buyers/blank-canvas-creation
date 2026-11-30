@@ -114,12 +114,6 @@ const Navbar = () => {
       icon: BookOpenText,
     },
     {
-      title: 'Academy',
-      description: 'Courses and live classes from approved Fivesom instructors.',
-      to: '/academy',
-      icon: BookOpenText,
-    },
-    {
       title: 'Events',
       description: 'Explore the complete Fivesom marketplace journey.',
       to: '/how-it-works',
@@ -203,6 +197,7 @@ const Navbar = () => {
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
+            <Link to="/academy" className="text-muted-foreground hover:text-foreground transition-colors">Academy</Link>
             <Link to="/pricing" className="text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
           </div>
 
@@ -397,6 +392,7 @@ const Navbar = () => {
                 </div>
               )}
             </div>
+            <Link to="/academy" onClick={() => setIsMenuOpen(false)} className="flex min-h-12 items-center text-base text-foreground hover:text-primary">Academy</Link>
             <Link to="/pricing" onClick={() => setIsMenuOpen(false)} className="flex min-h-12 items-center text-base text-foreground hover:text-primary">Pricing</Link>
             {user ? (
               <>
