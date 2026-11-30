@@ -79,7 +79,7 @@ const InstructorStudio = () => {
       setBusy('Saving course…');
       const thumbnail_url = thumb ? await uploadPublicCourseMedia(user.id, thumb) : null;
       const intro_video_url = intro ? await uploadPublicCourseMedia(user.id, intro) : null;
-      const { error } = await db.from('academy_courses').insert({ ...form, price: Number(form.price) || 0, instructor_id: user.id, thumbnail_url, intro_video_url, status: submitForReview ? 'pending_review' : 'draft' });
+      const { error } = await db.from('academy_courses').insert({ ...form, price: Number(form.price) || 0, instructor_id: user.id, thumbnail_url, intro_video_url, status: submitForReview ? 'published' : 'draft' });
       if (error) throw new Error(error.message);
       toast.success(submitForReview ? 'Course submitted for Fivesom review.' : 'Course saved as draft.');
       setForm(emptyCourse); setThumb(null); setIntro(null); setView('all'); load();
@@ -88,7 +88,7 @@ const InstructorStudio = () => {
 
   const setStatus = async (c: any, status: string) => {
     const { error } = await db.from('academy_courses').update({ status }).eq('id', c.id);
-    if (error) toast.error(error.message); else { toast.success(status === 'pending_review' ? 'Submitted for review' : 'Updated'); load(); }
+    if (error) toast.error(error.message); else { toast.success(status === 'published' ? 'Course published' : 'Updated'); load(); }
   };
 
   const addLesson = async () => {
@@ -170,7 +170,7 @@ const InstructorStudio = () => {
         <td className="p-4 capitalize">{c.status.replace('_', ' ')}</td>
         <td className="p-4"><div className="flex justify-end gap-2">
           <Button size="sm" variant="outline" onClick={() => loadLessons(c)}><Layers className="h-4 w-4" /> Lessons</Button>
-          {['draft', 'changes_requested', 'unpublished'].includes(c.status) && <Button size="sm" onClick={() => setStatus(c, 'pending_review')}>Submit</Button>}
+          {['draft', 'changes_requested', 'unpublished'].includes(c.status) && <Button size="sm" onClick={() => setStatus(c, 'published')}>Publish</Button>}
           {c.status === 'published' && <Button size="sm" variant="ghost" asChild><Link to={`/academy/course/${c.id}`}><Eye className="h-4 w-4" /></Link></Button>}
         </div></td></tr>))}</tbody></table></div>)}
   </div>);

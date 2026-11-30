@@ -20,6 +20,7 @@ const BecomeInstructor = lazy(() => import('./pages/academy/BecomeInstructor'));
 const AcademyPricing = lazy(() => import('./pages/academy/AcademyPricing'));
 const InstructorStudio = lazy(() => import('./pages/academy/InstructorStudio'));
 const LiveClassroom = lazy(() => import('./pages/academy/LiveClassroom'));
+const Courses = lazy(() => import('./pages/academy/Courses'));
 const ExamGame = lazy(() => import('./pages/academy/ExamGame'));
 const JobDetails = lazy(() => import('./pages/jobs/JobDetails'));
 const PublicJobs = lazy(() => import('./pages/jobs/PublicJobs'));
@@ -132,6 +133,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/explore" element={<Explore />} />
               <Route path="/academy" element={<Academy />} />
+              <Route path="/courses" element={<Courses />} />
               <Route path="/pricing" element={<AcademyPricing />} />
               <Route path="/academy/course/:courseId" element={<CourseDetail />} />
               <Route path="/academy/become-instructor" element={<BecomeInstructor />} />

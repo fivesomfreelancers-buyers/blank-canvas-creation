@@ -108,6 +108,12 @@ const Navbar = () => {
       icon: Newspaper,
     },
     {
+      title: 'Courses',
+      description: 'Browse free and paid courses you can start today.',
+      to: '/courses',
+      icon: BookOpenText,
+    },
+    {
       title: 'Academy',
       description: 'Courses and live classes from approved Fivesom instructors.',
       to: '/academy',

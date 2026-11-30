@@ -38,7 +38,7 @@ const Academy = () => {
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Learn skills that clients pay for</h1>
           <p className="mt-4 text-muted-foreground text-lg">Courses taught by approved Fivesom professionals. Watch lessons, join the community and grow your career.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button asChild><a href="#courses">Browse courses</a></Button>
+            <Button asChild><Link to="/courses">Browse courses</Link></Button>
             {instructor ? <Button asChild variant="outline"><Link to="/academy/studio">Instructor Studio</Link></Button>
               : <Button asChild variant="outline"><Link to="/academy/become-instructor">Become an Instructor</Link></Button>}
           </div>
