@@ -525,7 +525,24 @@ const FreelancerDashboard = () => {
       case 'deliver': return <FreelancerDeliverWork />;
       case 'wallet': return <FreelancerWallet />;
       case 'help': return <FreelancerHelp />;
-      case 'profile': return <FreelancerProfile />;
+      case 'learning': return <Navigate to="/academy/learning" replace />;
+      case 'profile': return (
+        <div className="space-y-4">
+          {!isInstructor && (
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <GraduationCap className="mt-0.5 h-5 w-5 text-primary" />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Become an Instructor</p>
+                  <p className="text-xs text-muted-foreground">Teach on Fivesom Academy. Apply and complete the requirements.</p>
+                </div>
+              </div>
+              <Button size="sm" asChild><Link to="/academy/become-instructor">Apply now</Link></Button>
+            </div>
+          )}
+          <FreelancerProfile />
+        </div>
+      );
       case 'settings': return <FreelancerSettings />;
       case 'verify': return <FreelancerVerify />;
       default:
@@ -549,7 +566,8 @@ const FreelancerDashboard = () => {
     { title: 'Messages', icon: MessageSquare, key: 'messages', count: unreadCount },
     { title: 'Wallet', icon: Wallet, key: 'wallet' },
     { title: 'My Profile', icon: User, key: 'profile' },
-    { title: isInstructor ? 'Instructor Studio' : 'Become an Instructor', icon: GraduationCap, key: 'instructor', group: 'secondary' as const },
+    ...(isInstructor ? [{ title: 'Instructor Studio', icon: GraduationCap, key: 'instructor', group: 'secondary' as const }] : []),
+    { title: 'Student Studio', icon: GraduationCap, key: 'learning', group: 'secondary' as const },
     { title: 'Help Center', icon: HelpCircle, key: 'help', group: 'secondary' as const },
     { title: 'Settings', icon: Settings, key: 'settings', group: 'secondary' as const },
   ];

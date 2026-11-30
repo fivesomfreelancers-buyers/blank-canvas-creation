@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import SomAdSlot from '@/components/ads/SomAdSlot';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import fivesomLogo from '@/assets/fivesom-logo.png';
 import { 
   Home, 
@@ -18,6 +18,7 @@ import {
   Scale,
   Search,
   Briefcase,
+  GraduationCap,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -235,6 +236,8 @@ const BuyerDashboard = () => {
         return <BuyerMessages />;
       case 'help':
         return <BuyerHelp />;
+      case 'learning':
+        return <Navigate to="/academy/learning" replace />;
       case 'settings':
         return <BuyerSettings onProfileUpdated={fetchProfile} />;
       default:
@@ -247,6 +250,7 @@ const BuyerDashboard = () => {
     { title: 'My Orders', icon: ShoppingBag, key: 'orders', count: newDeliveryCount },
     { title: 'My Jobs', icon: Briefcase, key: 'jobs' },
     { title: 'Messages', icon: MessageSquare, key: 'messages', count: unreadCount },
+    { title: 'Student Studio', icon: GraduationCap, key: 'learning', group: 'secondary' as const },
     { title: 'Help Center', icon: HelpCircle, key: 'help', group: 'secondary' as const },
     { title: 'Settings', icon: Settings, key: 'settings', group: 'secondary' as const },
   ];
