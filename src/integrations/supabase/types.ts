@@ -3481,6 +3481,15 @@ export type Database = {
     }
     Functions: {
       academy_can_view_course: { Args: { _course: string }; Returns: boolean }
+      academy_course_classmates: {
+        Args: { _course: string }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          id: string
+          is_instructor: boolean
+        }[]
+      }
       academy_course_owner: { Args: { _course: string }; Returns: string }
       academy_course_students: {
         Args: { _course: string }
