@@ -12,30 +12,16 @@ type Member = { id: string; full_name: string | null; avatar_url: string | null;
 export default function StudentCourseHub({ courseId, userId, completed }: { courseId: string; userId: string; completed: string[] }) {
   const [lessons, setLessons] = useState<any[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
-  const [posts, setPosts] = useState<any[]>([]);
   const [lives, setLives] = useState<any[]>([]);
   const [games, setGames] = useState<any[]>([]);
-  const [body, setBody] = useState('');
-  const [busy, setBusy] = useState(false);
 
-  const loadPosts = async () => { const { data } = await db.from('academy_community_posts').select('*').eq('course_id', courseId).order('created_at', { ascending: false }).limit(100); setPosts(data ?? []); };
   useEffect(() => {
     db.from('academy_lessons').select('id,title,module,position,duration_minutes').eq('course_id', courseId).order('position').then(({ data }: any) => setLessons(data ?? []));
     db.rpc('academy_course_classmates', { _course: courseId }).then(({ data }: any) => setMembers(data ?? []));
     db.from('academy_live_sessions').select('*').eq('course_id', courseId).order('starts_at', { ascending: false }).limit(20).then(({ data }: any) => setLives(data ?? []));
     db.rpc('academy_exam_course_games', { _course: courseId }).then(({ data }: any) => setGames(data ?? []));
-    loadPosts();
-    const ch = db.channel(`hub-${courseId}-${Math.random().toString(36).slice(2)}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'academy_community_posts', filter: `course_id=eq.${courseId}` }, loadPosts).subscribe();
-    return () => { db.removeChannel(ch); };
   }, [courseId]);
 
-  const byId = Object.fromEntries(members.map((m) => [m.id, m]));
-  const send = async () => {
-    if (!body.trim()) return; setBusy(true);
-    const { error } = await db.from('academy_community_posts').insert({ course_id: courseId, author_id: userId, body: body.trim() });
-    setBusy(false); if (error) return toast.error(error.message); setBody(''); loadPosts();
-  };
   const person = (m?: Member) => m ? { id: m.id, full_name: m.full_name || 'Member', avatar_url: m.avatar_url } : undefined;
   const now = Date.now();
 
@@ -44,7 +30,7 @@ export default function StudentCourseHub({ courseId, userId, completed }: { cour
       <TabsList className="flex h-auto flex-wrap justify-start">
         <TabsTrigger value="plan">Plan</TabsTrigger>
         <TabsTrigger value="people"><Users className="mr-1 h-4 w-4" />People ({members.length})</TabsTrigger>
-        <TabsTrigger value="community"><MessageSquare className="mr-1 h-4 w-4" />Comments</TabsTrigger>
+        <TabsTrigger value="community"><MessageSquare className="mr-1 h-4 w-4" />Chat</TabsTrigger>
         <TabsTrigger value="live"><Video className="mr-1 h-4 w-4" />Live</TabsTrigger>
         <TabsTrigger value="exams"><Trophy className="mr-1 h-4 w-4" />Exams</TabsTrigger>
       </TabsList>
@@ -66,15 +52,12 @@ export default function StudentCourseHub({ courseId, userId, completed }: { cour
           <p className="text-xs text-muted-foreground">{m.is_instructor ? 'Instructor' : 'Student'}</p></div></div>)}
       </TabsContent>
 
-      <TabsContent value="community" className="space-y-3">
-        <div className="space-y-2"><Textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a comment or question for your instructor and classmates…" maxLength={2000} />
-          <Button size="sm" onClick={send} disabled={busy || !body.trim()}>Post comment</Button></div>
-        {posts.length === 0 ? <p className="text-sm text-muted-foreground">No comments yet.</p> : posts.map((p) => {
-          const m = byId[p.author_id];
-          return <div key={p.id} className="flex gap-3 rounded-lg border border-border p-3"><Avatar person={person(m) ?? { id: p.author_id, full_name: 'Member', avatar_url: null }} size={32} />
-            <div className="min-w-0 flex-1"><p className="text-xs text-muted-foreground"><span className="font-semibold text-foreground">{m?.full_name || 'Member'}</span>{m?.is_instructor && ' · Instructor'} · {new Date(p.created_at).toLocaleString()}</p>
-            <p className="mt-1 whitespace-pre-wrap text-sm">{p.body}</p></div></div>;
-        })}
+      <TabsContent value="community">
+        <CourseChat
+          courseId={courseId}
+          userId={userId}
+          instructorId={members.find((member) => member.is_instructor)?.id}
+        />
       </TabsContent>
 
       <TabsContent value="live" className="space-y-2">

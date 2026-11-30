@@ -73,7 +73,7 @@ const MyLearning = () => {
                         <p className="mt-1 text-xs text-muted-foreground">{done} of {total} lessons · {pct}%</p></div>
                       <div className="flex flex-wrap gap-2">
                         <Button asChild size="sm"><Link to={`/academy/course/${e.course_id}`}>{done ? 'Continue learning' : 'Start learning'}</Link></Button>
-                        <Button asChild size="sm" variant="outline"><Link to={`/academy/course/${e.course_id}#community`}><MessageSquare className="h-4 w-4" /> Community</Link></Button>
+                        <Button asChild size="sm" variant="outline"><Link to={`/academy/course/${e.course_id}#community`}><MessageSquare className="h-4 w-4" /> Chat</Link></Button>
                       </div>
                     </CardContent></div>
                     {user && <div className="border-t border-border p-4"><StudentCourseHub courseId={e.course_id} userId={user.id} completed={e.completed_lessons ?? []} /></div>}

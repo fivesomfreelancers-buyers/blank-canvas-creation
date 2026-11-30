@@ -39,23 +39,14 @@ const InstructorStudio = () => {
   const [busy, setBusy] = useState('');
   const [lives, setLives] = useState<any[]>([]);
   const [lvf, setLvf] = useState<any>({ course_id: '', title: '', starts_at: '', duration: '60', meeting_url: '', notes: '' });
-  const [posts, setPosts] = useState<any[]>([]);
   const [cc, setCc] = useState('');
-  const [post, setPost] = useState('');
   const loadLives = async () => { if (!user) return; const { data } = await db.from('academy_live_sessions').select('*').eq('instructor_id', user.id).order('starts_at'); setLives(data ?? []); };
-  const loadPosts = async (id: string) => { setCc(id); const { data } = await db.from('academy_community_posts').select('*').eq('course_id', id).order('created_at', { ascending: false }); setPosts(data ?? []); };
   useEffect(() => { loadLives(); }, [user]);
   const addLive = async () => {
     if (!user || !lvf.course_id || !lvf.title.trim() || !lvf.starts_at) { toast.error('Course, title and start time are required.'); return; }
     const { error } = await db.from('academy_live_sessions').insert({ course_id: lvf.course_id, instructor_id: user.id, title: lvf.title, starts_at: new Date(lvf.starts_at).toISOString(), duration_minutes: parseInt(lvf.duration) || 60, notes: lvf.notes || null });
     if (error) toast.error(error.message); else { toast.success('Live class scheduled'); setLvf({ ...lvf, title: '', starts_at: '', meeting_url: '', notes: '' }); loadLives(); }
   };
-  const addPost = async () => {
-    if (!user || !cc || !post.trim()) return;
-    const { error } = await db.from('academy_community_posts').insert({ course_id: cc, author_id: user.id, body: post.trim() });
-    if (error) toast.error(error.message); else { setPost(''); loadPosts(cc); }
-  };
-
   const load = async () => {
     if (!user) return;
     const { data: p } = await db.rpc('is_approved_instructor', { _uid: user.id });
@@ -138,11 +129,11 @@ const InstructorStudio = () => {
     { key: 'content', title: 'Course Content', icon: Layers },
     { key: 'exams', title: 'Exams & Quizzes', icon: ClipboardList },
     { key: 'live', title: 'Live Management Center', icon: Video },
-    { key: 'community', title: 'Community', icon: MessagesSquare },
+    { key: 'community', title: 'Course Chat', icon: MessagesSquare },
     { key: 'students', title: 'Students', icon: Users },
     { key: 'plan', title: 'Subscription & Plan', icon: Crown },
   ];
-  const titles: Record<string, string> = { overview: 'Overview', profile: 'My Profile', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', exams: 'Exams & Quizzes', students: 'Students', live: 'Live Management Center', community: 'Community', plan: 'Subscription & Plan' };
+  const titles: Record<string, string> = { overview: 'Overview', profile: 'My Profile', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', exams: 'Exams & Quizzes', students: 'Students', live: 'Live Management Center', community: 'Course Chat', plan: 'Subscription & Plan' };
 
   const sidebar = (<aside className="lg:w-64 shrink-0 rounded-3xl border border-border bg-card p-3 lg:sticky lg:top-24 self-start">
     <p className="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Instructor Studio</p>
@@ -228,10 +219,9 @@ const InstructorStudio = () => {
     create, content,
     exams: <ExamCenter courses={courses} plan={plan} />,
     live: user ? <LiveCenter userId={user.id} plan={plan} courses={courses} /> : null,
-    community: (<div className="rounded-2xl border border-border bg-card p-5 space-y-4">
-      <div className="flex flex-wrap gap-2">{courses.length === 0 ? <p className="text-sm text-muted-foreground">Create a course first.</p> : courses.map((c) => <Button key={c.id} size="sm" variant={cc === c.id ? 'default' : 'outline'} onClick={() => loadPosts(c.id)}>{c.title}</Button>)}</div>
-      {cc && (<><div className="flex gap-2"><Textarea rows={2} placeholder="Post an announcement or answer students…" value={post} onChange={(e) => setPost(e.target.value)} /><Button onClick={addPost}>Post</Button></div>
-      <div className="space-y-2">{posts.length === 0 ? <p className="text-sm text-muted-foreground">No posts yet.</p> : posts.map((x) => (<div key={x.id} className="rounded-xl border border-border p-3"><div className="flex justify-between text-xs text-muted-foreground"><span>{x.author_id === user?.id ? 'You (instructor)' : 'Student'} · {new Date(x.created_at).toLocaleString()}</span><button onClick={async () => { await db.from('academy_community_posts').delete().eq('id', x.id); loadPosts(cc); }}>Delete</button></div><p className="mt-1 whitespace-pre-wrap text-sm">{x.body}</p></div>))}</div></>)}
+    community: (<div className="space-y-4">
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-border bg-card p-4">{courses.length === 0 ? <p className="text-sm text-muted-foreground">Create a course first.</p> : courses.map((c) => <Button key={c.id} size="sm" variant={cc === c.id ? 'default' : 'outline'} onClick={() => setCc(c.id)}>{c.title}</Button>)}</div>
+      {cc && user ? <CourseChat courseId={cc} userId={user.id} instructorId={user.id} heading="Student & instructor chat" /> : courses.length > 0 ? <p className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">Choose a course to open its chat.</p> : null}
     </div>),
     students: (<div className="overflow-hidden rounded-2xl border border-border bg-card"><table className="w-full text-sm"><thead className="bg-muted/50 text-left text-muted-foreground"><tr><th className="p-4">Course</th><th className="p-4">Enrolled students</th></tr></thead><tbody>{courses.map((c) => <tr key={c.id} className="border-t border-border"><td className="p-4 font-medium">{c.title}</td><td className="p-4">{students[c.id] ?? 0}</td></tr>)}</tbody></table>{courses.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">No students yet.</p>}</div>),
     plan: (<div className="grid gap-4 sm:grid-cols-3">{stat('Current plan', p.name, Crown)}{stat('Courses used', `${used}/${limit}`, GraduationCap)}{stat('Live sessions / week', p.liveDays, Users)}</div>),
