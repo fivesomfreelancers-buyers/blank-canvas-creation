@@ -991,3 +991,8 @@
   .top-freelancer-card, .home-work-tab, .home-work-arrow, .home-work-card, .home-work-visual img { transition: none; }
   .top-freelancer-card:hover, .home-work-card:hover, .home-work-tab:hover, .home-work-arrow:hover { transform: none; }
 }
+
+.exam-confetti { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: exam-fall linear forwards; }
+@keyframes exam-fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0.7; } }
+.exam-pop { animation: exam-pop 0.45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes exam-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
