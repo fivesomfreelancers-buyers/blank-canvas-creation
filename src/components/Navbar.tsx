@@ -299,15 +299,15 @@ const Navbar = () => {
                     <>
                       {(userRole === 'freelancer'
                         ? [
-                            [['Dashboard', dashboardPath], ['My Gigs', '/freelancer/gigs'], ['Create a gig', '/create-gig'], ['Orders', '/freelancer/orders'], ['Messages', messagesPath]],
-                            [['Explore jobs', '/jobs'], ['My applications', '/freelancer/applications'], ['Fivesom Academy', '/academy']],
-                            [['My Profile', profilePath], ['Get verified', '/freelancer/verify'], ['Wallet', '/freelancer/wallet'], ['Payouts', '/freelancer/payouts'], ['Account settings', settingsPath], ['Support', '/freelancer/help']],
+                            [['Dashboard', dashboardPath], ['My Profile', profilePath]],
+                            [['Orders', '/freelancer/orders'], ['Messages', messagesPath]],
+                            [['Explore jobs', '/jobs'], ['My applications', '/freelancer/applications']],
                           ]
                         : userRole === 'buyer'
                         ? [
-                            [['Dashboard', dashboardPath], ['Orders', '/buyer/orders'], ['Messages', messagesPath]],
-                            [['My jobs', '/buyer/jobs'], ['Post a job', '/buyer/jobs'], ['Browse services', '/explore']],
-                            [['My Profile', profilePath], ['Billing and payments', '/buyer/payments'], ['Account settings', settingsPath], ['Support', '/buyer/help']],
+                            [['Dashboard', dashboardPath], ['My Profile', profilePath]],
+                            [['Orders', '/buyer/orders'], ['Messages', messagesPath]],
+                            [['Explore jobs', '/jobs'], ['My jobs', '/buyer/jobs']],
                           ]
                         : [[['Dashboard', dashboardPath], ['My Profile', profilePath], ['Settings', settingsPath]]]
                       ).map((group, gi) => (
@@ -322,6 +322,11 @@ const Navbar = () => {
                       ))}
                     </>
                   )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={(e) => { e.preventDefault(); toggleTheme(); }} className="cursor-pointer rounded-md px-3 py-2 text-sm">
+                    {isDarkMode ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
+                    {isDarkMode ? 'Light mode' : 'Dark mode'}
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
                     <LogOut className="mr-2 h-4 w-4" />

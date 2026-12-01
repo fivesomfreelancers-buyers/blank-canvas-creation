@@ -96,7 +96,7 @@ export default function CourseChat({ courseId, userId, instructorId, heading = '
         </span>
       </header>
 
-      <div className="h-[360px] space-y-4 overflow-y-auto bg-muted/20 p-4" aria-live="polite">
+      <div className="h-[65vh] min-h-[460px] space-y-4 overflow-y-auto bg-muted/20 p-4 sm:p-6" aria-live="polite">
         {loading ? (
           <div className="flex h-full items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
         ) : posts.length === 0 ? (
@@ -111,15 +111,15 @@ export default function CourseChat({ courseId, userId, instructorId, heading = '
           const person = people[post.author_id];
           return (
             <article key={post.id} className={`flex items-start gap-2 ${mine ? 'flex-row-reverse' : ''}`}>
-              <Avatar person={person} size={32} />
-              <div className={`max-w-[82%] space-y-1 ${mine ? 'items-end text-right' : ''}`}>
+              <Avatar person={person} size={36} />
+              <div className={`max-w-[75%] space-y-1 ${mine ? 'items-end text-right' : ''}`}>
                 <div className={`flex items-center gap-2 text-[11px] text-muted-foreground ${mine ? 'justify-end' : ''}`}>
                   <span className="font-medium text-foreground">{mine ? 'You' : person?.full_name ?? (isInstructor ? 'Instructor' : 'Student')}</span>
                   {isInstructor && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 font-semibold text-primary">Instructor</span>}
                   <time dateTime={post.created_at}>{new Date(post.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
                 </div>
-                <div className={`group relative rounded-2xl px-3 py-2 text-left ${mine ? 'rounded-tr-sm bg-primary text-primary-foreground' : 'rounded-tl-sm border border-border bg-background'}`}>
-                  <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
+                <div className={`group relative rounded-2xl px-4 py-2.5 text-left shadow-sm ${mine ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md border border-border bg-card'}`}>
+                  <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">{post.body}</p>
                   {(mine || userId === instructorId) && (
                     <button
                       type="button"
@@ -138,7 +138,7 @@ export default function CourseChat({ courseId, userId, instructorId, heading = '
         <div ref={bottomRef} />
       </div>
 
-      <div className="flex items-end gap-2 border-t border-border p-3">
+      <div className="flex items-end gap-2 border-t border-border bg-card p-3 sm:p-4">
         <Textarea
           aria-label="Course chat message"
           value={body}
@@ -152,9 +152,9 @@ export default function CourseChat({ courseId, userId, instructorId, heading = '
           placeholder="Write a message…"
           maxLength={2000}
           rows={1}
-          className="max-h-32 min-h-10 resize-none"
+          className="max-h-32 min-h-11 resize-none rounded-3xl bg-muted/40 px-4 py-3"
         />
-        <Button type="button" size="icon" onClick={send} disabled={busy || !body.trim()} aria-label="Send chat message">
+        <Button type="button" size="icon" className="h-11 w-11 shrink-0 rounded-full" onClick={send} disabled={busy || !body.trim()} aria-label="Send chat message">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </Button>
       </div>
