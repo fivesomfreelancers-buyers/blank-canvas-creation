@@ -400,6 +400,34 @@ export type Database = {
         }
         Relationships: []
       }
+      academy_instructor_profiles: {
+        Row: {
+          certifications: NonNullable<Json>
+          education: NonNullable<Json>
+          experience: NonNullable<Json>
+          portfolio: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          certifications?: NonNullable<Json>
+          education?: NonNullable<Json>
+          experience?: NonNullable<Json>
+          portfolio?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          certifications?: NonNullable<Json>
+          education?: NonNullable<Json>
+          experience?: NonNullable<Json>
+          portfolio?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       academy_lesson_content: {
         Row: {
           attachment_path: string | null
