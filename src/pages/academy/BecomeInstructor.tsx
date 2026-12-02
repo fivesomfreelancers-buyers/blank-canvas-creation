@@ -61,8 +61,7 @@ const BecomeInstructor = () => {
       setBusy('Uploading certificates…');
       const certificate_paths = [];
       for (const c of certs) certificate_paths.push(await uploadAcademyFile('academy-applications', user.id, c, 'certificates'));
-      setBusy('Uploading introduction video… (large files take time)');
-      const intro_video_path = video ? await uploadAcademyFile('academy-applications', user.id, video, 'video') : '';
+      const intro_video_path = '';
       setBusy('Submitting…');
       const row = {
         user_id: user.id, legal_name: f.legal_name ?? '', display_name: f.display_name ?? '', phone: f.phone ?? '', country: f.country ?? '', city: f.city ?? '',
@@ -147,11 +146,6 @@ const BecomeInstructor = () => {
       {area('why', 'What makes you qualified to teach this subject? *')}
       {fileInput('Certificates, diplomas, portfolio or CV', 'image/*,application/pdf', (fl) => setCerts(Array.from(fl ?? [])), 'You can choose several files.')}
     </>)}
-    <Card><CardContent className="p-5 space-y-3"><h2 className="text-lg font-bold">D. Introduction video (30 minutes) *</h2>
-      <p className="text-sm text-muted-foreground">Explain who you are, your background, what you will teach, your experience and teaching method. Only Fivesom Admin and Founder reviewers can watch it.</p>
-      <Input type="file" accept="video/*" onChange={(e) => pickVideo(e.target.files?.[0] ?? null)} />
-      {videoPreview && <video src={videoPreview} controls className="w-full max-h-72 rounded-lg bg-muted" />}
-    </CardContent></Card>
     {block('E. Teaching availability', <>
       <div className="space-y-1.5 sm:col-span-2"><Label>Available days for live classes</Label><div className="flex flex-wrap gap-3">{DAYS.map((d) => (
         <label key={d} className="flex items-center gap-2 text-sm"><Checkbox checked={days.includes(d)} onCheckedChange={() => toggle(days, setDays, d)} />{d}</label>))}</div></div>

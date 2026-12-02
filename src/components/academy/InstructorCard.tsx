@@ -5,6 +5,7 @@ import { db } from '@/lib/academy';
 import { toast } from 'sonner';
 import { Avatar, usePeople } from './people';
 import { BadgeCheck } from 'lucide-react';
+import { ShowcaseDisplay } from './InstructorShowcase';
 
 export default function InstructorCard({ instructorId }: { instructorId: string }) {
   const { user } = useAuth();
@@ -47,5 +48,6 @@ export default function InstructorCard({ instructorId }: { instructorId: string 
         {user?.id !== instructorId && <div className="mt-auto border-t border-border pt-4"><Button className="rounded-full" variant={following ? 'outline' : 'default'} disabled={busy} onClick={toggle}>{following ? 'Following' : 'Follow instructor'}</Button></div>}
       </div>
     </div>
+    <ShowcaseDisplay userId={instructorId} />
   </section>;
 }
