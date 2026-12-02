@@ -90,9 +90,9 @@ const Navbar = () => {
   const pendingSetupPath = setupRole ? `/register/${setupRole}` : '/register';
   const setupLabel = 'Finish profile setup';
   const dashboardPath = userRole === 'freelancer' ? '/freelancer/dashboard' : '/buyer/dashboard';
-  const profilePath = userRole === 'freelancer' ? '/freelancer/profile' : '/buyer/settings';
+  const profilePath = userRole === 'freelancer' ? '/freelancer/dashboard?section=profile' : userRole === 'buyer' ? '/buyer/dashboard?section=settings' : '/buyer/settings';
   const settingsPath = userRole === 'freelancer' ? '/freelancer/settings' : '/buyer/settings';
-  const messagesPath = userRole === 'freelancer' ? '/freelancer/messages' : userRole === 'buyer' ? '/buyer/messages' : '/inbox';
+  const messagesPath = userRole === 'freelancer' ? '/freelancer/dashboard?section=messages' : userRole === 'buyer' ? '/buyer/dashboard?section=messages' : '/inbox';
 
   const learnLinks = [
     {
@@ -300,13 +300,13 @@ const Navbar = () => {
                       {(userRole === 'freelancer'
                         ? [
                             [['Dashboard', dashboardPath], ['My Profile', profilePath]],
-                            [['Orders', '/freelancer/orders'], ['Messages', messagesPath]],
+                            [['Orders', '/freelancer/dashboard?section=orders'], ['Messages', messagesPath]],
                             [['Explore jobs', '/jobs'], ['My applications', '/freelancer/applications']],
                           ]
                         : userRole === 'buyer'
                         ? [
                             [['Dashboard', dashboardPath], ['My Profile', profilePath]],
-                            [['Orders', '/buyer/orders'], ['Messages', messagesPath]],
+                            [['Orders', '/buyer/dashboard?section=orders'], ['Messages', messagesPath]],
                             [['Explore jobs', '/jobs'], ['My jobs', '/buyer/jobs']],
                           ]
                         : [[['Dashboard', dashboardPath], ['My Profile', profilePath], ['Settings', settingsPath]]]

@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import SomAdSlot from '@/components/ads/SomAdSlot';
-import { Link, useNavigate, Navigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate, useSearchParams } from 'react-router-dom';
 import fivesomLogo from '@/assets/fivesom-logo.png';
 import { 
   Home, 
@@ -72,6 +72,9 @@ interface ProfileData {
 
 const BuyerDashboard = () => {
   const [activeSection, setActiveSection] = useState('dashboard');
+  const [searchParams] = useSearchParams();
+  const sectionParam = searchParams.get('section');
+  useEffect(() => { if (sectionParam) setActiveSection(sectionParam); }, [sectionParam]);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [stats, setStats] = useState({ activeOrders: 0, completedOrders: 0, totalSpent: 0, walletBalance: 0 });
   const [activeDisputes, setActiveDisputes] = useState<any[]>([]);

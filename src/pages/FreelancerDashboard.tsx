@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import SomAdSlot from '@/components/ads/SomAdSlot';
 import { supabase } from '@/integrations/supabase/client';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import fivesomLogo from '@/assets/fivesom-logo.png';
 import { 
   Home, Briefcase, ShoppingBag, MessageSquare, Package, Wallet, Settings, User,
@@ -47,6 +47,9 @@ interface UserProfile {
 
 const FreelancerDashboard = () => {
   const [activeSection, setActiveSection] = useState('dashboard');
+  const [searchParams] = useSearchParams();
+  const sectionParam = searchParams.get('section');
+  useEffect(() => { if (sectionParam) setActiveSection(sectionParam); }, [sectionParam]);
   const [isVerified, setIsVerified] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState<'none' | 'pending' | 'approved' | 'rejected' | 'removed'>('none');
   const [removalInfo, setRemovalInfo] = useState<{ at: string | null; reason: string | null } | null>(null);

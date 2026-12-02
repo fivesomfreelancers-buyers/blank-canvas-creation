@@ -4,7 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import OpenLinksInNewTab from "@/components/OpenLinksInNewTab";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import HumanVerificationGate from "@/components/security/HumanVerificationGate";
 import MobileFormAssist from "@/components/mobile/MobileFormAssist";
@@ -203,9 +203,9 @@ const App = () => (
               {/* Freelancer Routes */}
               <Route path="/freelancer/dashboard" element={<ProtectedRoute require="freelancer"><FreelancerDashboard /></ProtectedRoute>} />
               <Route path="/freelancer/gigs" element={<ProtectedRoute require="freelancer"><FreelancerGigs /></ProtectedRoute>} />
-              <Route path="/freelancer/orders" element={<ProtectedRoute require="freelancer"><FreelancerOrders /></ProtectedRoute>} />
+              <Route path="/freelancer/orders" element={<Navigate to="/freelancer/dashboard?section=orders" replace />} />
               <Route path="/freelancer/order/:orderId" element={<ProtectedRoute require="freelancer"><FreelancerOrderDetails /></ProtectedRoute>} />
-              <Route path="/freelancer/messages" element={<ProtectedRoute require="freelancer"><FreelancerMessages /></ProtectedRoute>} />
+              <Route path="/freelancer/messages" element={<Navigate to="/freelancer/dashboard?section=messages" replace />} />
               <Route path="/freelancer/deliver" element={<ProtectedRoute require="freelancer"><FreelancerDeliverWork /></ProtectedRoute>} />
               <Route path="/freelancer/delivery-success/:orderId" element={<ProtectedRoute require="freelancer"><DeliverySuccess /></ProtectedRoute>} />
               <Route path="/freelancer/wallet" element={<ProtectedRoute require="freelancer"><FreelancerWallet /></ProtectedRoute>} />
@@ -213,7 +213,7 @@ const App = () => (
               <Route path="/freelancer/payouts" element={<ProtectedRoute require="freelancer"><FreelancerPayouts /></ProtectedRoute>} />
               <Route path="/freelancer/help" element={<ProtectedRoute require="freelancer"><FreelancerHelp /></ProtectedRoute>} />
               <Route path="/freelancer/settings" element={<ProtectedRoute require="freelancer"><FreelancerSettings /></ProtectedRoute>} />
-              <Route path="/freelancer/profile" element={<ProtectedRoute require="freelancer"><FreelancerProfile /></ProtectedRoute>} />
+              <Route path="/freelancer/profile" element={<Navigate to="/freelancer/dashboard?section=profile" replace />} />
               <Route path="/freelancer/verify" element={<ProtectedRoute require="freelancer"><FreelancerVerify /></ProtectedRoute>} />
 
               {/* Public freelancer profile — MUST stay after the static /freelancer/* routes */}
@@ -222,11 +222,11 @@ const App = () => (
               {/* Buyer Routes */}
               <Route path="/buyer/dashboard" element={<ProtectedRoute require="buyer"><BuyerDashboard /></ProtectedRoute>} />
               <Route path="/buyer/browse" element={<ProtectedRoute require="buyer"><BuyerBrowse /></ProtectedRoute>} />
-              <Route path="/buyer/orders" element={<ProtectedRoute require="buyer"><BuyerOrders /></ProtectedRoute>} />
-              <Route path="/buyer/messages" element={<ProtectedRoute require="buyer"><BuyerMessages /></ProtectedRoute>} />
+              <Route path="/buyer/orders" element={<Navigate to="/buyer/dashboard?section=orders" replace />} />
+              <Route path="/buyer/messages" element={<Navigate to="/buyer/dashboard?section=messages" replace />} />
               <Route path="/buyer/payments" element={<ProtectedRoute require="buyer"><BuyerPayments /></ProtectedRoute>} />
               <Route path="/buyer/help" element={<ProtectedRoute require="buyer"><BuyerHelp /></ProtectedRoute>} />
-              <Route path="/buyer/settings" element={<ProtectedRoute require="buyer"><BuyerSettings /></ProtectedRoute>} />
+              <Route path="/buyer/settings" element={<Navigate to="/buyer/dashboard?section=settings" replace />} />
               <Route path="/buyer/order/:orderId" element={<ProtectedRoute require="buyer"><BuyerOrderDetails /></ProtectedRoute>} />
               <Route path="/buyer/orders/:orderId" element={<ProtectedRoute require="buyer"><BuyerOrderDetails /></ProtectedRoute>} />
               <Route path="/buyer/order/:orderId/requirements" element={<ProtectedRoute require="buyer"><SubmitRequirements /></ProtectedRoute>} />
