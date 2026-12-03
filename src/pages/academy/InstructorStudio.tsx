@@ -114,6 +114,9 @@ const InstructorStudio = () => {
   const used = courses.filter((c) => c.status !== 'rejected').length;
   const p = ACADEMY_PLANS[plan as keyof typeof ACADEMY_PLANS];
   const totalStudents = Object.values(students).reduce((a, b) => a + b, 0);
+  const priceOf = (id: string) => Number(courses.find((c) => c.id === id)?.price) || 0;
+  const revenue = Object.entries(students).reduce((a, [id, n]) => a + priceOf(id) * n, 0);
+  const paidStudents = Object.entries(students).reduce((a, [id, n]) => a + (priceOf(id) > 0 ? n : 0), 0);
   const by = (s: string[]) => courses.filter((c) => s.includes(c.status));
   const txt = (k: string, label: string, area = false) => (<div className={`space-y-1.5 ${area ? 'sm:col-span-2' : ''}`}><Label>{label}</Label>{area ? <Textarea rows={3} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /> : <Input value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />}</div>);
 
@@ -213,6 +216,7 @@ const InstructorStudio = () => {
   const body: Record<string, React.ReactNode> = {
     overview: (<div className="space-y-6"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {stat('Active courses', by(['published']).length, GraduationCap)}{stat('Pending review', by(['pending_review']).length, Loader2)}{stat('Drafts', by(['draft', 'changes_requested', 'unpublished']).length, FilePlus2)}{stat('Students', totalStudents, Users)}</div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stat('Total revenue', `$${revenue.toFixed(2)}`, Crown)}{stat('Paid enrollments', paidStudents, Users)}{stat('Free enrollments', totalStudents - paidStudents, Users)}{stat('Avg. per student', `$${(paidStudents ? revenue / paidStudents : 0).toFixed(2)}`, Crown)}</div>
       <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Course List</h2><Button onClick={() => setView('create')}><FilePlus2 className="h-4 w-4" /> New course</Button></div>{table(courses)}</div>),
     all: table(courses), draft: table(by(['draft', 'changes_requested', 'unpublished'])), pending: table(by(['pending_review'])), published: table(by(['published'])), rejected: table(by(['rejected'])),
     profile: user ? <InstructorProfile userId={user.id} courses={courses} /> : null,

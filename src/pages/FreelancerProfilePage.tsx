@@ -24,6 +24,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { isUuid, freelancerPath, gigPath } from '@/lib/urls';
 import { useAuth } from '@/hooks/useAuth';
 import { languageFlag } from '@/lib/languages';
+import { ShowcaseDisplay } from '@/components/academy/InstructorShowcase';
 
 
 const FreelancerProfilePage = () => {
@@ -495,6 +496,7 @@ const FreelancerProfilePage = () => {
           </TabsContent>
 
           <TabsContent value="about" className="space-y-6">
+            <ShowcaseDisplay userId={freelancer.user_id} showStrength />
             <Card>
               <CardContent className="p-6">
                 <FreelancerProfileCard freelancerId={profileData.id} hidePortfolio />

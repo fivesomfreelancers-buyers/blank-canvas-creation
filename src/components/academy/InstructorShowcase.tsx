@@ -78,13 +78,17 @@ export function ShowcaseEditor({ userId, baseDone = 0, baseTotal = 0 }: { userId
   </div>;
 }
 
-export function ShowcaseDisplay({ userId }: { userId: string }) {
+export function ShowcaseDisplay({ userId, showStrength = false }: { userId: string; showStrength?: boolean }) {
   const { data } = useShowcase(userId);
+  const done = SECTIONS.filter((s) => data[s.key].length > 0).length;
   const card = 'rounded-2xl border border-border bg-card p-5';
   const list = (key: Key, title: string, Icon: any, render: (it: Item) => [string, string, string]) => data[key].length > 0 && <div className={card}>
     <h3 className="mb-3 flex items-center gap-2 font-bold"><Icon className="h-5 w-5 text-primary" />{title}</h3>
     <ul className="space-y-3">{data[key].map((it, i) => { const [a, b, c] = render(it); return <li key={i} className="border-l-2 border-primary/40 pl-3"><p className="font-semibold">{a}</p>{b && <p className="text-sm text-muted-foreground">{b}</p>}{c && <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{c}</p>}</li>; })}</ul></div>;
   return <div className="space-y-4">
+    {showStrength && <div className={card}><div className="flex items-center justify-between gap-4"><h3 className="text-lg font-bold">Profile strength</h3><p className="text-xl font-bold">{Math.round((done / SECTIONS.length) * 100)}%</p></div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${(done / SECTIONS.length) * 100}%` }} /></div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">{SECTIONS.map((x) => { const ok = data[x.key].length > 0; return <div key={x.key} className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${ok ? 'border-primary/40 bg-primary/5' : 'border-border text-muted-foreground'}`}><x.icon className={`h-4 w-4 ${ok ? 'text-primary' : ''}`} /><span className="flex-1">{x.title.replace(/^(List|Include) /, '').replace(/^./, (c) => c.toUpperCase())}</span><span className="text-xs">{ok ? `${data[x.key].length} added` : 'Not added'}</span></div>; })}</div></div>}
     {data.portfolio.length > 0 && <div className={card}><h3 className="mb-3 flex items-center gap-2 font-bold"><Briefcase className="h-5 w-5 text-primary" />Portfolio</h3>
       <div className="grid gap-3 sm:grid-cols-2">{data.portfolio.map((p, i) => <div key={i} className="overflow-hidden rounded-xl border border-border">
         {p.image && <img src={p.image} alt={p.title} className="aspect-video w-full object-cover" />}
