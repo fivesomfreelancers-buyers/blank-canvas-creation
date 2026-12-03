@@ -203,8 +203,11 @@ export const PresenceProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const ensureAlive = () => {
       if (disposed) return;
+      // Presence.track is a join-time announcement, not a heartbeat. Re-sending
+      // it on every focus/visibility/worker tick can hit Supabase's per-client
+      // Presence rate limit. The WebSocket maintains presence while joined;
+      // only recover when the channel has actually dropped.
       if (!channel || channel.state !== 'joined') scheduleRejoin();
-      else void track();
       publish(); // prune expired grace entries
     };
 
