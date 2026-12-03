@@ -3639,6 +3639,10 @@ export type Database = {
       academy_exam_state: { Args: { _game: string }; Returns: Json }
       academy_follower_count: { Args: { _instructor: string }; Returns: number }
       academy_has_access: { Args: { _lesson: string }; Returns: boolean }
+      academy_is_live_session_host: {
+        Args: { _session_id: string }
+        Returns: boolean
+      }
       academy_people: {
         Args: { _ids: string[] }
         Returns: {
