@@ -143,63 +143,11 @@ const CreateGig = () => {
         return;
       }
 
-      // The database intentionally requires verified email before a freelancer
-      // can publish. Check this before uploading files or attempting an RLS write.
-      if (!user.email_confirmed_at) {
-        toast({
-          title: "Verify your email first",
-          description: "Open the verification link sent to your email, then return here to publish your gig.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const activePackage = Object.values(gigData.packages).find(pkg => pkg.isActive);
-      if (!activePackage || !activePackage.price || Number(activePackage.price) <= 0) {
-        toast({ title: "Package Required", description: "Please set a valid price for at least one package.", variant: "destructive" });
-        return;
-      }
-
-      let { data: freelancer, error: freelancerLookupError } = await supabase
-        .from('freelancers')
-        .select('id, user_id')
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (freelancerLookupError) throw freelancerLookupError;
-
+      let { data: freelancer } = await supabase.from('freelancers').select('id').eq('user_id', user.id).single();
       if (!freelancer) {
-        const { data: newFreelancer, error: createError } = await supabase
-          .from('freelancers')
-          .insert({ user_id: user.id })
-          .select('id, user_id')
-          .single();
-
-        if (createError?.code === '23505') {
-          // A second tab/request may have created the profile after our lookup.
-          const { data: existingFreelancer, error: retryError } = await supabase
-            .from('freelancers')
-            .select('id, user_id')
-            .eq('user_id', user.id)
-            .single();
-          if (retryError) throw retryError;
-          freelancer = existingFreelancer;
-        } else if (createError) {
-          if (createError.code === '42501') {
-            toast({
-              title: "Freelancer profile is not ready",
-              description: "Please verify your email and complete your freelancer registration before publishing.",
-              variant: "destructive",
-            });
-            return;
-          }
-          throw createError;
-        } else {
-          freelancer = newFreelancer;
-        }
-      }
-
-      if (!freelancer || freelancer.user_id !== user.id) {
-        throw new Error("Your freelancer profile could not be verified. Please refresh and try again.");
+        const { data: newFreelancer, error: createError } = await supabase.from('freelancers').insert({ user_id: user.id }).select('id').single();
+        if (createError) { toast({ title: "Error", description: "Could not create freelancer profile.", variant: "destructive" }); return; }
+        freelancer = newFreelancer;
       }
 
       // Upload images
@@ -231,6 +179,12 @@ const CreateGig = () => {
         const { error: dErr } = await supabase.storage.from('gig-media').upload(fileName, doc, { contentType: doc.type || 'application/octet-stream' });
         if (dErr) { console.error('Doc upload error:', dErr); continue; }
         docUrls.push({ url: supabase.storage.from('gig-media').getPublicUrl(fileName).data.publicUrl, name: doc.name });
+      }
+
+      const activePackage = Object.values(gigData.packages).find(pkg => pkg.isActive);
+      if (!activePackage || !activePackage.price) {
+        toast({ title: "Package Required", description: "Please set a price for at least one package.", variant: "destructive" });
+        return;
       }
 
       const thumbnailUrl = imageUrls.length > 0 ? imageUrls[0] : null;
