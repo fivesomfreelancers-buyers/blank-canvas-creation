@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { readAllPages } from './paginatedRead';
 
 /**
  * Columns of `freelancers` that client roles (anon / authenticated) are allowed to read.
@@ -23,14 +24,11 @@ interface EarningsRow {
  * is an admin. Returns a map of freelancer id -> total earnings.
  */
 export async function fetchFreelancerEarnings(ids?: string[]): Promise<Map<string, number>> {
-  const { data, error } = await (supabase as any).rpc('get_freelancer_earnings', {
-    _ids: ids && ids.length ? ids : null,
-  });
-  if (error) {
-    console.error('get_freelancer_earnings failed', error);
-    return new Map();
-  }
-  return new Map(((data || []) as EarningsRow[]).map((r) => [r.id, Number(r.total_earnings || 0)]));
+  const rows = await readAllPages<EarningsRow>((from, to) =>
+    (supabase as any).rpc('get_freelancer_earnings', {
+      _ids: ids && ids.length ? ids : null,
+    }).order('id').range(from, to));
+  return new Map(rows.map((r) => [r.id, Number(r.total_earnings || 0)]));
 }
 
 /** Total earnings for a single freelancer (own row, or any row for admins). */

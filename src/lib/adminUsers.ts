@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { readAllPages } from './paginatedRead';
 
 export interface AdminProfile {
   id: string;
@@ -25,12 +26,13 @@ export interface AdminProfile {
 export async function fetchAdminProfiles(ids: (string | null | undefined)[]): Promise<Map<string, AdminProfile>> {
   const unique = Array.from(new Set(ids.filter(Boolean))) as string[];
   if (!unique.length) return new Map();
-  const { data, error } = await (supabase as any).rpc('admin_get_profiles', { _ids: unique });
-  if (error) {
-    console.error('admin_get_profiles failed', error);
-    return new Map();
+  const rows: AdminProfile[] = [];
+  for (let i = 0; i < unique.length; i += 500) {
+    const { data, error } = await (supabase as any).rpc('admin_get_profiles', { _ids: unique.slice(i, i + 500) });
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
   }
-  return new Map(((data || []) as AdminProfile[]).map((p) => [p.id, p]));
+  return new Map(rows.map((p) => [p.id, p]));
 }
 
 export async function fetchAdminProfile(id?: string | null): Promise<AdminProfile | null> {
@@ -41,12 +43,8 @@ export async function fetchAdminProfile(id?: string | null): Promise<AdminProfil
 
 /** All users (admin only). */
 export async function fetchAllAdminProfiles(): Promise<AdminProfile[]> {
-  const { data, error } = await (supabase as any).rpc('admin_get_profiles', { _ids: null });
-  if (error) {
-    console.error('admin_get_profiles failed', error);
-    return [];
-  }
-  return (data || []) as AdminProfile[];
+  return readAllPages<AdminProfile>((from, to) =>
+    (supabase as any).rpc('admin_get_profiles', { _ids: null }).order('id').range(from, to));
 }
 
 export async function findAdminProfileByEmail(email: string): Promise<AdminProfile | null> {

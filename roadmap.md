@@ -88,3 +88,9 @@
 - [x] Add animated gig confirmation after persisted success, retaining Pending Review.
 - [x] Check Home, Explore, Jobs, filters, search and a real gig at 390px/1280px; 13 regression tests pass.
 - [ ] Verify signed-in dashboards and animated gig submission end-to-end — user-managed Supabase cannot supply a testing session.
+
+## Admin / Founder management refresh
+- [ ] Restyle both management shells without changing permissions or workflows.
+- [ ] Add separate Academy overview, instructor/plan filters, course enrollments and truthful finance reporting.
+- [ ] Remove the 1,000-row directory/related analytics cap and verify pagination with tests.
+- [ ] Verify signed-in management screens — user-managed Supabase cannot mint a testing session.
