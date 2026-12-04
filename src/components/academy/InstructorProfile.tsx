@@ -7,6 +7,7 @@ import { db } from '@/lib/academy';
 import { toast } from 'sonner';
 import { Avatar, usePeople } from './people';
 import { ShowcaseEditor } from './InstructorShowcase';
+import CertificateMaker from './CertificateMaker';
 
 export default function InstructorProfile({ userId, courses }: { userId: string; courses: any[] }) {
   const [form, setForm] = useState({ full_name: '', bio: '', profile_image_url: '' });
@@ -32,6 +33,7 @@ export default function InstructorProfile({ userId, courses }: { userId: string;
   const title = (id: string) => courses.find(c => c.id === id)?.title ?? 'Course';
   return <div className="grid gap-5 xl:grid-cols-2">
     <div className="xl:col-span-2"><ShowcaseEditor userId={userId} /></div>
+    <div className="xl:col-span-2"><CertificateMaker /></div>
     <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center gap-4"><Avatar person={people[userId]} size={72} /><div><p className="text-lg font-bold">{form.full_name || 'Your name'}</p><p className="text-sm text-muted-foreground">{followers.length} followers · {courses.length} courses</p></div></div>
       <div className="space-y-1.5"><Label>Name</Label><Input value={form.full_name} onChange={e => setForm({ ...form, full_name: e.target.value })} /></div>

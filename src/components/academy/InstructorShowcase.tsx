@@ -18,25 +18,27 @@ const SECTIONS: { key: Key; title: string; desc: string; btn: string; icon: any;
   { key: 'education', title: 'Include education', desc: 'Show your degrees and training.', btn: 'Add education', icon: GraduationCap, fields: [['school', 'Institution'], ['degree', 'Qualification'], ['field', 'Field of study'], ['dates', 'Dates']] },
 ];
 
-export function useShowcase(userId?: string) {
+export type Scope = 'instructor' | 'freelancer';
+export function useShowcase(userId?: string, scope: Scope = 'instructor') {
   const [data, setData] = useState<Showcase>(EMPTY);
   const load = async () => {
     if (!userId) return;
     const { data: r } = await db.from('academy_instructor_profiles').select('*').eq('user_id', userId).maybeSingle();
+    if (scope === 'freelancer') { const f = r?.freelancer_showcase ?? {}; setData({ ...EMPTY, ...f }); return; }
     setData(r ? { portfolio: r.portfolio ?? [], certifications: r.certifications ?? [], experience: r.experience ?? [], education: r.education ?? [] } : EMPTY);
   };
-  useEffect(() => { load(); }, [userId]);
+  useEffect(() => { load(); }, [userId, scope]);
   return { data, setData, load };
 }
 
-export function ShowcaseEditor({ userId, baseDone = 0, baseTotal = 0 }: { userId: string; baseDone?: number; baseTotal?: number }) {
-  const { data, setData } = useShowcase(userId);
+export function ShowcaseEditor({ userId, baseDone = 0, baseTotal = 0, scope = 'instructor' }: { userId: string; baseDone?: number; baseTotal?: number; scope?: Scope }) {
+  const { data, setData } = useShowcase(userId, scope);
   const [open, setOpen] = useState<Key | null>(null);
   const [form, setForm] = useState<Item>({});
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const save = async (next: Showcase) => {
-    const { error } = await db.from('academy_instructor_profiles').upsert({ user_id: userId, ...next, updated_at: new Date().toISOString() });
+    const { error } = await db.from('academy_instructor_profiles').upsert({ user_id: userId, ...(scope === 'freelancer' ? { freelancer_showcase: next } : next), updated_at: new Date().toISOString() });
     if (error) { toast.error('Could not save. Please try again.'); return false; }
     setData(next); return true;
   };
@@ -78,8 +80,8 @@ export function ShowcaseEditor({ userId, baseDone = 0, baseTotal = 0 }: { userId
   </div>;
 }
 
-export function ShowcaseDisplay({ userId, showStrength = false }: { userId: string; showStrength?: boolean }) {
-  const { data } = useShowcase(userId);
+export function ShowcaseDisplay({ userId, showStrength = false, scope = 'instructor' }: { userId: string; showStrength?: boolean; scope?: Scope }) {
+  const { data } = useShowcase(userId, scope);
   const done = SECTIONS.filter((s) => data[s.key].length > 0).length;
   const card = 'rounded-2xl border border-border bg-card p-5';
   const list = (key: Key, title: string, Icon: any, render: (it: Item) => [string, string, string]) => data[key].length > 0 && <div className={card}>

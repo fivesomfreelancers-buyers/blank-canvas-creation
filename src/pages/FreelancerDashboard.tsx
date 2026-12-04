@@ -532,7 +532,7 @@ const FreelancerDashboard = () => {
       case 'learning': return <Navigate to="/academy/learning" replace />;
       case 'profile': return (
         <div className="space-y-4">
-          {userId && <ShowcaseEditor userId={userId} />}
+          {userId && <ShowcaseEditor userId={userId} scope="freelancer" />}
           {!isInstructor && (
             <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">

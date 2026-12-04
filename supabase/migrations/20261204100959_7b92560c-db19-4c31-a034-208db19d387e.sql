@@ -1,0 +1,1 @@
+ALTER TABLE public.academy_instructor_profiles ADD COLUMN IF NOT EXISTS freelancer_showcase jsonb;

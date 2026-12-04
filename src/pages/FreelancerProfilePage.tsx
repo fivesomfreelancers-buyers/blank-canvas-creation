@@ -496,7 +496,7 @@ const FreelancerProfilePage = () => {
           </TabsContent>
 
           <TabsContent value="about" className="space-y-6">
-            <ShowcaseDisplay userId={profileData.userId} showStrength />
+            <ShowcaseDisplay userId={profileData.userId} showStrength scope="freelancer" />
             <Card>
               <CardContent className="p-6">
                 <FreelancerProfileCard freelancerId={profileData.id} hidePortfolio />
