@@ -405,6 +405,7 @@ export type Database = {
           certifications: NonNullable<Json>
           education: NonNullable<Json>
           experience: NonNullable<Json>
+          freelancer_showcase: Json | null
           portfolio: NonNullable<Json>
           updated_at: string
           user_id: string
@@ -414,6 +415,7 @@ export type Database = {
           certifications?: NonNullable<Json>
           education?: NonNullable<Json>
           experience?: NonNullable<Json>
+          freelancer_showcase?: Json | null
           portfolio?: NonNullable<Json>
           updated_at?: string
           user_id: string
@@ -422,6 +424,7 @@ export type Database = {
           certifications?: NonNullable<Json>
           education?: NonNullable<Json>
           experience?: NonNullable<Json>
+          freelancer_showcase?: Json | null
           portfolio?: NonNullable<Json>
           updated_at?: string
           user_id?: string
