@@ -3847,6 +3847,10 @@ export type Database = {
         }
         Returns: string
       }
+      freelancer_privileged_fields_unchanged: {
+        Args: { _id: string; _new_values: Json }
+        Returns: boolean
+      }
       freelancer_privileged_snapshot: { Args: { _id: string }; Returns: Json }
       get_account_state: { Args: Record<PropertyKey, never>; Returns: Json }
       get_blue_tick_eligibility: { Args: { _user_id?: string }; Returns: Json }
