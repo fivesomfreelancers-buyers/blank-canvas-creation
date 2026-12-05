@@ -6,6 +6,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { db, signedUrl } from '@/lib/academy';
+import { readAllPages } from '@/lib/paginatedRead';
+import { academyManagementStats } from '@/lib/adminAcademyStats';
 
 const AdminAcademy = () => {
   const [apps, setApps] = useState<any[]>([]);
@@ -15,11 +17,16 @@ const AdminAcademy = () => {
   const [reason, setReason] = useState('');
   const [notes, setNotes] = useState('');
 
+  const [enrolls, setEnrolls] = useState<any[]>([]);
   const load = async () => {
-    const { data } = await db.from('instructor_applications').select('*').order('created_at', { ascending: false });
-    setApps(data ?? []);
-    const { data: c } = await db.from('academy_courses').select('*').order('created_at', { ascending: false });
-    setCourses(c ?? []);
+    try {
+      const [a, c, e] = await Promise.all([
+        readAllPages<any>((f, t) => db.from('instructor_applications').select('*').order('created_at', { ascending: false }).order('id').range(f, t)),
+        readAllPages<any>((f, t) => db.from('academy_courses').select('*').order('created_at', { ascending: false }).order('id').range(f, t)),
+        readAllPages<any>((f, t) => db.from('academy_enrollments').select('id,course_id,student_id,created_at').order('id').range(f, t)),
+      ]);
+      setApps(a); setCourses(c); setEnrolls(e);
+    } catch (err: any) { toast.error(`Could not load Academy data: ${err.message}`); }
   };
   useEffect(() => { load(); }, []);
 
@@ -41,12 +48,44 @@ const AdminAcademy = () => {
     if (error) toast.error(error.message); else { toast.success('Course updated'); load(); }
   };
   const pending = apps.filter((a) => a.status === 'pending_review').length;
+  const st = academyManagementStats(courses, enrolls, apps);
+  const listValue = enrolls.reduce((sum, e) => sum + Number(courses.find((c) => c.id === e.course_id)?.price ?? 0), 0);
+  const perCourse = courses.map((c) => { const n = enrolls.filter((e) => e.course_id === c.id).length; return { ...c, n, value: n * Number(c.price) }; }).sort((x, y) => y.value - x.value);
+  const Stat = ({ label, value, tone }: { label: string; value: React.ReactNode; tone: string }) => (
+    <Card className={`border-l-4 ${tone}`}><CardContent className="p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="text-2xl font-bold mt-1">{value}</p></CardContent></Card>);
 
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Fivesom Academy</h1>
-      <Tabs defaultValue="apps">
-        <TabsList><TabsTrigger value="apps">Instructor Applications {pending > 0 && <Badge className="ml-2">{pending}</Badge>}</TabsTrigger><TabsTrigger value="courses">Courses</TabsTrigger></TabsList>
+      <Tabs defaultValue="overview">
+        <TabsList className="flex-wrap h-auto"><TabsTrigger value="overview">Overview</TabsTrigger><TabsTrigger value="money">Course sales</TabsTrigger><TabsTrigger value="apps">Instructor Applications {pending > 0 && <Badge className="ml-2">{pending}</Badge>}</TabsTrigger><TabsTrigger value="courses">Courses</TabsTrigger></TabsList>
+        <TabsContent value="overview" className="space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Stat label="Approved instructors" value={st.approved} tone="border-l-green-500" />
+            <Stat label="Pending applications" value={st.pending} tone="border-l-amber-500" />
+            <Stat label="Golden plan" value={st.golden} tone="border-l-yellow-400" />
+            <Stat label="Platinum plan" value={st.platinum} tone="border-l-slate-300" />
+            <Stat label="Courses" value={st.courses} tone="border-l-blue-500" />
+            <Stat label="Published courses" value={st.published} tone="border-l-blue-400" />
+            <Stat label="Students (unique)" value={st.students} tone="border-l-purple-500" />
+            <Stat label="Enrollments" value={st.enrollments} tone="border-l-purple-400" />
+          </div>
+          <Card><CardContent className="p-4"><p className="font-semibold mb-3">Instructors by plan</p>
+            {apps.filter((a) => a.status === 'approved').length === 0 ? <p className="text-sm text-muted-foreground">No approved instructors yet.</p> :
+            <div className="divide-y">{apps.filter((a) => a.status === 'approved').map((a) => (<div key={a.id} className="py-2 flex items-center gap-3 text-sm"><span className="flex-1">{a.display_name || a.legal_name}</span><Badge className={a.plan === 'platinum' ? 'bg-slate-300 text-slate-900' : 'bg-yellow-400 text-yellow-950'}>{a.plan}</Badge><span className="text-muted-foreground">{courses.filter((c) => c.instructor_id === a.user_id).length} courses</span></div>))}</div>}
+          </CardContent></Card>
+        </TabsContent>
+        <TabsContent value="money" className="space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Stat label="Paid-course enrollments" value={st.pricedEnrollments} tone="border-l-green-500" />
+            <Stat label="Free enrollments" value={st.freeEnrollments} tone="border-l-blue-500" />
+            <Stat label="Value at current prices" value={`$${listValue.toFixed(2)}`} tone="border-l-amber-500" />
+            <Stat label="Verified payments" value="Not recorded" tone="border-l-red-500" />
+          </div>
+          <p className="text-xs text-muted-foreground">Enrollment records do not store the amount paid, so this value uses each course's current price and is not confirmed income.</p>
+          <Card><CardContent className="p-0"><table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground border-b"><th className="p-3">Course</th><th className="p-3">Price</th><th className="p-3">Students</th><th className="p-3">Value</th></tr></thead>
+            <tbody>{perCourse.map((c) => (<tr key={c.id} className="border-b last:border-0"><td className="p-3">{c.title}</td><td className="p-3">{Number(c.price) === 0 ? 'Free' : `$${Number(c.price).toFixed(2)}`}</td><td className="p-3">{c.n}</td><td className="p-3 font-semibold">${c.value.toFixed(2)}</td></tr>))}</tbody></table></CardContent></Card>
+        </TabsContent>
         <TabsContent value="apps" className="space-y-3">
           {open ? (<Card><CardContent className="p-5 space-y-3 text-sm">
             <Button size="sm" variant="ghost" onClick={() => setOpen(null)}>← Back</Button>
