@@ -1,5 +1,11 @@
 # Mobile-first FIVESOM redesign
 
+## December 6 follow-up fixes
+- [ ] Route gig completion and message links into dashboard sections, preserving the selected conversation.
+- [ ] Fix live camera publication, readable controls, screen-share layout and live scheduling failures.
+- [ ] Count only failed registration attempts and resume incomplete profile setup.
+- [ ] Run regression tests and available browser checks; document authenticated checks that need a real session.
+
 ## Buyer connection requests
 - [x] Reorganize gig contact options and add four automatic service questions plus free-text requests.
 - [x] Add profile Connect flow and server-enforced freelancer acceptance before new direct chats.

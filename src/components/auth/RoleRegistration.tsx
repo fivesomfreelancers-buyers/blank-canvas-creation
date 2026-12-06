@@ -14,7 +14,7 @@ import { readOnboardingDraft, saveOnboardingDraft, clearOnboardingDraft, type On
 import { setAuthIntent } from '@/lib/authIntent';
 import { saveOnboardingRole } from '@/lib/onboardingRole';
 import { compressImage } from '@/lib/imageCompress';
-import { authCooldownRemaining, cooldownMessage, recordAuthFailure } from '@/lib/authThrottle';
+import { authCooldownRemaining, clearAuthFailures, cooldownMessage, recordAuthFailure } from '@/lib/authThrottle';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useAccountState } from '@/hooks/useAccountState';
@@ -343,7 +343,6 @@ const RoleRegistration = ({ role }: RoleRegistrationProps) => {
 
       const wait = authCooldownRemaining('signup', email);
       if (wait > 0) throw new Error(cooldownMessage(wait));
-      recordAuthFailure('signup', email);
       saveOnboardingDraft(currentDraft());
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(), password,
@@ -352,7 +351,21 @@ const RoleRegistration = ({ role }: RoleRegistrationProps) => {
           data: { full_name: `${firstName.trim()} ${lastName.trim()}` },
         },
       });
-      if (error) throw error;
+      if (error) {
+        recordAuthFailure('signup', email);
+        if (error.code === 'user_already_exists' || /already registered/i.test(error.message)) {
+          toast({ title: 'Your account already exists', description: 'Sign in to continue your saved profile setup.' });
+          navigate('/login', { replace: true });
+          return;
+        }
+        throw error;
+      }
+      clearAuthFailures('signup', email);
+      if (data.user?.identities?.length === 0) {
+        toast({ title: 'Continue your existing account', description: 'Sign in to finish your saved profile setup.' });
+        navigate('/login', { replace: true });
+        return;
+      }
       if (data.session?.user) {
         await completeProfile(data.session.user.id);
       } else {

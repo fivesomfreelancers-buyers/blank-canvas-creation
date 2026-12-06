@@ -24,15 +24,15 @@ const MessagesRedirect: React.FC = () => {
       return;
     }
 
-    const suffix = conversationId ? `?c=${encodeURIComponent(conversationId)}` : '';
+    const suffix = conversationId ? `&c=${encodeURIComponent(conversationId)}` : '';
 
     if (userRole === 'freelancer') {
-      navigate(`/freelancer/messages${suffix}`, { replace: true, state });
+      navigate(`/freelancer/dashboard?section=messages${suffix}`, { replace: true, state });
     } else if (userRole === 'buyer') {
-      navigate(`/buyer/messages${suffix}`, { replace: true, state });
+      navigate(`/buyer/dashboard?section=messages${suffix}`, { replace: true, state });
     } else {
       // Neutral member: the universal inbox works without a role upgrade.
-      navigate(`/inbox${suffix}`, { replace: true, state });
+      navigate(`/inbox${conversationId ? `?c=${encodeURIComponent(conversationId)}` : ''}`, { replace: true, state });
     }
   }, [user, userRole, isLoading, navigate, location.search]);
 
