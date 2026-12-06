@@ -747,18 +747,31 @@
 @media (prefers-reduced-motion: reduce) { .rank-track { animation: none; } .rank-columns { overflow-y:auto; } }
 
 /* Private, live-only classroom surfaces. */
-.academy-classroom {
+.academy-classroom[data-lk-theme="default"] {
  --background: 220 10% 8%; --foreground: 210 20% 96%;
  --card: 220 10% 12%; --card-foreground: 210 20% 96%;
  --muted: 220 10% 16%; --muted-foreground: 215 12% 72%;
  --border: 220 10% 22%; --input: 220 10% 24%;
  --lk-bg: hsl(var(--background)); --lk-bg2: hsl(var(--card));
  --lk-fg: hsl(var(--foreground)); --lk-accent-bg: hsl(var(--primary));
+ --lk-bg3: hsl(var(--muted)); --lk-bg4: hsl(var(--input)); --lk-bg5: hsl(var(--border));
+ --lk-fg2: hsl(var(--foreground)); --lk-fg3: hsl(var(--muted-foreground));
+ --lk-control-fg: hsl(var(--foreground)); --lk-accent-fg: hsl(var(--primary-foreground));
+ --lk-control-hover-bg: hsl(var(--input)); --lk-control-active-bg: hsl(var(--input));
+ --lk-control-active-hover-bg: hsl(var(--border));
+ --lk-danger: hsl(var(--destructive)); --lk-danger-fg: hsl(var(--destructive-foreground));
  --lk-control-bg: hsl(var(--muted)); --lk-border-color: hsl(var(--border));
 }
 .classroom-live-grid { height: auto; min-height: 0; overflow: hidden; display: grid; min-width: 0; }
 .classroom-with-host { grid-template-columns: minmax(0, 1fr) 250px; }
-.classroom-live-grid .lk-video-conference { min-width: 0; height: 100%; }
+.classroom-live-grid .lk-video-conference { min-width: 0; height: 100%; overflow: hidden; }
+.classroom-live-grid .lk-video-conference-inner { min-width: 0; min-height: 0; }
+.academy-classroom .lk-participant-metadata { color: hsl(var(--foreground)); background: hsl(var(--background) / .9); }
+.academy-classroom .lk-participant-name { color: hsl(var(--foreground)); }
+.academy-classroom .lk-focus-layout-wrapper, .academy-classroom .lk-grid-layout-wrapper { min-width: 0; min-height: 0; overflow: hidden; }
+.academy-classroom .lk-focus-layout { min-width: 0; min-height: 0; }
+.academy-classroom video { max-width: 100%; }
+.academy-classroom .lk-prejoin input { color: hsl(var(--foreground)); background: hsl(var(--card)); border-color: hsl(var(--border)); }
 .academy-classroom .lk-prejoin { width: 100%; max-width: 100%; min-width: 0; }
 .academy-classroom .lk-prejoin .lk-button { white-space: normal; }
 .academy-classroom header > div { min-width: 0; }
@@ -766,8 +779,8 @@
 @media (max-width: 900px) {
  .classroom-with-host { grid-template-columns: minmax(0, 1fr); height: auto; }
  .classroom-live-grid .lk-video-conference { height: 100%; min-height: 0; }
- .classroom-with-host { grid-template-rows: minmax(0,1fr) auto; height: 100%; }
- .classroom-host { border-left: 0; border-top: 1px solid hsl(var(--border)); max-height: 300px; }
+ .classroom-with-host { grid-template-rows: minmax(0,1fr) minmax(100px, 24%); height: 100%; }
+ .classroom-host { border-left: 0; border-top: 1px solid hsl(var(--border)); }
  .academy-classroom .lk-control-bar { flex-wrap: wrap; height: auto; gap: 6px; }
 }
 
@@ -798,10 +811,10 @@
 .dash-fade .dash-tile:nth-child(2) { animation-delay: .06s; } .dash-fade .dash-tile:nth-child(3) { animation-delay: .12s; } .dash-fade .dash-tile:nth-child(4) { animation-delay: .18s; }
 @media (prefers-reduced-motion: reduce) { .dash-fade, .dash-fade .dash-tile { animation: none; } }
 
-.academy-classroom .lk-chat, .academy-classroom .lk-chat-messages { color: #f1f5f9; background: #111827; }
-.academy-classroom .lk-chat-form-input { color: #0f172a !important; background: #ffffff !important; caret-color: #0f172a; }
-.academy-classroom .lk-chat-form-input::placeholder { color: #64748b; }
-.academy-classroom .lk-chat-entry .lk-message-body { color: #f1f5f9; }
+.academy-classroom .lk-chat, .academy-classroom .lk-chat-messages { color: hsl(var(--foreground)); background: hsl(var(--card)); }
+.academy-classroom .lk-chat-form-input { color: hsl(var(--foreground)); background: hsl(var(--muted)); caret-color: hsl(var(--foreground)); }
+.academy-classroom .lk-chat-form-input::placeholder { color: hsl(var(--muted-foreground)); }
+.academy-classroom .lk-chat-entry .lk-message-body { color: hsl(var(--foreground)); }
 .academy-classroom .lk-video-conference, .academy-classroom .lk-video-conference-inner { min-height: 0; }
 .academy-classroom .lk-grid-layout, .academy-classroom .lk-focus-layout { overflow: hidden; }
 

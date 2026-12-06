@@ -51,6 +51,7 @@ import { useNewDeliveries } from '@/hooks/useNewDeliveries';
 import MyJobs from './jobs/MyJobs';
 import DashboardShell, { StatTile, OrderActivity } from '@/components/dashboard/DashboardShell';
 import { useUnreadMessages } from '@/hooks/useUnreadMessages';
+import { useDashboardSection } from '@/hooks/useDashboardSection';
 
 const sidebarItems = [
   { title: "Dashboard", icon: Home, key: "dashboard" },
@@ -71,10 +72,7 @@ interface ProfileData {
 }
 
 const BuyerDashboard = () => {
-  const [activeSection, setActiveSection] = useState('dashboard');
-  const [searchParams] = useSearchParams();
-  const sectionParam = searchParams.get('section');
-  useEffect(() => { if (sectionParam) setActiveSection(sectionParam); }, [sectionParam]);
+  const [activeSection, setActiveSection] = useDashboardSection();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [stats, setStats] = useState({ activeOrders: 0, completedOrders: 0, totalSpent: 0, walletBalance: 0 });
   const [activeDisputes, setActiveDisputes] = useState<any[]>([]);

@@ -82,7 +82,7 @@ const CreateGig = () => {
     const loadGig = async () => {
       try {
         const { data: gig } = await supabase.from('gigs').select('*').eq('id', gigId).single();
-        if (!gig) { navigate('/freelancer/gigs'); return; }
+        if (!gig) { navigate('/freelancer/dashboard?section=gigs'); return; }
 
         setHasExistingMedia(
           (Array.isArray((gig as any).images) && (gig as any).images.length > 0) ||
@@ -385,7 +385,7 @@ const CreateGig = () => {
     <div className="min-h-screen bg-background">
       <div className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-6">
-          <Link to="/freelancer/gigs" aria-label="Back to My Gigs" className="shrink-0 rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to="/freelancer/dashboard?section=gigs" aria-label="Back to My Gigs" className="shrink-0 rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><ArrowLeft className="h-4 w-4" /></Link>
           <StepIndicator currentStep={currentStep} steps={steps} />
         </div>
       </div>
@@ -398,20 +398,20 @@ const CreateGig = () => {
           <CurrentStepComponent gigData={gigData} updateGigData={updateGigData} onNext={goToNextStep} onPrevious={goToPreviousStep} onPublish={handlePublish} hasExistingMedia={hasExistingMedia} isFirstStep={currentStep === 1} isLastStep={currentStep === 4} />
         </div>
         <div className="mt-5">
-          <Link to="/freelancer/gigs" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80">
+          <Link to="/freelancer/dashboard?section=gigs" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80">
             <ArrowLeft className="h-4 w-4" />
             <span>Back to My Gigs</span>
           </Link>
         </div>
       </div>
-      <Dialog open={confirmation !== null} onOpenChange={(open) => { if (!open) navigate('/freelancer/gigs'); }}>
+      <Dialog open={confirmation !== null} onOpenChange={(open) => { if (!open) navigate('/freelancer/dashboard?section=gigs'); }}>
         <DialogContent className="max-w-md text-center">
           <div className="gig-success-mark mx-auto mt-3 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-primary"><Check className="h-10 w-10" strokeWidth={2.5} /></div>
           <DialogHeader className="sm:text-center">
             <DialogTitle className="text-2xl">{confirmation === 'pending' ? 'Gig submitted successfully' : 'Gig updated successfully'}</DialogTitle>
             <DialogDescription className="pt-2 leading-relaxed">{confirmation === 'pending' ? 'Your gig is Pending Review. Our team will review it within 5 hours. It becomes visible after approval.' : 'Your changes have been saved.'}</DialogDescription>
           </DialogHeader>
-          <Button className="mt-3 w-full" onClick={() => navigate('/freelancer/gigs')}><Check />Done</Button>
+          <Button className="mt-3 w-full" onClick={() => navigate('/freelancer/dashboard?section=gigs')}><Check />Done</Button>
         </DialogContent>
       </Dialog>
     </div>

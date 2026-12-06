@@ -32,3 +32,6 @@
 - Student Studio (/academy/learning) shows per-course plan, people, comments, live and exams from the same tables the Instructor Studio writes; classmates come from the membership-checked academy_course_classmates RPC (no emails) so students and instructors share one source.
 
 - Instructor portfolio, certifications, experience and education live in academy_instructor_profiles (public read, owner write); Studio editor and the public "Your instructor" card read the same row so edits show instantly.
+- Dashboard sections use URL state and legacy redirects preserve conversation parameters and navigation state, so notifications and browser history open the same embedded workspace.
+- LiveKit owns initial camera/microphone publication through its room props; competing connected-event publishers can switch the same track off.
+- Live scheduling validation runs as a security-definer trigger with explicit ownership/approval checks, so locking the private plan row does not require granting instructors plan-edit access.

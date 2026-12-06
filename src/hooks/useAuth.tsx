@@ -2,7 +2,7 @@ import { useState, useEffect, createContext, useContext, ReactNode } from 'react
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { ensureNormalUserRole } from '@/lib/roleUpgrade';
-import { authCooldownRemaining, cooldownMessage, recordAuthFailure } from '@/lib/authThrottle';
+import { authCooldownRemaining, clearAuthFailures, cooldownMessage, recordAuthFailure } from '@/lib/authThrottle';
 import { clearRoleCache, purgeLegacyRoleCache } from '@/lib/roleCache';
 
 
@@ -172,7 +172,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (wait > 0) {
         return { error: new Error(cooldownMessage(wait)) };
       }
-      recordAuthFailure('signup', email);
 
       const redirectUrl = `${window.location.origin}/auth/callback`;
       
@@ -191,8 +190,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
 
       if (error) {
+        recordAuthFailure('signup', email);
         return { error };
       }
+      clearAuthFailures('signup', email);
 
       // A signup creates only a neutral member. Buyer/freelancer access is
       // granted after email verification and required onboarding completion.

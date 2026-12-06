@@ -39,6 +39,7 @@ import MyApplications from './jobs/MyApplications';
 import DashboardShell, { StatTile, OrderActivity } from '@/components/dashboard/DashboardShell';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import ConnectionRequests from '@/components/messaging/ConnectionRequests';
+import { useDashboardSection } from '@/hooks/useDashboardSection';
 
 interface UserProfile {
   full_name: string;
@@ -47,10 +48,7 @@ interface UserProfile {
 }
 
 const FreelancerDashboard = () => {
-  const [activeSection, setActiveSection] = useState('dashboard');
-  const [searchParams] = useSearchParams();
-  const sectionParam = searchParams.get('section');
-  useEffect(() => { if (sectionParam) setActiveSection(sectionParam); }, [sectionParam]);
+  const [activeSection, setActiveSection] = useDashboardSection();
   const [isVerified, setIsVerified] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState<'none' | 'pending' | 'approved' | 'rejected' | 'removed'>('none');
   const [removalInfo, setRemovalInfo] = useState<{ at: string | null; reason: string | null } | null>(null);

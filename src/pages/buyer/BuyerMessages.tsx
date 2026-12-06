@@ -13,10 +13,11 @@ const BuyerMessages = () => {
 
   // Auto-open conversation when navigated with state
   useEffect(() => {
-    if (chat.conversations.length === 0 || chat.selectedConversationId) return;
+    if (chat.conversations.length === 0) return;
     const search = new URLSearchParams(location.search);
     const targetId = location.state?.openConversationId || search.get('c') || undefined;
     const partnerId = location.state?.partnerId || search.get('u') || undefined;
+    if (targetId === chat.selectedConversationId) return;
     if (targetId) {
       const match = chat.conversations.find(c => c.conversationId === targetId);
       if (match) { chat.selectConversation(match.conversationId, match.partnerId); return; }
@@ -25,11 +26,11 @@ const BuyerMessages = () => {
       const match = chat.conversations.find(c => c.partnerId === partnerId);
       if (match) { chat.selectConversation(match.conversationId, match.partnerId); return; }
     }
-    if (location.state?.openConversation && window.innerWidth >= 768) {
+    if (!chat.selectedConversationId && location.state?.openConversation && window.innerWidth >= 768) {
       const first = chat.conversations[0];
       chat.selectConversation(first.conversationId, first.partnerId);
     }
-  }, [location.state, chat.conversations, chat.selectedConversationId]);
+  }, [location.state, location.search, chat.conversations, chat.selectedConversationId]);
 
   return (
     <div className="bg-background -m-4 sm:-m-6 lg:-m-8">

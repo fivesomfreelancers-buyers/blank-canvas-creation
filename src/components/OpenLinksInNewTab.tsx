@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
+import { staysInCurrentTab } from '@/lib/dashboardNavigation';
 
-/** Opens links in a new browser tab, except normal same-tab gig navigation. */
+/** Preserve same-tab workspace and onboarding flows, plus normal gig navigation. */
 const OpenLinksInNewTab = () => {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -11,7 +12,7 @@ const OpenLinksInNewTab = () => {
       if (!href || href.startsWith('#') || /^(mailto|tel|javascript):/i.test(href)) return;
       const url = new URL(a.href, window.location.href);
       if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
-      if (url.origin === window.location.origin && /^\/gig(?:\/|$)/.test(url.pathname)) {
+      if (url.origin === window.location.origin && staysInCurrentTab(url.pathname)) {
         if (a.target === '_blank') a.removeAttribute('target');
         return;
       }

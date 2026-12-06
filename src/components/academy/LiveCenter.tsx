@@ -14,6 +14,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { db } from '@/lib/academy';
 import CalendarNotes from '@/components/academy/CalendarNotes';
+import { validateLiveDetails } from '@/lib/liveSchedule';
 
 export const MAX_LIVE_STUDENTS = 10;
 export const weeklyLiveLimit = (plan?: string | null) => (plan === 'platinum' ? 3 : 1);
@@ -51,6 +52,7 @@ export default function LiveCenter({ userId, plan, courses }: { userId: string; 
   const [sessions, setSessions] = useState<any[]>([]); const [invites, setInvites] = useState<Record<string, string[]>>({});
   const [tab, setTab] = useState('overview'); const [open, setOpen] = useState<any>(null);
   const [f, setF] = useState({ course_id: '', title: '', description: '', starts_at: '', duration: '60' }); const [picked, setPicked] = useState<string[]>([]); const [busy, setBusy] = useState(false);
+  const [pendingSessionId, setPendingSessionId] = useState<string | null>(null);
   const limit = weeklyLiveLimit(plan);
   const load = async () => {
     const { data } = await db.from('academy_live_sessions').select('*').eq('instructor_id', userId).order('starts_at'); setSessions(data ?? []);
@@ -65,14 +67,28 @@ export default function LiveCenter({ userId, plan, courses }: { userId: string; 
   const courseTitle = (id: string) => courses.find((c) => c.id === id)?.title ?? 'Course';
 
   const schedule = async () => {
+    if (busy) return;
     if (!f.course_id || !f.title.trim() || !f.starts_at) return toast.error('Course, title, date and time are required.');
+    const validation = validateLiveDetails(f.starts_at, f.duration);
+    if (validation) return toast.error(validation);
     if (picked.length === 0) return toast.error('Select at least one student to invite.');
     setBusy(true);
-    const { data, error } = await db.from('academy_live_sessions').insert({ course_id: f.course_id, instructor_id: userId, title: f.title.trim(), description: f.description || null, notes: f.description || null, starts_at: new Date(f.starts_at).toISOString(), duration_minutes: parseInt(f.duration) || 60 }).select('id').single();
-    if (error) { setBusy(false); return toast.error(error.message); }
-    const { error: e2 } = await db.rpc('academy_set_live_invites', { _session: data.id, _students: picked });
-    setBusy(false); if (e2) return toast.error(e2.message);
-    toast.success(`Live scheduled and ${picked.length} student(s) invited`); setF({ course_id: '', title: '', description: '', starts_at: '', duration: '60' }); setPicked([]); setTab('sessions'); load();
+    try {
+      let id = pendingSessionId;
+      if (!id) {
+        const { data, error } = await db.from('academy_live_sessions').insert({ course_id: f.course_id, instructor_id: userId, title: f.title.trim(), description: f.description || null, notes: f.description || null, starts_at: new Date(f.starts_at).toISOString(), duration_minutes: Number(f.duration) }).select('id').single();
+        if (error) throw error;
+        if (!data?.id) throw new Error('Could not confirm the scheduled class.');
+        id = data.id;
+        setPendingSessionId(id);
+      }
+      const { error } = await db.rpc('academy_set_live_invites', { _session: id, _students: picked });
+      if (error) throw new Error(`Class saved, but invitations failed: ${error.message}. Retry to send invitations without creating another class.`);
+      toast.success(`Live scheduled and ${picked.length} student(s) invited`);
+      setPendingSessionId(null); setF({ course_id: '', title: '', description: '', starts_at: '', duration: '60' }); setPicked([]); setTab('sessions'); await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : (error as { message?: string })?.message || 'Could not schedule the class. Please retry.');
+    } finally { setBusy(false); }
   };
 
   const Row = ({ s }: { s: any }) => <button type="button" onClick={() => setOpen(s)} className="flex w-full flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-md">
@@ -95,12 +111,13 @@ export default function LiveCenter({ userId, plan, courses }: { userId: string; 
         {[['overview', 'Overview'], ['schedule', 'Schedule a Live'], ['calendar', 'Calendar'], ['sessions', 'Upcoming'], ['history', 'History & Attendance']].map(([k, t]) => <TabsTrigger key={k} value={k} className="rounded-lg">{t}</TabsTrigger>)}
       </TabsList>
       <TabsContent value="overview" className="space-y-4">
-        <div className="flex items-center justify-between"><h3 className="font-bold">Next sessions</h3><Button size="sm" onClick={() => setTab('schedule')} disabled={used >= limit}><Plus className="h-4 w-4" />Schedule a Live</Button></div>
+        <div className="flex items-center justify-between"><h3 className="font-bold">Next sessions</h3><Button size="sm" onClick={() => setTab('schedule')}><Plus className="h-4 w-4" />Schedule a Live</Button></div>
         {used >= limit && <p className="rounded-xl bg-primary/10 p-3 text-sm text-primary">You have used all live sessions for this week. You can still schedule sessions for next week.</p>}
         {upcoming.length ? upcoming.slice(0, 4).map((s) => <Row key={s.id} s={s} />) : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No upcoming live sessions.</p>}
         {past.length > 0 && <><h3 className="pt-2 font-bold">Recent</h3>{past.slice(0, 3).map((s) => <Row key={s.id} s={s} />)}</>}
       </TabsContent>
       <TabsContent value="schedule">
+        {pendingSessionId && <p role="status" className="rounded-lg border border-border bg-muted p-3 text-sm">Class saved. Retry invitations below, or manage this class under Upcoming.</p>}
         <Accordion type="multiple" defaultValue={['details', 'students', 'review']} className="space-y-3">
           <AccordionItem value="details" className="rounded-2xl border bg-card px-5"><AccordionTrigger className="font-semibold">1. Session details</AccordionTrigger><AccordionContent><div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5"><Label>Course *</Label><select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={f.course_id} onChange={(e) => { setF({ ...f, course_id: e.target.value }); setPicked([]); }}><option value="">Choose course</option>{courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></div>
@@ -112,7 +129,7 @@ export default function LiveCenter({ userId, plan, courses }: { userId: string; 
           <AccordionItem value="students" className="rounded-2xl border bg-card px-5"><AccordionTrigger className="font-semibold">2. Select students (up to 10)</AccordionTrigger><AccordionContent><StudentPicker courseId={f.course_id} value={picked} onChange={setPicked} /></AccordionContent></AccordionItem>
           <AccordionItem value="review" className="rounded-2xl border bg-card px-5"><AccordionTrigger className="font-semibold">3. Review & confirm</AccordionTrigger><AccordionContent className="space-y-3">
             <div className="grid gap-2 text-sm sm:grid-cols-2"><p><span className="text-muted-foreground">Course:</span> {f.course_id ? courseTitle(f.course_id) : '—'}</p><p><span className="text-muted-foreground">Title:</span> {f.title || '—'}</p><p><span className="text-muted-foreground">Starts:</span> {f.starts_at ? new Date(f.starts_at).toLocaleString() : '—'}</p><p><span className="text-muted-foreground">Invited:</span> {picked.length}/{MAX_LIVE_STUDENTS} students</p></div>
-            <Button onClick={schedule} disabled={busy}>{busy ? 'Scheduling…' : 'Confirm, schedule & send invitations'}</Button>
+            <Button onClick={schedule} disabled={busy}>{busy ? 'Scheduling…' : pendingSessionId ? 'Retry invitations' : 'Confirm, schedule & send invitations'}</Button>
           </AccordionContent></AccordionItem>
         </Accordion>
       </TabsContent>
