@@ -1785,6 +1785,7 @@ export type Database = {
           created_at: string | null
           delivery_time_days: number | null
           description: string
+          explore_position: number | null
           freelancer_id: string
           id: string
           images: string[] | null
@@ -1814,6 +1815,7 @@ export type Database = {
           created_at?: string | null
           delivery_time_days?: number | null
           description?: string
+          explore_position?: number | null
           freelancer_id: string
           id?: string
           images?: string[] | null
@@ -1842,6 +1844,7 @@ export type Database = {
           created_at?: string | null
           delivery_time_days?: number | null
           description?: string
+          explore_position?: number | null
           freelancer_id?: string
           id?: string
           images?: string[] | null
@@ -3748,6 +3751,10 @@ export type Database = {
       }
       admin_revoke_blue_tick: {
         Args: { _reason?: string; _user_id: string }
+        Returns: undefined
+      }
+      admin_set_explore_order: {
+        Args: { _gig_ids: string[] }
         Returns: undefined
       }
       admin_set_vip: {
