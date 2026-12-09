@@ -37,7 +37,7 @@ import AdminUsers from '@/pages/admin/AdminUsers';
 import AdminAboutTeam from '@/pages/admin/AdminAboutTeam';
 import AdminBlog from '@/pages/admin/AdminBlog';
 import AdminAntiScam from '@/pages/admin/AdminAntiScam';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, GraduationCap } from 'lucide-react';
 
 type TabKey =
   | 'overview' | 'verifications' | 'gig_review' | 'orders' | 'chats'
@@ -47,6 +47,7 @@ type TabKey =
 const menu: { key: TabKey; label: string; icon: any; badge?: string }[] = [
   { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'buyer_acquisition', label: 'Buyer Acquisition', icon: Users },
+  { key: 'academy', label: 'Academy', icon: GraduationCap },
   { key: 'verifications', label: 'Verifications', icon: ShieldCheck, badge: 'verifications' },
   { key: 'gig_review', label: 'Gigs Pending', icon: Clock, badge: 'gig_review' },
   { key: 'job_approvals', label: 'Job Approvals', icon: Briefcase, badge: 'job_approvals' },
@@ -59,7 +60,6 @@ const menu: { key: TabKey; label: string; icon: any; badge?: string }[] = [
   { key: 'blog', label: 'Blog / CMS', icon: Newspaper },
   { key: 'reports', label: 'User Reports', icon: Flag, badge: 'reports' },
   { key: 'ranking', label: 'Ranking', icon: Trophy },
-  { key: 'academy', label: 'Academy', icon: Trophy },
   { key: 'disputes', label: 'Disputes', icon: Scale, badge: 'disputes' },
   { key: 'anti_scam', label: 'Security & Anti-Scam', icon: ShieldAlert },
   { key: 'about_team', label: 'About / Team', icon: Users },

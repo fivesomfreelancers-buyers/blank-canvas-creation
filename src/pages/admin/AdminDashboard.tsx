@@ -31,7 +31,7 @@ import AdminSupport from './AdminSupport';
 import AdminNotifications from './AdminNotifications';
 import AdminSecurity from './AdminSecurity';
 import AdminAntiScam from './AdminAntiScam';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, GraduationCap } from 'lucide-react';
 import AdminLogs from './AdminLogs';
 import AdminSettings from './AdminSettings';
 import AdminReports from './AdminReports';
@@ -53,6 +53,7 @@ const menuGroups: { label: string; items: { key: string; label: string; icon: an
   { label: 'Overview', items: [
     { key: 'overview', label: 'Dashboard', icon: LayoutDashboard },
     { key: 'buyer_acquisition', label: 'Buyer Acquisition', icon: Activity },
+    { key: 'academy', label: 'Academy', icon: GraduationCap },
   ]},
   { label: 'Operations', items: [
     { key: 'users', label: 'Users', icon: Users },
@@ -88,7 +89,6 @@ const menuGroups: { label: string; items: { key: string; label: string; icon: an
     { key: 'categories', label: 'Categories', icon: FolderTree },
     { key: 'notifications', label: 'Notifications', icon: Bell },
     { key: 'ranking', label: 'Ranking', icon: Trophy },
-    { key: 'academy', label: 'Academy', icon: Trophy },
     { key: 'logs', label: 'Activity Logs', icon: Activity },
     { key: 'about_team', label: 'About / Team', icon: Users },
     { key: 'seo_checks', label: 'SEO Checks', icon: Globe },
