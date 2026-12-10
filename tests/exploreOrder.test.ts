@@ -14,7 +14,7 @@ describe('explore order', () => {
     assert.deepEqual(moveInExploreOrder(['a', 'b', 'c', 'd'], 4, 0, 1), ['b', 'a', 'c', 'd']);
   });
   it('cannot move past the ends', () => {
-    expect(moveInExploreOrder(['a', 'b'], 0, 0, -1)).toBeNull();
-    expect(moveInExploreOrder(['a', 'b'], 0, 1, 1)).toBeNull();
+    assert.equal(moveInExploreOrder(['a', 'b'], 0, 0, -1), null);
+    assert.equal(moveInExploreOrder(['a', 'b'], 0, 1, 1), null);
   });
 });
