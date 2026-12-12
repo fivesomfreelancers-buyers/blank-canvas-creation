@@ -1,5 +1,10 @@
 # Mobile-first FIVESOM redesign
 
+## Student Studio learning workspace
+- [ ] Arrange navigation, course/lesson list and player in three columns; retain people, chat, live and exams.
+- [ ] Enforce sequential lesson access and completion; remove forward seeking and add 10-second rewind.
+- [ ] Run lesson-rule tests and available browser checks.
+
 ## December 6 follow-up fixes
 - [ ] Route gig completion and message links into dashboard sections, preserving the selected conversation.
 - [ ] Fix live camera publication, readable controls, screen-share layout and live scheduling failures.
