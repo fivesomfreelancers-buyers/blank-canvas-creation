@@ -13,6 +13,8 @@ import LiveSchedule from '@/components/academy/LiveSchedule';
 import CourseCommunity from '@/components/academy/CourseCommunity';
 import { db, signedUrl } from '@/lib/academy';
 import InstructorCard from '@/components/academy/InstructorCard';
+import LessonPlayer from '@/components/academy/LessonPlayer';
+import { lessonUnlocked } from '@/lib/lessonProgress';
 
 const CourseDetail = () => {
   const { courseId } = useParams();
@@ -39,13 +41,13 @@ const CourseDetail = () => {
 
   const instructor = usePeople(course?.instructor_id ? [course.instructor_id] : [])[course?.instructor_id];
   const isOwner = user && course && course.instructor_id === user.id;
-  const canWatch = (l: any) => isOwner || enrollment || l.is_preview;
+  const canWatch = (l: any) => isOwner || (enrollment ? lessonUnlocked(lessons, enrollment.completed_lessons ?? [], l.id) : l.is_preview);
 
   const enroll = async () => {
     if (!user) { toast.error('Please sign in to enroll'); return; }
     const { error } = await db.from('academy_enrollments').insert({ course_id: courseId, student_id: user.id });
     if (error) { toast.error(error.message); return; }
-    toast.success('You are enrolled. Lessons are unlocked.');
+    toast.success('You are enrolled. Start with the first lesson.');
     load();
   };
 
@@ -54,11 +56,6 @@ const CourseDetail = () => {
     const { data, error } = await db.from('academy_lesson_content').select('*').eq('lesson_id', l.id).maybeSingle();
     if (error) { toast.error(error.message); return; }
     setOpen({ lesson: l, video: await signedUrl('academy-lessons', data?.video_path), file: await signedUrl('academy-lessons', data?.attachment_path), text: data?.text_body ?? null });
-    if (enrollment && !enrollment.completed_lessons.includes(l.id)) {
-      const done = [...enrollment.completed_lessons, l.id];
-      await db.from('academy_enrollments').update({ completed_lessons: done }).eq('id', enrollment.id);
-      setEnrollment({ ...enrollment, completed_lessons: done });
-    }
   };
 
   if (!course) return <div className="min-h-screen bg-background"><Navbar /><p className="p-10 text-center text-muted-foreground">Course not found.</p></div>;
@@ -70,7 +67,7 @@ const CourseDetail = () => {
   const list = (t: string | null) => (t ?? '').split('\n').map((x) => x.replace(/^[-•*\d.)\s]+/, '').trim()).filter(Boolean);
   const Check = ({ items }: { items: string[] }) => <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">{items.map((x, i) => <li key={i} className="flex gap-3 text-sm leading-relaxed"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{x}</li>)}</ul>;
   const enrollCta = isOwner ? <Button asChild className="w-full rounded-full"><Link to="/academy/studio">Manage in Studio</Link></Button>
-    : enrollment ? <p className="text-sm font-semibold text-primary">You are enrolled — {enrollment.completed_lessons.length}/{lessons.length} lessons completed</p>
+    : enrollment ? <Button asChild className="w-full"><Link to={`/academy/learning?course=${course.id}`}>Continue learning</Link></Button>
     : free ? <Button className="w-full rounded-full" size="lg" onClick={enroll}>Enroll Now</Button>
     : <p className="text-sm text-muted-foreground">Paid enrollment opens soon. Preview lessons are available now.</p>;
 
@@ -92,14 +89,12 @@ const CourseDetail = () => {
               {total > 0 && <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><Clock className="h-4 w-4" />{fmt(total)}</span>}
             </div>
           </div>
-          {open && (
-            <Card><CardContent className="space-y-3 p-4">
-              <h2 className="font-semibold">{open.lesson.title}</h2>
-              {open.video && <video src={open.video} controls controlsList="nodownload" className="w-full rounded-lg bg-muted" />}
-              {open.text && <p className="whitespace-pre-wrap text-sm">{open.text}</p>}
-              {open.file && <a href={open.file} target="_blank" rel="noreferrer" className="inline-flex gap-1 text-sm text-primary"><FileText className="h-4 w-4" /> Open lesson material</a>}
-            </CardContent></Card>
-          )}
+          {open && <LessonPlayer key={open.lesson.id} lesson={open.lesson} completed={enrollment?.completed_lessons?.includes(open.lesson.id) ?? false} onComplete={enrollment ? async () => {
+            const done = [...new Set([...(enrollment.completed_lessons ?? []), open.lesson.id])];
+            const { data, error } = await db.from('academy_enrollments').update({ completed_lessons: done }).eq('id', enrollment.id).select().single();
+            if (error) throw new Error(error.message);
+            setEnrollment(data);
+          } : undefined} />}
           {list(course.objectives).length > 0 && <section className="space-y-6"><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">What you'll learn</h2><Check items={list(course.objectives)} /></section>}
           {list(course.requirements).length > 0 && <section className="space-y-6"><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Is this course for you?</h2>
             <div className="rounded-2xl border border-border bg-card p-6 space-y-5"><p className="text-sm text-muted-foreground">Before you start, you should have:</p><Check items={list(course.requirements)} /></div></section>}

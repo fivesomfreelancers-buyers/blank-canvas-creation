@@ -9,7 +9,7 @@ import { db } from '@/lib/academy';
 
 type Member = { id: string; full_name: string | null; avatar_url: string | null; is_instructor: boolean };
 
-export default function StudentCourseHub({ courseId, userId, completed }: { courseId: string; userId: string; completed: string[] }) {
+export default function StudentCourseHub({ courseId, userId, completed, view }: { courseId: string; userId: string; completed: string[]; view?: string }) {
   const [lessons, setLessons] = useState<any[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [lives, setLives] = useState<any[]>([]);
@@ -26,8 +26,8 @@ export default function StudentCourseHub({ courseId, userId, completed }: { cour
   const now = Date.now();
 
   return (
-    <Tabs defaultValue="plan" className="mt-4">
-      <TabsList className="flex h-auto flex-wrap justify-start">
+    <Tabs value={view} defaultValue="plan" className="min-w-0">
+      <TabsList className={view ? 'hidden' : 'flex h-auto flex-wrap justify-start'}>
         <TabsTrigger value="plan">Plan</TabsTrigger>
         <TabsTrigger value="people"><Users className="mr-1 h-4 w-4" />People ({members.length})</TabsTrigger>
         <TabsTrigger value="community"><MessageSquare className="mr-1 h-4 w-4" />Chat</TabsTrigger>
