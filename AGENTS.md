@@ -35,3 +35,4 @@
 - Dashboard sections use URL state and legacy redirects preserve conversation parameters and navigation state, so notifications and browser history open the same embedded workspace.
 - LiveKit owns initial camera/microphone publication through its room props; competing connected-event publishers can switch the same track off.
 - Live scheduling validation runs as a security-definer trigger with explicit ownership/approval checks, so locking the private plan row does not require granting instructors plan-edit access.
+- Links follow their own target: the global click handler only strips `_blank` from in-app workspace paths and never forces a new tab, so browsing stays in one tab.

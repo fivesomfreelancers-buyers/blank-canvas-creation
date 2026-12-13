@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { staysInCurrentTab } from '@/lib/dashboardNavigation';
 
-/** Preserve same-tab workspace and onboarding flows, plus normal gig navigation. */
+/** Links open in the current tab; only links that ask for a new tab themselves (files, external sites) get one. */
 const OpenLinksInNewTab = () => {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -16,9 +16,6 @@ const OpenLinksInNewTab = () => {
         if (a.target === '_blank') a.removeAttribute('target');
         return;
       }
-      e.preventDefault();
-      e.stopPropagation();
-      window.open(url.href, '_blank', 'noopener');
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);

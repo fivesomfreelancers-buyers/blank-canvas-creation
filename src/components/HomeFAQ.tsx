@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Code2, GraduationCap, HelpCircle, Palette, PenLine, Play, Sparkles, Video } from 'lucide-react';
+import { ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react';
 import {
   Accordion,
   AccordionContent,
@@ -9,15 +9,45 @@ import {
 } from '@/components/ui/accordion';
 import { HOME_FAQ } from '@/lib/seo/homeFaq';
 import ScrollReveal from '@/components/home/ScrollReveal';
-import logo from '@/assets/logo-new.png';
+import posterAsset from '@/assets/home-fivesom-poster.png.asset.json';
+import freelancersAsset from '@/assets/home-top-freelancers.png.asset.json';
+import teachersAsset from '@/assets/home-expert-teachers.png.asset.json';
 
-const ORBIT_SKILLS = [
-  { label: 'Design', Icon: Palette, position: 'faq-orbit-skill-1' },
-  { label: 'Development', Icon: Code2, position: 'faq-orbit-skill-2' },
-  { label: 'Writing', Icon: PenLine, position: 'faq-orbit-skill-3' },
-  { label: 'Video', Icon: Video, position: 'faq-orbit-skill-4' },
-  { label: 'AI services', Icon: Sparkles, position: 'faq-orbit-skill-5' },
+const SLIDES = [
+  { src: freelancersAsset.url, to: '/explore', alt: 'Hire the best professionals on Fivesom. Explore top freelancers.' },
+  { src: teachersAsset.url, to: '/courses', alt: 'Learn smarter, build your future. Explore expert teachers.' },
 ];
+const SLIDE_MS = 2000;
+
+const HomeSlides: React.FC = () => {
+  const [active, setActive] = useState(0);
+  // Restarting the timer on every change gives a hand-picked slide its full two seconds.
+  useEffect(() => {
+    const id = window.setTimeout(() => setActive((i) => (i + 1) % SLIDES.length), SLIDE_MS);
+    return () => window.clearTimeout(id);
+  }, [active]);
+  const step = (d: number) => setActive((i) => (i + d + SLIDES.length) % SLIDES.length);
+  return (
+    <div className="relative overflow-hidden rounded-[1.75rem] border border-border shadow-xl" role="region" aria-roledescription="carousel" aria-label="Freelancers and teachers">
+      <div className="relative aspect-[900/1720] w-full">
+        {SLIDES.map((s, i) => (
+          <Link key={s.to} to={s.to} tabIndex={i === active ? 0 : -1} aria-hidden={i !== active}
+            className={`absolute inset-0 transition-opacity duration-700 ${i === active ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+            <img src={s.src} alt={s.alt} loading="lazy" className="h-full w-full object-cover" />
+          </Link>
+        ))}
+      </div>
+      <button type="button" onClick={() => step(-1)} aria-label="Previous image" className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-background/85 text-foreground shadow-md backdrop-blur transition hover:bg-background"><ChevronLeft className="h-5 w-5" /></button>
+      <button type="button" onClick={() => step(1)} aria-label="Next image" className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-background/85 text-foreground shadow-md backdrop-blur transition hover:bg-background"><ChevronRight className="h-5 w-5" /></button>
+      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-background/80 px-2.5 py-1.5 backdrop-blur">
+        {SLIDES.map((s, i) => (
+          <button key={s.to} type="button" onClick={() => setActive(i)} aria-label={`Show image ${i + 1}`} aria-current={i === active}
+            className={`h-2 rounded-full transition-all ${i === active ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/50'}`} />
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const HomeFAQ: React.FC = () => (
   <section id="faq" aria-labelledby="faq-heading" className="home-story-section px-4 sm:px-6 lg:px-8">
@@ -59,41 +89,11 @@ const HomeFAQ: React.FC = () => (
         </p>
       </ScrollReveal>
 
-      <ScrollReveal from="right" className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-        <article className="faq-visual-card faq-marketplace-card">
-          <div className="relative z-10">
-            <span className="faq-visual-kicker">One trusted marketplace</span>
-            <h3>Every skill you need, all in one place.</h3>
-          </div>
-          <div className="faq-orbit" aria-label="Fivesom connects design, development, writing, video and AI services">
-            <span className="faq-orbit-ring" aria-hidden="true" />
-            <span className="faq-orbit-logo">
-              <img src={logo} alt="" />
-              <strong>Fivesom</strong>
-            </span>
-            {ORBIT_SKILLS.map(({ label, Icon, position }) => (
-              <span key={label} className={`faq-orbit-skill ${position}`}>
-                <Icon aria-hidden="true" /><span>{label}</span>
-              </span>
-            ))}
-          </div>
-          <Link to="/explore" className="faq-visual-link">Explore services <ArrowRight aria-hidden="true" /></Link>
-        </article>
-
-        <article className="faq-visual-card faq-academy-card">
-          <div className="relative z-10">
-            <span className="faq-visual-kicker">Fivesom Academy</span>
-            <h3>Learn new skills in Fivesom Academy</h3>
-            <p>Practical courses, instructor guidance and a community built around your progress.</p>
-          </div>
-          <div className="faq-academy-visual" aria-hidden="true">
-            <span className="faq-academy-book"><BookOpen /></span>
-            <span className="faq-academy-play"><Play /></span>
-            <span className="faq-academy-cap"><GraduationCap /></span>
-            <span className="faq-academy-lesson"><i /><i /><i /></span>
-          </div>
-          <Link to="/academy" className="faq-visual-link">Visit Academy <ArrowRight aria-hidden="true" /></Link>
-        </article>
+      <ScrollReveal from="right" className="grid min-w-0 items-center gap-5 sm:grid-cols-2 lg:mt-24 lg:grid-cols-1 xl:grid-cols-2">
+        <Link to="/register" aria-label="Join Fivesom" className="group block overflow-hidden rounded-[1.75rem] border border-border shadow-xl transition-transform duration-300 hover:-translate-y-1">
+          <img src={posterAsset.url} alt="Every freelancer. Every client. One place. Join Fivesom." loading="lazy" className="block aspect-[4/5] w-full object-cover" />
+        </Link>
+        <HomeSlides />
       </ScrollReveal>
     </div>
   </section>
