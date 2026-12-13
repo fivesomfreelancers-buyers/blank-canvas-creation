@@ -52,7 +52,7 @@ export default function LessonPlayer({ lesson, completed, onComplete }: Props) {
     {error && <p role="alert" className="p-4 text-sm text-destructive">{error}</p>}
     {!content ? <div className="flex aspect-video items-center justify-center bg-muted text-sm text-muted-foreground">{error ? 'Lesson unavailable' : 'Loading lesson…'}</div> : <>
       {content.video && <>
-        <video ref={video} src={content.video} playsInline muted={muted} preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate" className="aspect-video w-full bg-muted object-contain"
+        <video ref={video} src={content.video} playsInline muted={muted} preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate" className="aspect-video max-h-[calc(100dvh-22rem)] min-h-[220px] w-full bg-black object-contain"
           onContextMenu={(event) => event.preventDefault()}
           onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
           onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
