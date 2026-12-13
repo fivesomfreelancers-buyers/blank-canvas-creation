@@ -4,7 +4,7 @@ import Navbar from '@/components/Navbar';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { BookOpen, CheckCircle2, ChevronRight, GraduationCap, LayoutDashboard, Lock, MessageSquare, PlayCircle, Trophy, Users, Video } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronRight, GraduationCap, Lock, MessageSquare, PlayCircle, Trophy, Users, Video } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Avatar, usePeople } from '@/components/academy/people';
 import { db } from '@/lib/academy';
@@ -78,18 +78,17 @@ export default function MyLearning() {
   return <div className="min-h-screen bg-background text-foreground">
     <SEO title="Student Studio — Fivesom Academy" description="Your courses, lessons, instructors and live classes." canonical="/academy/learning" noindex />
     <Navbar />
-    <main className="mx-auto max-w-[1800px] px-3 pb-6 pt-24 sm:px-5">
+    <main className="px-3 pb-6 pt-24 sm:px-5 lg:pl-[264px] lg:pr-6">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-3"><GraduationCap className="h-8 w-8 text-primary" /><div><h1 className="text-2xl font-bold">Student Studio</h1><p className="text-xs text-muted-foreground">Fivesom Academy</p></div></div>
         <Button asChild variant="outline" size="sm"><Link to="/courses">Browse courses<ChevronRight className="h-4 w-4" /></Link></Button>
       </header>
       {error && <p role="alert" className="mb-4 rounded-lg border border-destructive/30 p-4 text-sm text-destructive">{error}</p>}
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[200px_270px_minmax(0,1fr)] xl:grid-cols-[220px_300px_minmax(0,1fr)]">
-        <aside className="min-w-0 border-border lg:sticky lg:top-24 lg:h-[calc(100dvh-115px)] lg:border-r lg:pr-4">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[270px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className="min-w-0 border-border lg:fixed lg:bottom-0 lg:left-0 lg:top-16 lg:z-10 lg:w-60 lg:overflow-y-auto lg:border-r lg:bg-card lg:p-4 lg:pt-8">
           <p className="mb-3 text-xs font-semibold uppercase text-muted-foreground">Learning workspace</p>
           <nav className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible" aria-label="Student Studio">
             {sections.map((section) => <Button key={section.id} variant={view === section.id ? 'secondary' : 'ghost'} className={`h-11 shrink-0 justify-start gap-3 lg:w-full ${view === section.id ? 'text-primary' : ''}`} onClick={() => setView(section.id)}><section.icon className="h-4 w-4 shrink-0" />{section.label}</Button>)}
-            <Button asChild variant="ghost" className="h-11 shrink-0 justify-start gap-3 lg:mt-4"><Link to="/dashboard"><LayoutDashboard className="h-4 w-4" />Dashboard</Link></Button>
           </nav>
           <div className="mt-6 hidden border-t border-border pt-5 lg:block"><p className="text-sm font-medium">Your progress</p><p className="mt-1 text-xs text-muted-foreground">{done} / {lessons?.length ?? 0} lessons completed</p><Progress value={percent} className="mt-3 h-2" /><p className="mt-2 text-xs font-semibold text-primary">{percent}% completed</p></div>
         </aside>
@@ -100,7 +99,7 @@ export default function MyLearning() {
             {row.academy_courses?.thumbnail_url ? <img src={row.academy_courses.thumbnail_url} alt="" className="h-12 w-16 shrink-0 rounded object-cover" /> : <BookOpen className="h-6 w-6 shrink-0 text-primary" />}
             <span className="min-w-0"><span className="line-clamp-2 text-sm font-semibold">{row.academy_courses?.title}</span><span className="mt-1 block text-xs text-muted-foreground">{row.academy_courses?.level || 'Course'}</span></span>
           </Button>)}</div>
-          {course && <><div className="mb-3 flex items-center justify-between border-t border-border pt-4"><h2 className="text-sm font-semibold">Lessons</h2><span className="text-xs text-muted-foreground">{done}/{lessons?.length ?? 0}</span></div>
+          {course && view === 'plan' && <><div className="mb-3 flex items-center justify-between border-t border-border pt-4"><h2 className="text-sm font-semibold">Lessons</h2><span className="text-xs text-muted-foreground">{done}/{lessons?.length ?? 0}</span></div>
             <div className="max-h-72 space-y-1 overflow-y-auto lg:max-h-none">{lessons === null ? <p className="text-sm text-muted-foreground">Loading lessons…</p> : lessons.map((row, index) => {
               const unlocked = lessonUnlocked(lessons, completed, row.id); const finished = completed.includes(row.id);
               return <Button key={row.id} disabled={!unlocked} variant="ghost" className={`h-auto w-full items-start justify-start gap-2 whitespace-normal px-3 py-3 text-left disabled:opacity-60 ${lessonId === row.id ? 'bg-primary/10 text-primary' : ''}`} onClick={() => { setLessonId(row.id); setView('plan'); }}>
