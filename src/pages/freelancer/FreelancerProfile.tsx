@@ -11,6 +11,7 @@ import FreelancerFAQManager from '@/components/faq/FreelancerFAQManager';
 import { supabase } from '@/integrations/supabase/client';
 import PortfolioManager from '@/components/profile/PortfolioManager';
 import { FREELANCER_PUBLIC_COLUMNS } from '@/lib/freelancerEarnings';
+import { ShowcaseEditor } from '@/components/academy/InstructorShowcase';
 import CopyLinkButton from '@/components/common/CopyLinkButton';
 
 const FreelancerProfile = () => {
@@ -97,7 +98,7 @@ const FreelancerProfile = () => {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8">
-          <aside className="grid gap-5 lg:sticky lg:top-24">
+          <aside className="grid gap-5">
           {/* Profile Header */}
           <Card>
             <CardContent className="pt-4 sm:pt-6">
@@ -167,6 +168,7 @@ const FreelancerProfile = () => {
             </CardContent>
           </Card>
 
+          {userId && <ShowcaseEditor userId={userId} scope="freelancer" compact tools={Array.isArray(freelancerData?.software_tools) ? freelancerData.software_tools : []} onEditTools={() => setEditOpen(true)} />}
           </aside>
           <div className="grid min-w-0 gap-5">
           {/* Feedback Display */}

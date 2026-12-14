@@ -1009,3 +1009,19 @@
 @keyframes exam-fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0.7; } }
 .exam-pop { animation: exam-pop 0.45s cubic-bezier(.2,1.6,.4,1); }
 @keyframes exam-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Fivesom wallet card */
+.fs-bank-card { position: relative; overflow: hidden; border-radius: 1.5rem; padding: 1.5rem; color: hsl(var(--primary-foreground)); aspect-ratio: 1.6 / 1; display: flex; flex-direction: column; justify-content: space-between;
+  background: radial-gradient(circle at 85% 10%, hsl(var(--primary-foreground) / .22), transparent 45%), radial-gradient(circle at 60% 110%, hsl(var(--primary-foreground) / .14), transparent 50%), linear-gradient(135deg, hsl(var(--primary)), hsl(222 85% 38%));
+  box-shadow: 0 24px 50px -18px hsl(var(--primary) / .65); animation: fs-card-in .6s cubic-bezier(.2,.8,.2,1) both; transition: transform .35s ease, box-shadow .35s ease; }
+.fs-bank-card:hover { transform: translateY(-4px) rotateX(4deg) rotateY(-4deg); box-shadow: 0 34px 60px -20px hsl(var(--primary) / .75); }
+.fs-bank-card__shine { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, hsl(var(--primary-foreground) / .28) 50%, transparent 65%); transform: translateX(-120%); animation: fs-card-shine 4.5s ease-in-out infinite; pointer-events: none; }
+.fs-bank-card__chip { display: block; width: 3rem; height: 2.25rem; border-radius: .5rem; background: linear-gradient(135deg, hsl(45 90% 68%), hsl(36 80% 48%)); box-shadow: inset 0 0 0 1px hsl(36 70% 35% / .6); background-image: linear-gradient(135deg, hsl(45 90% 68%), hsl(36 80% 48%)), none; position: relative; }
+.fs-bank-card__chip::before, .fs-bank-card__chip::after { content: ""; position: absolute; background: hsl(36 70% 35% / .55); }
+.fs-bank-card__chip::before { left: 33%; right: 33%; top: 0; bottom: 0; border-inline: 1px solid hsl(36 70% 35% / .55); background: none; }
+.fs-bank-card__chip::after { top: 50%; left: 0; right: 0; height: 1px; }
+.fs-bank-card__dot { width: 2rem; height: 2rem; border-radius: 9999px; background: hsl(var(--primary-foreground) / .35); }
+.fs-bank-card__dot--light { margin-left: -.8rem; background: hsl(var(--primary-foreground) / .9); }
+@keyframes fs-card-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fs-card-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .fs-bank-card, .fs-bank-card__shine { animation: none; } .fs-bank-card:hover { transform: none; } }

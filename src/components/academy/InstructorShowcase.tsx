@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Briefcase, Award, BadgeCheck, GraduationCap, Plus, Trash2, X } from 'lucide-react';
+import { Briefcase, Award, BadgeCheck, GraduationCap, Plus, Trash2, X, Wrench, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -31,7 +31,7 @@ export function useShowcase(userId?: string, scope: Scope = 'instructor') {
   return { data, setData, load };
 }
 
-export function ShowcaseEditor({ userId, baseDone = 0, baseTotal = 0, scope = 'instructor' }: { userId: string; baseDone?: number; baseTotal?: number; scope?: Scope }) {
+export function ShowcaseEditor({ userId, baseDone = 0, baseTotal = 0, scope = 'instructor', compact = false, tools, onEditTools }: { userId: string; baseDone?: number; baseTotal?: number; scope?: Scope; compact?: boolean; tools?: { name?: string; slug?: string }[]; onEditTools?: () => void }) {
   const { data, setData } = useShowcase(userId, scope);
   const [open, setOpen] = useState<Key | null>(null);
   const [form, setForm] = useState<Item>({});
@@ -53,8 +53,41 @@ export function ShowcaseEditor({ userId, baseDone = 0, baseTotal = 0, scope = 'i
     } catch { toast.error('Upload failed'); } finally { setBusy(false); }
   };
   const remove = (key: Key, i: number) => save({ ...data, [key]: data[key].filter((_, j) => j !== i) });
-  const done = baseDone + SECTIONS.filter((s) => data[s.key].length > 0).length;
-  const total = baseTotal + SECTIONS.length;
+  const hasTools = tools !== undefined;
+  const done = baseDone + SECTIONS.filter((s) => data[s.key].length > 0).length + (hasTools && tools.length > 0 ? 1 : 0);
+  const total = baseTotal + SECTIONS.length + (hasTools ? 1 : 0);
+  if (compact) return <div className="rounded-2xl border border-border bg-card p-5">
+    <div className="flex items-center justify-between gap-3"><h3 className="text-lg font-bold">Profile strength</h3><p className="text-lg font-bold text-primary">{done}<span className="text-sm font-normal text-muted-foreground"> / {total}</span></p></div>
+    <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${(done / total) * 100}%` }} /></div>
+    <p className="mt-2 text-xs text-muted-foreground">Complete each section to stand out to buyers.</p>
+    <div className="mt-4 space-y-2">{SECTIONS.map((s) => {
+      const items = data[s.key]; const Icon = s.icon; const ok = items.length > 0;
+      return <div key={s.key} className={`rounded-xl border p-3 transition-colors ${ok ? 'border-primary/40 bg-primary/5' : 'border-border'}`}>
+        <div className="flex items-center gap-3">
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${ok ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{ok ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}</span>
+          <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{s.title.replace(/^(List|Include|Showcase) /, '').replace(/^./, (c) => c.toUpperCase())}</p><p className="text-xs text-muted-foreground">{ok ? `${items.length} added` : 'Not added yet'}</p></div>
+          <Button size="icon" variant="outline" className="h-8 w-8 shrink-0 rounded-full" aria-label={s.btn} onClick={() => { setOpen(open === s.key ? null : s.key); setForm({}); setFile(null); }}>{open === s.key ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}</Button>
+        </div>
+        {ok && <ul className="mt-2 space-y-1.5">{items.map((it, i) => <li key={i} className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-2.5 py-1.5 text-xs">
+          <span className="flex min-w-0 items-center gap-2">{it.image && <img src={it.image} alt="" className="h-7 w-7 rounded object-cover" />}<span className="truncate">{Object.values(it).filter((v) => v && !v.startsWith('http')).slice(0, 2).join(' · ')}</span></span>
+          <button aria-label="Remove" onClick={() => remove(s.key, i)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button></li>)}</ul>}
+        {open === s.key && <div className="mt-3 grid gap-2">
+          {s.fields.map(([k, label]) => k === 'description' ? <Textarea key={k} placeholder={label} value={form[k] ?? ''} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /> : <Input key={k} placeholder={label} value={form[k] ?? ''} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />)}
+          {s.key === 'portfolio' && <Input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />}
+          <Button size="sm" disabled={busy} onClick={() => add(s.key)}>{busy ? 'Saving…' : 'Save'}</Button>
+        </div>}
+      </div>;
+    })}
+    {hasTools && <div className={`rounded-xl border p-3 transition-colors ${tools.length > 0 ? 'border-primary/40 bg-primary/5' : 'border-border'}`}>
+      <div className="flex items-center gap-3">
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${tools.length > 0 ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>{tools.length > 0 ? <Check className="h-4 w-4" /> : <Wrench className="h-4 w-4" />}</span>
+        <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">Software & Tools</p><p className="text-xs text-muted-foreground">{tools.length > 0 ? `${tools.length} added` : 'Not added yet'}</p></div>
+        <Button size="icon" variant="outline" className="h-8 w-8 shrink-0 rounded-full" aria-label="Add software and tools" onClick={onEditTools}><Plus className="h-4 w-4" /></Button>
+      </div>
+      {tools.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{tools.map((t, i) => <span key={i} className="rounded-full border border-border bg-background px-2 py-0.5 text-xs">{typeof t === 'string' ? t : t.name || t.slug}</span>)}</div>}
+    </div>}
+    </div>
+  </div>;
   return <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
     <div className="flex items-start justify-between gap-4"><div><h3 className="text-xl font-bold">Profile strength</h3><p className="mt-1 text-sm text-muted-foreground">Build a stronger profile to stand out to students.</p></div>
       <p className="text-2xl font-bold">{done}<span className="text-sm font-normal text-muted-foreground"> / {total}</span></p></div>

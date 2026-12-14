@@ -1,5 +1,4 @@
 
-import { ShowcaseEditor } from '@/components/academy/InstructorShowcase';
 import React, { useState, useEffect } from 'react';
 import SomAdSlot from '@/components/ads/SomAdSlot';
 import { supabase } from '@/integrations/supabase/client';
@@ -530,7 +529,6 @@ const FreelancerDashboard = () => {
       case 'learning': return <Navigate to="/academy/learning" replace />;
       case 'profile': return (
         <div className="space-y-4">
-          {userId && <ShowcaseEditor userId={userId} scope="freelancer" />}
           {!isInstructor && (
             <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
