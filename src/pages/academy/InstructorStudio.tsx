@@ -105,7 +105,7 @@ const InstructorStudio = () => {
   };
   const removeLesson = async (id: string) => { await db.from('academy_lessons').delete().eq('id', id); loadLessons(selected); };
 
-  const shell = (c: React.ReactNode) => (<div className="min-h-screen bg-background"><SEO title="Instructor Studio — Fivesom Academy" description="Manage your Fivesom Academy courses." canonical="/academy/studio" /><Navbar /><main className="w-full px-3 sm:px-5 lg:px-6 pt-24 pb-10">{c}</main></div>);
+  const shell = (c: React.ReactNode) => (<div className="min-h-screen bg-background"><SEO title="Instructor Studio — Fivesom Academy" description="Manage your Fivesom Academy courses." canonical="/academy/studio" /><Navbar /><main className="w-full px-3 pb-8 pt-24 sm:px-5 lg:pl-[264px] lg:pr-6">{c}</main></div>);
   if (plan === undefined) return shell(<Loader2 className="h-6 w-6 animate-spin mx-auto" />);
   if (!plan) return shell(<Card><CardContent className="p-8 text-center space-y-3"><p>Instructor Studio opens after your instructor application is approved.</p><Button asChild><Link to="/academy/become-instructor">Become an Instructor</Link></Button></CardContent></Card>);
 
@@ -113,6 +113,7 @@ const InstructorStudio = () => {
   const used = courses.filter((c) => c.status !== 'rejected').length;
   const p = ACADEMY_PLANS[plan as keyof typeof ACADEMY_PLANS];
   const totalStudents = Object.values(students).reduce((a, b) => a + b, 0);
+  const upcomingLives = lives.filter((s) => s.status !== 'cancelled' && new Date(s.starts_at).getTime() >= Date.now()).slice(0, 3);
   const priceOf = (id: string) => Number(courses.find((c) => c.id === id)?.price) || 0;
   const revenue = Object.entries(students).reduce((a, [id, n]) => a + priceOf(id) * n, 0);
   const paidStudents = Object.entries(students).reduce((a, [id, n]) => a + (priceOf(id) > 0 ? n : 0), 0);
@@ -137,7 +138,7 @@ const InstructorStudio = () => {
   ];
   const titles: Record<string, string> = { overview: 'Overview', profile: 'My Profile', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', exams: 'Exams & Quizzes', students: 'Students', live: 'Live Management Center', community: 'Course Chat', plan: 'Subscription & Plan' };
 
-  const sidebar = (<aside className="lg:w-64 shrink-0 rounded-3xl border border-border bg-card p-3 lg:sticky lg:top-24 self-start">
+  const sidebar = (<aside className="shrink-0 self-start rounded-3xl border border-border bg-card p-3 lg:fixed lg:bottom-0 lg:left-0 lg:top-16 lg:z-10 lg:w-60 lg:overflow-y-auto lg:rounded-none lg:border-y-0 lg:border-l-0 lg:p-4 lg:pt-8">
     <p className="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Instructor Studio</p>
     <nav className="space-y-1">{nav.map((n) => {
       const active = view === n.key || n.children?.some((c) => c.key === view);
@@ -153,7 +154,7 @@ const InstructorStudio = () => {
     })}</nav>
   </aside>);
 
-  const stat = (label: string, value: React.ReactNode, Icon: any) => (<div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5"><span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Icon className="h-6 w-6" /></span><div><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-bold">{value}</p></div></div>);
+  const stat = (label: string, value: React.ReactNode, Icon: any) => (<div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Icon className="h-5 w-5" /></span><div className="min-w-0"><p className="truncate text-xs text-muted-foreground">{label}</p><p className="text-xl font-bold">{value}</p></div></div>);
 
   const table = (list: any[]) => (<div className="overflow-hidden rounded-2xl border border-border bg-card">
     {list.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">No courses here yet.</p> : (<div className="overflow-x-auto"><table className="w-full text-sm">
@@ -213,10 +214,24 @@ const InstructorStudio = () => {
     </div>) : <p className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">You have used all {limit} course slot(s) on your {p.name} plan.</p>;
 
   const body: Record<string, React.ReactNode> = {
-    overview: (<div className="space-y-6"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    overview: (<div className="space-y-5"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {stat('Active courses', by(['published']).length, GraduationCap)}{stat('Pending review', by(['pending_review']).length, Loader2)}{stat('Drafts', by(['draft', 'changes_requested', 'unpublished']).length, FilePlus2)}{stat('Students', totalStudents, Users)}</div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stat('Total revenue', `$${revenue.toFixed(2)}`, Crown)}{stat('Paid enrollments', paidStudents, Users)}{stat('Free enrollments', totalStudents - paidStudents, Users)}{stat('Avg. per student', `$${(paidStudents ? revenue / paidStudents : 0).toFixed(2)}`, Crown)}</div>
-      <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Course List</h2><Button onClick={() => setView('create')}><FilePlus2 className="h-4 w-4" /> New course</Button></div>{table(courses)}</div>),
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stat('Total revenue', `$${revenue.toFixed(2)}`, Crown)}{stat('Paid enrollments', paidStudents, Users)}{stat('Free enrollments', totalStudents - paidStudents, Users)}{stat('Avg. per student', `$${(paidStudents ? revenue / paidStudents : 0).toFixed(2)}`, Crown)}</div>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0 space-y-3"><div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Course List</h2><Button size="sm" onClick={() => setView('create')}><FilePlus2 className="h-4 w-4" /> New course</Button></div>{table(courses)}</div>
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-4"><h2 className="font-bold">Quick actions</h2><div className="mt-3 grid gap-2">
+            <Button variant="outline" className="w-full justify-start" onClick={() => setView('create')}><FilePlus2 className="h-4 w-4" /> Create a course</Button>
+            <Button variant="outline" className="w-full justify-start" onClick={() => setView('live')}><Video className="h-4 w-4" /> Schedule a live class</Button>
+            <Button variant="outline" className="w-full justify-start" onClick={() => setView('community')}><MessagesSquare className="h-4 w-4" /> Open course chat</Button>
+          </div></div>
+          <div className="rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between gap-3"><h2 className="font-bold">Plan usage</h2><Badge variant="secondary">{p.name}</Badge></div><p className="mt-3 text-sm text-muted-foreground">{used} of {limit} course slots used</p><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} /></div><p className="mt-3 text-xs text-muted-foreground">{p.liveDays} live session(s) allowed per week</p></div>
+          <div className="rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between gap-3"><h2 className="font-bold">Upcoming live classes</h2><Button size="sm" variant="ghost" onClick={() => setView('live')}>View all</Button></div>
+            {upcomingLives.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No upcoming live classes.</p> : <ul className="mt-3 space-y-3">{upcomingLives.map((s) => <li key={s.id} className="border-l-2 border-primary/40 pl-3"><p className="text-sm font-semibold">{s.title}</p><p className="mt-0.5 text-xs text-muted-foreground">{courses.find((c) => c.id === s.course_id)?.title ?? 'Course'}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(s.starts_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p></li>)}</ul>}
+          </div>
+        </div>
+      </div>
+    </div>),
     all: table(courses), draft: table(by(['draft', 'changes_requested', 'unpublished'])), pending: table(by(['pending_review'])), published: table(by(['published'])), rejected: table(by(['rejected'])),
     profile: user ? <InstructorProfile userId={user.id} courses={courses} /> : null,
     create, content,
@@ -230,11 +245,11 @@ const InstructorStudio = () => {
     plan: (<div className="grid gap-4 sm:grid-cols-3">{stat('Current plan', p.name, Crown)}{stat('Courses used', `${used}/${limit}`, GraduationCap)}{stat('Live sessions / week', p.liveDays, Users)}</div>),
   };
 
-  return shell(<div className="flex flex-col gap-6 lg:flex-row">
+  return shell(<div className="flex flex-col gap-5 lg:flex-row">
     {sidebar}
-    <section className="flex-1 min-w-0 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-card px-6 py-5">
-        <div><h1 className="text-2xl font-bold">{titles[view]}</h1><p className="text-sm text-muted-foreground">{p.name} plan · {used}/{limit} courses · {totalStudents} students</p></div>
+    <section className="min-w-0 flex-1 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4">
+        <div><h1 className="text-xl font-bold">{titles[view]}</h1><p className="text-xs text-muted-foreground">{p.name} plan · {used}/{limit} courses · {totalStudents} students</p></div>
         <Button asChild variant="outline"><Link to="/academy">View Academy</Link></Button>
       </div>
       {body[view]}
