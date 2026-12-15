@@ -36,22 +36,23 @@ export default function InstructorCard({ instructorId }: { instructorId: string 
     if (error) toast.error('Could not update follow. Please try again.'); else load();
   };
   const name = person?.full_name ?? '…';
-  return <section className="overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/25 via-sky-400/10 to-primary/5 p-5 shadow-lg sm:p-8">
-    <div className="grid gap-6 md:grid-cols-[1fr_220px]">
-      <div className="space-y-3">
-        <h2 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">Your instructor</h2>
-        <p className="flex items-center gap-2 text-2xl font-bold">{name}<BadgeCheck className="h-5 w-5 text-primary" /></p>
+  return <section aria-label="Your instructor" className="overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 to-card p-4 sm:p-5">
+    <div className="flex items-start gap-4">
+      <div className="shrink-0"><Avatar person={person} size={72} /></div>
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <h2 className="text-xs font-bold uppercase tracking-widest text-primary">Your instructor</h2>
+        <p className="flex items-center gap-2 text-xl font-bold">{name}<BadgeCheck className="h-4 w-4 shrink-0 text-primary" /></p>
         {person?.title && <p className="text-sm font-medium text-primary">{person.title}</p>}
-        {person?.bio && <p className="whitespace-pre-wrap leading-relaxed text-muted-foreground">{person.bio}</p>}
-        <div className="flex gap-6 text-sm"><span><b className="text-lg">{courses}</b> <span className="text-muted-foreground">courses</span></span><span><b className="text-lg">{count}</b> <span className="text-muted-foreground">followers</span></span></div>
-        {user?.id !== instructorId && <Button className="rounded-full" variant={following ? 'outline' : 'default'} disabled={busy} onClick={toggle}>{following ? 'Following' : 'Follow instructor'}</Button>}
-      </div>
-      <div className="space-y-3">
-        <div className="mx-auto aspect-square w-48 overflow-hidden rounded-xl border-4 border-white/70 bg-muted shadow md:w-full">{person?.avatar_url ? <img src={person.avatar_url} alt={name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center"><Avatar person={person} size={96} /></div>}</div>
-        <img src={certificateUrl} alt="Fivesom certificate of completion" className="w-full rounded-lg border border-white/60 shadow" />
-        <p className="text-center text-xs text-muted-foreground">Certificate on completion</p>
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground"><span><b className="text-foreground">{courses}</b> courses</span><span><b className="text-foreground">{count}</b> followers</span>
+          {user?.id !== instructorId && <Button size="sm" className="h-7 rounded-full px-3 text-xs" variant={following ? 'outline' : 'default'} disabled={busy} onClick={toggle}>{following ? 'Following' : 'Follow instructor'}</Button>}
+        </div>
       </div>
     </div>
-    <div className="mt-6"><ShowcaseDisplay userId={instructorId} /></div>
+    {person?.bio && <details className="mt-3 text-sm text-muted-foreground"><summary className="cursor-pointer marker:text-primary"><span className="inline">About the instructor</span><p className="mt-1 line-clamp-2 leading-relaxed">{person.bio}</p></summary><p className="mt-2 whitespace-pre-wrap leading-relaxed">{person.bio}</p></details>}
+    <div className="mt-4"><ShowcaseDisplay userId={instructorId} compact /></div>
+    <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-card/70 p-2.5">
+      <img src={certificateUrl} alt="Fivesom certificate of completion" className="w-20 rounded-md border border-border" />
+      <div><p className="text-xs font-semibold">Fivesom certificate</p><p className="text-xs text-muted-foreground">Certificate on completion</p></div>
+    </div>
   </section>;
 }

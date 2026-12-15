@@ -9,8 +9,6 @@ import { Lock, PlayCircle, CheckCircle2, FileText, Plus, X, ArrowLeft, BadgeChec
 import { Avatar, usePeople } from '@/components/academy/people';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
-import LiveSchedule from '@/components/academy/LiveSchedule';
-import CourseCommunity from '@/components/academy/CourseCommunity';
 import { db, signedUrl } from '@/lib/academy';
 import InstructorCard from '@/components/academy/InstructorCard';
 import LessonPlayer from '@/components/academy/LessonPlayer';
@@ -132,8 +130,6 @@ const CourseDetail = () => {
           </section>
           <InstructorCard instructorId={course.instructor_id} />
           {course.description && <section className="space-y-4"><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">About this course</h2><p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{course.description}</p></section>}
-          {(isOwner || enrollment) && <LiveSchedule courseId={course.id} />}
-          {(isOwner || enrollment) && <div id="community" className="scroll-mt-24"><CourseCommunity courseId={course.id} instructorId={course.instructor_id} /></div>}
         </div>
         <aside className="order-first lg:order-none lg:sticky lg:top-24 lg:self-start">
           <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">

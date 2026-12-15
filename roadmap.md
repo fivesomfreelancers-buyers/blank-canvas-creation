@@ -105,3 +105,7 @@
 - [ ] Add separate Academy overview, instructor/plan filters, course enrollments and truthful finance reporting.
 - [ ] Remove the 1,000-row directory/related analytics cap and verify pagination with tests.
 - [ ] Verify signed-in management screens — user-managed Supabase cannot mint a testing session.
+
+## Compact course instructor card
+- [x] Group instructor showcase into compact cards and remove duplicated chat/live sections from course detail.
+- [x] Check compact card on desktop/mobile with mocked course records; build passes. Real signed-in course session not tested.

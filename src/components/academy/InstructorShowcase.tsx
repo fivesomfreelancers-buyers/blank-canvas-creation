@@ -113,9 +113,20 @@ export function ShowcaseEditor({ userId, baseDone = 0, baseTotal = 0, scope = 'i
   </div>;
 }
 
-export function ShowcaseDisplay({ userId, showStrength = false, scope = 'instructor' }: { userId: string; showStrength?: boolean; scope?: Scope }) {
+export function ShowcaseDisplay({ userId, showStrength = false, scope = 'instructor', compact = false }: { userId: string; showStrength?: boolean; scope?: Scope; compact?: boolean }) {
   const { data } = useShowcase(userId, scope);
   const done = SECTIONS.filter((s) => data[s.key].length > 0).length;
+  if (compact) return <div className="grid items-start gap-2 sm:grid-cols-2">{SECTIONS.filter((s) => data[s.key].length > 0).map((s) => <div key={s.key} className="min-w-0 rounded-xl border border-border bg-card/80 p-3">
+    <h3 className="mb-2 flex items-center gap-2 text-xs font-bold"><s.icon className="h-4 w-4 shrink-0 text-primary" />{s.key === 'portfolio' ? 'Portfolio' : s.key === 'experience' ? 'Professional Experience' : s.key === 'education' ? 'Education' : 'Certifications'}</h3>
+    <ul className="space-y-2">{data[s.key].map((it, i) => <li key={i} className="flex items-start gap-2 border-t border-border/60 pt-2">
+      {it.image && <img src={it.image} alt={it.title || ''} className="h-10 w-10 shrink-0 rounded-md object-cover" />}
+      <div className="min-w-0 text-xs"><p className="font-semibold leading-snug">{it.title || it.name || it.role || it.school}</p>
+        <p className="mt-0.5 text-muted-foreground">{[it.issuer, it.date, it.company, it.dates, it.degree, it.field].filter(Boolean).join(' · ')}</p>
+        {it.description && <details className="mt-1 text-muted-foreground"><summary className="cursor-pointer text-primary">Details</summary><p className="mt-1 whitespace-pre-wrap leading-relaxed">{it.description}</p></details>}
+        {it.link && <a href={it.link} target="_blank" rel="noreferrer" className="mt-1 inline-block text-primary underline">View project</a>}
+      </div>
+    </li>)}</ul>
+  </div>)}</div>;
   const card = 'rounded-2xl border border-border bg-card p-5';
   const list = (key: Key, title: string, Icon: any, render: (it: Item) => [string, string, string]) => data[key].length > 0 && <div className={card}>
     <h3 className="mb-3 flex items-center gap-2 font-bold"><Icon className="h-5 w-5 text-primary" />{title}</h3>
