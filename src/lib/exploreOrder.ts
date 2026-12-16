@@ -18,3 +18,15 @@ export function moveInExploreOrder(ids: string[], pinnedCount: number, index: nu
   [next[index], next[target]] = [next[target], next[index]];
   return next.slice(0, Math.max(pinnedCount, index + 1, target + 1));
 }
+
+/**
+ * Drop the gig at `from` onto position `to`. Returns the new order and the prefix to pin;
+ * gigs after the pinned prefix keep automatic ranking.
+ */
+export function reorderExploreOrder(ids: string[], pinnedCount: number, from: number, to: number): { order: string[]; pinned: string[] } | null {
+  if (from === to || from < 0 || to < 0 || from >= ids.length || to >= ids.length) return null;
+  const order = [...ids];
+  const [moved] = order.splice(from, 1);
+  order.splice(to, 0, moved);
+  return { order, pinned: order.slice(0, Math.max(pinnedCount, from + 1, to + 1)) };
+}
