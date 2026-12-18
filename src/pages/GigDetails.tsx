@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { ShowcaseDisplay } from '@/components/academy/InstructorShowcase';
 import { Star, Shield, Clock, CheckCircle, ChevronLeft, ChevronRight, Tag, Play, MessageSquare } from 'lucide-react';
 import UnifiedGallery from '@/components/gig/UnifiedGallery';
 import ConnectionRequestPanel from '@/components/messaging/ConnectionRequestPanel';
@@ -402,6 +403,28 @@ const GigDetails = () => {
                   <TabsContent value="reviews" className="mt-4">
                     {gig.reviews.length > 0 ? (
                       <div className="space-y-4">
+                        <div className="rounded-xl border border-border bg-card/60 p-4" data-testid="rating-summary">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="relative inline-flex" aria-label={`${gig.rating.toFixed(1)} out of 5 stars`}>
+                              <div className="flex text-muted-foreground/40">{[1,2,3,4,5].map((n) => <Star key={n} className="h-6 w-6 fill-current" />)}</div>
+                              <div className="absolute inset-y-0 left-0 flex overflow-hidden text-orange-500" style={{ width: `${(gig.rating / 5) * 100}%` }}>{[1,2,3,4,5].map((n) => <Star key={n} className="h-6 w-6 shrink-0 fill-current" />)}</div>
+                            </div>
+                            <span className="text-2xl font-bold">{gig.rating.toFixed(1)}</span>
+                            <span className="text-lg text-muted-foreground">({gig.totalReviews})</span>
+                          </div>
+                          <div className="mt-4 max-w-md space-y-2">
+                            {[5,4,3,2,1].map((n) => {
+                              const count = gig.reviews.filter((r: any) => Math.round(Number(r.rating)) === n).length;
+                              return (
+                                <div key={n} className="flex items-center gap-3 text-sm">
+                                  <span className="w-14 shrink-0 text-primary">{n} {n === 1 ? 'star' : 'stars'}</span>
+                                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-foreground" style={{ width: `${(count / gig.reviews.length) * 100}%` }} /></div>
+                                  <span className="w-12 shrink-0 text-primary">({count.toLocaleString()})</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
                         {gig.reviews.map((review: any, idx: number) => (
                           <div key={idx} className="border-b border-border pb-4">
                             <div className="flex items-start gap-3">
@@ -412,14 +435,11 @@ const GigDetails = () => {
                                 </AvatarFallback>
                               </Avatar>
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between mb-2 gap-2">
-                                  <span className="font-medium text-sm">{review.buyerName}</span>
-                                  <span className="text-xs text-muted-foreground">{new Date(review.created_at).toLocaleDateString()}</span>
-                                </div>
-                                <div className="flex items-center mb-2">
-                                  {[1,2,3,4,5].map((star) => (
-                                    <Star key={star} className={`w-4 h-4 ${star <= review.rating ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground'}`} />
-                                  ))}
+                                <p className="font-medium text-sm">{review.buyerName}</p>
+                                <div className="mb-2 mt-0.5 flex items-center gap-1.5 text-sm">
+                                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                                  <span className="font-semibold">{Number(review.rating).toFixed(1)}</span>
+                                  <span className="text-xs text-muted-foreground">{new Date(review.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
                                 </div>
                                 {review.comment && <p className="text-muted-foreground text-sm whitespace-pre-wrap">{review.comment}</p>}
                               </div>
@@ -434,7 +454,10 @@ const GigDetails = () => {
                   </TabsContent>
                   <TabsContent value="about" className="mt-4">
                     {gig.freelancerId ? (
-                      <FreelancerProfileCard freelancerId={gig.freelancerId} />
+                      <div className="space-y-4">
+                        <FreelancerProfileCard freelancerId={gig.freelancerId} />
+                        {gig.freelancerUserId && <ShowcaseDisplay userId={gig.freelancerUserId} scope="freelancer" compact />}
+                      </div>
                     ) : (
                       <p className="text-muted-foreground text-sm">Profile unavailable</p>
                     )}
