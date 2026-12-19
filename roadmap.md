@@ -109,3 +109,7 @@
 ## Compact course instructor card
 - [x] Group instructor showcase into compact cards and remove duplicated chat/live sections from course detail.
 - [x] Check compact card on desktop/mobile with mocked course records; build passes. Real signed-in course session not tested.
+
+## Support self-service FAQ
+- [x] Add exactly 12 grouped questions and detailed selected answers to Support and its existing conversation.
+- [ ] Check every answer, return navigation, mobile layout and retained message composer.

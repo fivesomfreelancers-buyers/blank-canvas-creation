@@ -2,6 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import AutoGrowTextarea from './AutoGrowTextarea';
+import SupportFAQ from '@/components/support/SupportFAQ';
 import SuspiciousText from '@/components/security/SuspiciousText';
 import SecurityWarning from '@/components/security/SecurityWarning';
 import { hasSuspicious } from '@/lib/contentSafety';
@@ -237,6 +238,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({
                 })
               )}
               {partnerTyping && <TypingBubble />}
+              {selectedKind === 'support' && <SupportFAQ key={selectedConvo.id} />}
               <div ref={messagesEndRef} />
               </ConversationContent>
               <ConversationScrollButton className="bottom-3 h-10 w-10" />

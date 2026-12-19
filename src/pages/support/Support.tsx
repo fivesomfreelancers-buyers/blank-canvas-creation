@@ -17,6 +17,7 @@ import {
   Search
 } from 'lucide-react';
 import Navbar from '../../components/Navbar';
+import SupportFAQ from '@/components/support/SupportFAQ';
 
 
 const Support = () => {
@@ -156,6 +157,8 @@ const Support = () => {
               </div>
             </div>
           </div>
+
+          <div className="mx-auto mb-10 max-w-4xl"><SupportFAQ /></div>
 
           {/* Support Categories */}
           <div className="space-y-12">
