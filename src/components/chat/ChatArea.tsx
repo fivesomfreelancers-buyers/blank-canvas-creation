@@ -238,7 +238,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({
                 })
               )}
               {partnerTyping && <TypingBubble />}
-              {selectedKind === 'support' && <SupportFAQ key={selectedConvo.id} />}
+              {selectedKind === 'support' && <SupportFAQ key={selectedConvo.conversationId} />}
               <div ref={messagesEndRef} />
               </ConversationContent>
               <ConversationScrollButton className="bottom-3 h-10 w-10" />
