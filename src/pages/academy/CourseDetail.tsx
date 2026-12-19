@@ -128,10 +128,9 @@ const CourseDetail = () => {
             })}</div>
             {lessons.length === 0 && <p className="text-sm text-muted-foreground">No lessons yet.</p>}
           </section>
-          <InstructorCard instructorId={course.instructor_id} />
           {course.description && <section className="space-y-4"><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">About this course</h2><p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{course.description}</p></section>}
         </div>
-        <aside className="order-first lg:order-none lg:sticky lg:top-24 lg:self-start">
+        <aside className="order-first min-w-0 space-y-5 lg:order-none lg:self-start">
           <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <div className="relative aspect-video bg-muted">
               {showIntro && course.intro_video_url ? <video src={course.intro_video_url} controls autoPlay className="h-full w-full object-cover" />
@@ -153,6 +152,7 @@ const CourseDetail = () => {
               </div>
             </div>
           </div>
+          <InstructorCard instructorId={course.instructor_id} />
         </aside>
       </main>
       <Footer />
