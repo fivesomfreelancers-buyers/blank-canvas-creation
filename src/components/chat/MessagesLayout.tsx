@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import ConversationList from './ConversationList';
 import ChatArea from './ChatArea';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -20,10 +21,17 @@ const MessagesLayout: React.FC<MessagesLayoutProps> = ({ chat, heightClass = '' 
   const isMobile = useIsMobile();
   const showChat = !!chat.selectedConversationId;
 
+  useEffect(() => {
+    if (!isMobile || !showChat) return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = overflow; };
+  }, [isMobile, showChat]);
+
   if (isMobile) {
-    return (
-      <div className="mobile-screen min-h-[26rem] flex flex-col w-full overflow-hidden h-[calc(100dvh-4rem)]">
-        {showChat ? (
+    if (showChat) {
+      return createPortal(
+        <div className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col overflow-hidden bg-card pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]" aria-label="Conversation">
           <ChatArea
             selectedConvo={chat.selectedConvo}
             messages={chat.messages}
@@ -43,7 +51,13 @@ const MessagesLayout: React.FC<MessagesLayoutProps> = ({ chat, heightClass = '' 
             replaceAttachment={chat.replaceAttachment}
             onBack={chat.clearSelection}
           />
-        ) : (
+        </div>,
+        document.body,
+      );
+    }
+
+    return (
+      <div className="mobile-screen min-h-[26rem] flex flex-col w-full overflow-hidden h-[calc(100dvh-4rem)]">
           <ConversationList
             conversations={chat.conversations}
             selectedConversationId={chat.selectedConversationId}
@@ -51,7 +65,6 @@ const MessagesLayout: React.FC<MessagesLayoutProps> = ({ chat, heightClass = '' 
             setSearchQuery={chat.setSearchQuery}
             onSelect={chat.selectConversation}
           />
-        )}
       </div>
     );
   }
