@@ -1925,6 +1925,7 @@ export type Database = {
           id_document_path: string
           internal_notes: string | null
           intro_video_path: string
+          intro_video_paths: string[]
           legal_name: string
           links: string | null
           phone: string
@@ -1962,6 +1963,7 @@ export type Database = {
           id_document_path: string
           internal_notes?: string | null
           intro_video_path: string
+          intro_video_paths?: string[]
           legal_name: string
           links?: string | null
           phone: string
@@ -1998,6 +2000,7 @@ export type Database = {
           id_document_path?: string
           internal_notes?: string | null
           intro_video_path?: string
+          intro_video_paths?: string[]
           legal_name?: string
           links?: string | null
           phone?: string
