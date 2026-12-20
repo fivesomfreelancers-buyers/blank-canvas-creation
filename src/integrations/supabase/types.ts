@@ -680,6 +680,91 @@ export type Database = {
           },
         ]
       }
+      academy_payments: {
+        Row: {
+          amount: number
+          confirmed_by: string
+          created_at: string
+          enrollment_id: string
+          id: string
+          instructor_id: string
+          payment_reference: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          confirmed_by: string
+          created_at?: string
+          enrollment_id: string
+          id?: string
+          instructor_id: string
+          payment_reference: string
+        }
+        Update: {
+          amount?: number
+          confirmed_by?: string
+          created_at?: string
+          enrollment_id?: string
+          id?: string
+          instructor_id?: string
+          payment_reference?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_payments_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: true
+            referencedRelation: "academy_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_withdrawals: {
+        Row: {
+          amount: number
+          created_at: string
+          destination: string
+          fee_amount: number
+          id: string
+          instructor_id: string
+          net_amount: number
+          payment_reference: string | null
+          review_note: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          destination: string
+          fee_amount: number
+          id?: string
+          instructor_id: string
+          net_amount: number
+          payment_reference?: string | null
+          review_note?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          destination?: string
+          fee_amount?: number
+          id?: string
+          instructor_id?: string
+          net_amount?: number
+          payment_reference?: string | null
+          review_note?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       accepted_deliveries: {
         Row: {
           accepted_at: string | null
@@ -3596,6 +3681,10 @@ export type Database = {
     }
     Functions: {
       academy_can_view_course: { Args: { _course: string }; Returns: boolean }
+      academy_confirm_payment: {
+        Args: { _amount: number; _enrollment_id: string; _reference: string }
+        Returns: string
+      }
       academy_course_classmates: {
         Args: { _course: string }
         Returns: {
@@ -3664,6 +3753,19 @@ export type Database = {
       }
       academy_post_live_announcement: {
         Args: { _body: string; _session: string }
+        Returns: undefined
+      }
+      academy_request_withdrawal: {
+        Args: { _amount: number; _destination: string }
+        Returns: string
+      }
+      academy_review_withdrawal: {
+        Args: {
+          _decision: string
+          _id: string
+          _note?: string
+          _reference?: string
+        }
         Returns: undefined
       }
       academy_set_live_invites: {
