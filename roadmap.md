@@ -120,7 +120,8 @@
 - [ ] Verify a real support message, staff reply and notification signed in — external user-managed authentication cannot supply a testing session.
 
 ## Instructor workspace and withdrawals (Dec 20)
-- [ ] Expand Instructor Studio panels and add a dedicated Wallet & withdrawals view with $20 minimum and 15% fee.
-- [ ] Check desktop/mobile navigation and withdrawal presentation.
-- [ ] Connect real Academy earnings and withdrawal requests — awaiting how course payments are collected; no verified Academy payment ledger exists.
-- [ ] Add staff confirmation of external course receipts and manual payout review; verify authorization, fee and balance reservation rules.
+- [x] Expand Instructor Studio panels and add a dedicated Wallet & withdrawals view with $20 minimum and 15% fee.
+- [x] Check desktop/mobile navigation and withdrawal presentation with mocked accounts.
+- [x] Connect dedicated confirmed Academy payments and withdrawal requests; no existing enrollments converted to payments.
+- [x] Add staff confirmation of external course receipts and manual payout review; three unit tests and rolled-back database rule checks pass.
+- [ ] Verify a real external receipt and actual payout through signed-in instructor/staff accounts — requires a real received payment and manual payout evidence.

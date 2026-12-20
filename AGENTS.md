@@ -41,3 +41,5 @@
 
 - Job details and service types open inside their parent pages via query links built in `src/lib/publicPaths.ts`; retired page addresses redirect through `LegacyRedirect` so old links never 404.
 - Fivesom Support and News render in the dashboard Help Center from the same system conversations; dashboard Messages lists private chats only, while the universal inbox keeps both for members without a dashboard.
+
+- Academy finance is separate from gig wallets: staff-only receipt confirmation and server-authorized withdrawal RPCs reserve confirmed funds under an instructor lock; only staff records manual payouts, preventing estimates or browser input from creating earnings.
