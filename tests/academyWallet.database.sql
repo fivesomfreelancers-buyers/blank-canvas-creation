@@ -12,7 +12,9 @@ BEGIN
  BEGIN PERFORM public.academy_confirm_payment(enrollment,100,'ROLLBACK-ACADEMY-TEST'); RAISE EXCEPTION 'duplicate accepted'; EXCEPTION WHEN unique_violation THEN NULL; END;
  PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',teacher,'role','authenticated')::text,true);
  BEGIN PERFORM public.academy_request_withdrawal(19.99,'Test destination'); RAISE EXCEPTION 'minimum not enforced'; EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE 'Minimum withdrawal%' THEN RAISE; END IF; END;
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',gen_random_uuid(),'role','authenticated')::text,true);
  BEGIN PERFORM public.academy_confirm_payment(enrollment,1,'TEACHER-FORGERY'); RAISE EXCEPTION 'teacher credited own account'; EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'Staff access required' THEN RAISE; END IF; END;
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',teacher,'role','authenticated')::text,true);
  wid:=public.academy_request_withdrawal(20,'Test destination');
  SELECT * INTO result FROM public.academy_withdrawals WHERE id=wid;
  IF result.fee_amount<>3 OR result.net_amount<>17 THEN RAISE EXCEPTION '15 percent fee incorrect'; END IF;
