@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, Trash2, Video, MessagesSquare, LayoutGrid, GraduationCap, ChevronDown, Users, Crown, BookOpen, FilePlus2, Layers, Eye, ClipboardList } from 'lucide-react';
+import { Loader2, Trash2, Video, MessagesSquare, LayoutGrid, GraduationCap, ChevronDown, Users, Crown, BookOpen, FilePlus2, Layers, Eye, ClipboardList, Wallet, ArrowUpRight, Wifi } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import LiveCenter from '@/components/academy/LiveCenter';
@@ -105,7 +105,7 @@ const InstructorStudio = () => {
   };
   const removeLesson = async (id: string) => { await db.from('academy_lessons').delete().eq('id', id); loadLessons(selected); };
 
-  const shell = (c: React.ReactNode) => (<div className="min-h-screen bg-background"><SEO title="Instructor Studio — Fivesom Academy" description="Manage your Fivesom Academy courses." canonical="/academy/studio" /><Navbar /><main className="w-full px-3 pb-8 pt-24 sm:px-5 lg:pl-[264px] lg:pr-6">{c}</main></div>);
+  const shell = (c: React.ReactNode) => (<div className="min-h-screen bg-background"><SEO title="Instructor Studio — Fivesom Academy" description="Manage your Fivesom Academy courses." canonical="/academy/studio" /><Navbar /><main className="w-full px-3 pb-8 pt-20 sm:px-5 lg:pl-[264px] lg:pr-6">{c}</main></div>);
   if (plan === undefined) return shell(<Loader2 className="h-6 w-6 animate-spin mx-auto" />);
   if (!plan) return shell(<Card><CardContent className="p-8 text-center space-y-3"><p>Instructor Studio opens after your instructor application is approved.</p><Button asChild><Link to="/academy/become-instructor">Become an Instructor</Link></Button></CardContent></Card>);
 
@@ -134,9 +134,10 @@ const InstructorStudio = () => {
     { key: 'live', title: 'Live Management Center', icon: Video },
     { key: 'community', title: 'Course Chat', icon: MessagesSquare },
     { key: 'students', title: 'Students', icon: Users },
+    { key: 'wallet', title: 'Wallet & withdrawals', icon: Wallet },
     { key: 'plan', title: 'Subscription & Plan', icon: Crown },
   ];
-  const titles: Record<string, string> = { overview: 'Overview', profile: 'My Profile', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', exams: 'Exams & Quizzes', students: 'Students', live: 'Live Management Center', community: 'Course Chat', plan: 'Subscription & Plan' };
+  const titles: Record<string, string> = { overview: 'Overview', profile: 'My Profile', all: 'My Courses', create: 'Add New Course', draft: 'Draft Courses', pending: 'Pending Review', published: 'Published Courses', rejected: 'Rejected Courses', content: 'Course Content', exams: 'Exams & Quizzes', students: 'Students', live: 'Live Management Center', community: 'Course Chat', wallet: 'Wallet & withdrawals', plan: 'Subscription & Plan' };
 
   const sidebar = (<aside className="shrink-0 self-start rounded-3xl border border-border bg-card p-3 lg:fixed lg:bottom-0 lg:left-0 lg:top-16 lg:z-10 lg:w-60 lg:overflow-y-auto lg:rounded-none lg:border-y-0 lg:border-l-0 lg:p-4 lg:pt-8">
     <p className="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Instructor Studio</p>
@@ -154,7 +155,7 @@ const InstructorStudio = () => {
     })}</nav>
   </aside>);
 
-  const stat = (label: string, value: React.ReactNode, Icon: any) => (<div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Icon className="h-5 w-5" /></span><div className="min-w-0"><p className="truncate text-xs text-muted-foreground">{label}</p><p className="text-xl font-bold">{value}</p></div></div>);
+  const stat = (label: string, value: React.ReactNode, Icon: any) => (<div className="flex min-h-28 items-center gap-4 rounded-2xl border border-border bg-card p-5 xl:p-6"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"><Icon className="h-6 w-6" /></span><div className="min-w-0"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 text-3xl font-bold">{value}</p></div></div>);
 
   const table = (list: any[]) => (<div className="overflow-hidden rounded-2xl border border-border bg-card">
     {list.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">No courses here yet.</p> : (<div className="overflow-x-auto"><table className="w-full text-sm">
@@ -217,16 +218,18 @@ const InstructorStudio = () => {
     overview: (<div className="space-y-5"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {stat('Active courses', by(['published']).length, GraduationCap)}{stat('Pending review', by(['pending_review']).length, Loader2)}{stat('Drafts', by(['draft', 'changes_requested', 'unpublished']).length, FilePlus2)}{stat('Students', totalStudents, Users)}</div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stat('Total revenue', `$${revenue.toFixed(2)}`, Crown)}{stat('Paid enrollments', paidStudents, Users)}{stat('Free enrollments', totalStudents - paidStudents, Users)}{stat('Avg. per student', `$${(paidStudents ? revenue / paidStudents : 0).toFixed(2)}`, Crown)}</div>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <p className="text-sm text-muted-foreground">Revenue figures above are estimates using current course prices, not confirmed payments or withdrawable earnings.</p>
+      <div className="grid items-stretch gap-5">
         <div className="min-w-0 space-y-3"><div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Course List</h2><Button size="sm" onClick={() => setView('create')}><FilePlus2 className="h-4 w-4" /> New course</Button></div>{table(courses)}</div>
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-border bg-card p-4"><h2 className="font-bold">Quick actions</h2><div className="mt-3 grid gap-2">
+        <div className="grid items-stretch gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          <div className="rounded-2xl border border-border bg-card p-6"><h2 className="text-lg font-bold">Quick actions</h2><div className="mt-4 grid gap-3">
             <Button variant="outline" className="w-full justify-start" onClick={() => setView('create')}><FilePlus2 className="h-4 w-4" /> Create a course</Button>
             <Button variant="outline" className="w-full justify-start" onClick={() => setView('live')}><Video className="h-4 w-4" /> Schedule a live class</Button>
             <Button variant="outline" className="w-full justify-start" onClick={() => setView('community')}><MessagesSquare className="h-4 w-4" /> Open course chat</Button>
+            <Button variant="outline" className="w-full justify-start" onClick={() => setView('wallet')}><Wallet className="h-4 w-4" /> Wallet & withdrawals</Button>
           </div></div>
-          <div className="rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between gap-3"><h2 className="font-bold">Plan usage</h2><Badge variant="secondary">{p.name}</Badge></div><p className="mt-3 text-sm text-muted-foreground">{used} of {limit} course slots used</p><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} /></div><p className="mt-3 text-xs text-muted-foreground">{p.liveDays} live session(s) allowed per week</p></div>
-          <div className="rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between gap-3"><h2 className="font-bold">Upcoming live classes</h2><Button size="sm" variant="ghost" onClick={() => setView('live')}>View all</Button></div>
+          <div className="rounded-2xl border border-border bg-card p-6"><div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Plan usage</h2><Badge variant="secondary">{p.name}</Badge></div><p className="mt-5 text-base text-muted-foreground">{used} of {limit} course slots used</p><div className="mt-3 h-3 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (used / limit) * 100)}%` }} /></div><p className="mt-5 text-sm text-muted-foreground">{p.liveDays} live session(s) allowed per week</p></div>
+          <div className="rounded-2xl border border-border bg-card p-6 md:col-span-2 2xl:col-span-1"><div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Upcoming live classes</h2><Button size="sm" variant="ghost" onClick={() => setView('live')}>View all</Button></div>
             {upcomingLives.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No upcoming live classes.</p> : <ul className="mt-3 space-y-3">{upcomingLives.map((s) => <li key={s.id} className="border-l-2 border-primary/40 pl-3"><p className="text-sm font-semibold">{s.title}</p><p className="mt-0.5 text-xs text-muted-foreground">{courses.find((c) => c.id === s.course_id)?.title ?? 'Course'}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(s.starts_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p></li>)}</ul>}
           </div>
         </div>
@@ -234,6 +237,32 @@ const InstructorStudio = () => {
     </div>),
     all: table(courses), draft: table(by(['draft', 'changes_requested', 'unpublished'])), pending: table(by(['pending_review'])), published: table(by(['published'])), rejected: table(by(['rejected'])),
     profile: user ? <InstructorProfile userId={user.id} courses={courses} /> : null,
+    wallet: (<div className="space-y-6">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <div className="space-y-4">
+          <div className="fs-bank-card" aria-label="Fivesom instructor wallet card">
+            <span className="fs-bank-card__shine" aria-hidden="true" />
+            <div className="relative flex justify-between"><p className="text-2xl font-extrabold">Fivesom</p><Wifi className="h-6 w-6 rotate-90" /></div>
+            <div className="relative mt-8"><p className="text-sm opacity-85">Available Academy Balance</p><p className="mt-2 text-4xl font-bold">Not available</p></div>
+            <p className="relative mt-8 text-xl font-semibold">{user?.user_metadata?.full_name || user?.user_metadata?.name || 'Fivesom Instructor'}</p>
+            <p className="relative mt-2 text-sm opacity-85">Instructor · {p.name} plan</p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-5"><p className="font-semibold">Confirmed Academy earnings</p><p className="mt-2 text-sm text-muted-foreground">No verified course-payment records are connected yet. Course-price estimates and freelancer earnings are not an Academy withdrawal balance.</p></div>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <h2 className="flex items-center gap-3 text-2xl font-bold"><ArrowUpRight className="text-primary" />Withdraw Funds</h2>
+          <dl className="mt-6 space-y-5 text-base">
+            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Minimum withdrawal</dt><dd className="font-bold">$20.00</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Fivesom fee</dt><dd className="font-bold">15%</dd></div>
+            <div className="flex justify-between gap-3 border-t border-border pt-5"><dt>Final withdraw amount</dt><dd className="font-bold text-primary">85% of withdrawal</dd></div>
+          </dl>
+          <p className="mt-5 rounded-xl bg-primary/10 p-4 text-sm text-muted-foreground">Example: withdraw $20.00 · Fivesom fee $3.00 · You receive $17.00. This is an example, not your balance.</p>
+          <Button disabled className="mt-6 h-12 w-full text-base">Withdraw</Button>
+          <p className="mt-3 text-sm text-muted-foreground">Withdrawals unlock once verified Academy payments and the instructor payout workflow are connected.</p>
+        </div>
+      </div>
+      <div className="rounded-2xl border border-border bg-card p-6"><h2 className="text-xl font-bold">Transaction History</h2><p className="mt-4 text-sm text-muted-foreground">Academy withdrawal history is not connected yet.</p></div>
+    </div>),
     create, content,
     exams: <ExamCenter courses={courses} plan={plan} />,
     live: user ? <LiveCenter userId={user.id} plan={plan} courses={courses} /> : null,
@@ -247,9 +276,9 @@ const InstructorStudio = () => {
 
   return shell(<div className="flex flex-col gap-5 lg:flex-row">
     {sidebar}
-    <section className="min-w-0 flex-1 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4">
-        <div><h1 className="text-xl font-bold">{titles[view]}</h1><p className="text-xs text-muted-foreground">{p.name} plan · {used}/{limit} courses · {totalStudents} students</p></div>
+    <section className="min-w-0 flex-1 space-y-6">
+      <div className="flex min-h-28 flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-6 py-6">
+        <div><h1 className="text-3xl font-bold">{titles[view]}</h1><p className="mt-2 text-sm text-muted-foreground">{p.name} plan · {used}/{limit} courses · {totalStudents} students</p></div>
         <Button asChild variant="outline"><Link to="/academy">View Academy</Link></Button>
       </div>
       {body[view]}

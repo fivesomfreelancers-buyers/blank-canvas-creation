@@ -118,3 +118,8 @@
 - [x] Retire /index, /support/trust-safety, /freelancer/payouts, /services/:cat/:sub, /jobs/:jobId and /select-role as pages; old addresses redirect (checked in browser).
 - [x] Dashboard Help Center with Support chat, Fivesom News, FAQ and Contact; Support/News removed from dashboard Messages; mocked desktop/mobile check passed.
 - [ ] Verify a real support message, staff reply and notification signed in — external user-managed authentication cannot supply a testing session.
+
+## Instructor workspace and withdrawals (Dec 20)
+- [ ] Expand Instructor Studio panels and add a dedicated Wallet & withdrawals view with $20 minimum and 15% fee.
+- [ ] Check desktop/mobile navigation and withdrawal presentation.
+- [ ] Connect real Academy earnings and withdrawal requests — awaiting how course payments are collected; no verified Academy payment ledger exists.
