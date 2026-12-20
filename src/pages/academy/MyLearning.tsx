@@ -4,7 +4,8 @@ import Navbar from '@/components/Navbar';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { BookOpen, CheckCircle2, ChevronRight, GraduationCap, Lock, MessageSquare, PlayCircle, Trophy, Users, Video } from 'lucide-react';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { BookOpen, CheckCircle2, ChevronRight, GraduationCap, Lock, Menu, MessageSquare, PlayCircle, Trophy, Users, Video } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Avatar, usePeople } from '@/components/academy/people';
 import { db } from '@/lib/academy';
@@ -28,6 +29,9 @@ export default function MyLearning() {
   const [error, setError] = useState('');
   const [lessonId, setLessonId] = useState('');
   const [view, setView] = useState('plan');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const currentSection = sections.find((section) => section.id === view)!;
+  const selectView = (id: string) => { setView(id); setMenuOpen(false); };
   const courseId = params.get('course') || rows?.[0]?.course_id;
   const enrollment = rows?.find((row) => row.course_id === courseId);
   const course = enrollment?.academy_courses;
@@ -75,41 +79,61 @@ export default function MyLearning() {
   };
   const next = lessons?.find((row) => !completed.includes(row.id) && lessonUnlocked(lessons, completed, row.id));
 
-  return <div className="min-h-screen bg-background text-foreground">
-    <SEO title="Student Studio — Fivesom Academy" description="Your courses, lessons, instructors and live classes." canonical="/academy/learning" noindex />
-    <Navbar />
-    <main className="px-3 pb-6 pt-24 sm:px-5 lg:pl-[264px] lg:pr-6">
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-        <div className="flex items-center gap-3"><GraduationCap className="h-8 w-8 text-primary" /><div><h1 className="text-2xl font-bold">Student Studio</h1><p className="text-xs text-muted-foreground">Fivesom Academy</p></div></div>
-        <Button asChild variant="outline" size="sm"><Link to="/courses">Browse courses<ChevronRight className="h-4 w-4" /></Link></Button>
-      </header>
-      {error && <p role="alert" className="mb-4 rounded-lg border border-destructive/30 p-4 text-sm text-destructive">{error}</p>}
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[270px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="min-w-0 border-border lg:fixed lg:bottom-0 lg:left-0 lg:top-16 lg:z-10 lg:w-60 lg:overflow-y-auto lg:border-r lg:bg-card lg:p-4 lg:pt-8">
-          <p className="mb-3 text-xs font-semibold uppercase text-muted-foreground">Learning workspace</p>
-          <nav className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible" aria-label="Student Studio">
-            {sections.map((section) => <Button key={section.id} variant={view === section.id ? 'secondary' : 'ghost'} className={`h-11 shrink-0 justify-start gap-3 lg:w-full ${view === section.id ? 'text-primary' : ''}`} onClick={() => setView(section.id)}><section.icon className="h-4 w-4 shrink-0" />{section.label}</Button>)}
-          </nav>
-          <div className="mt-6 hidden border-t border-border pt-5 lg:block"><p className="text-sm font-medium">Your progress</p><p className="mt-1 text-xs text-muted-foreground">{done} / {lessons?.length ?? 0} lessons completed</p><Progress value={percent} className="mt-3 h-2" /><p className="mt-2 text-xs font-semibold text-primary">{percent}% completed</p></div>
-        </aside>
-        <aside className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-115px)] lg:overflow-y-auto lg:pr-1">
+  const workspaceNav = <nav className="flex flex-col gap-1.5" aria-label="Student Studio">
+    {sections.map((section) => <Button key={section.id} variant={view === section.id ? 'secondary' : 'ghost'} aria-current={view === section.id ? 'page' : undefined} className={`h-12 w-full justify-start gap-3 rounded-xl ${view === section.id ? 'text-primary' : ''}`} onClick={() => selectView(section.id)}><section.icon className="h-5 w-5 shrink-0" />{section.label}</Button>)}
+  </nav>;
+  const coursePanel = <>
           <h2 className="mb-3 text-sm font-semibold">My courses <span className="text-muted-foreground">({rows?.length ?? 0})</span></h2>
           {rows === null && <p className="text-sm text-muted-foreground">Loading courses…</p>}
-          <div className="mb-5 space-y-2">{rows?.map((row) => <Button key={row.id} variant="outline" className={`h-auto w-full justify-start gap-3 whitespace-normal p-3 text-left ${row.course_id === courseId ? 'border-primary bg-primary/5' : ''}`} onClick={() => { setParams({ course: row.course_id }); setView('plan'); }}>
+          <div className="mb-5 space-y-2">{rows?.map((row) => <Button key={row.id} variant="outline" className={`h-auto w-full justify-start gap-3 whitespace-normal p-3 text-left ${row.course_id === courseId ? 'border-primary bg-primary/5' : ''}`} onClick={() => { setParams((previous) => { const updated = new URLSearchParams(previous); updated.set('course', row.course_id); return updated; }); setView('plan'); setMenuOpen(false); }}>
             {row.academy_courses?.thumbnail_url ? <img src={row.academy_courses.thumbnail_url} alt="" className="h-12 w-16 shrink-0 rounded object-cover" /> : <BookOpen className="h-6 w-6 shrink-0 text-primary" />}
             <span className="min-w-0"><span className="line-clamp-2 text-sm font-semibold">{row.academy_courses?.title}</span><span className="mt-1 block text-xs text-muted-foreground">{row.academy_courses?.level || 'Course'}</span></span>
           </Button>)}</div>
           {course && view === 'plan' && <><div className="mb-3 flex items-center justify-between border-t border-border pt-4"><h2 className="text-sm font-semibold">Lessons</h2><span className="text-xs text-muted-foreground">{done}/{lessons?.length ?? 0}</span></div>
-            <div className="max-h-72 space-y-1 overflow-y-auto lg:max-h-none">{lessons === null ? <p className="text-sm text-muted-foreground">Loading lessons…</p> : lessons.map((row, index) => {
+            <div className="space-y-1">{lessons === null ? <p className="text-sm text-muted-foreground">Loading lessons…</p> : lessons.map((row, index) => {
               const unlocked = lessonUnlocked(lessons, completed, row.id); const finished = completed.includes(row.id);
-              return <Button key={row.id} disabled={!unlocked} variant="ghost" className={`h-auto w-full items-start justify-start gap-2 whitespace-normal px-3 py-3 text-left disabled:opacity-60 ${lessonId === row.id ? 'bg-primary/10 text-primary' : ''}`} onClick={() => { setLessonId(row.id); setView('plan'); }}>
+              return <Button key={row.id} disabled={!unlocked} variant="ghost" className={`h-auto w-full items-start justify-start gap-2 whitespace-normal px-3 py-3 text-left disabled:opacity-60 ${lessonId === row.id ? 'bg-primary/10 text-primary' : ''}`} onClick={() => { setLessonId(row.id); setView('plan'); setMenuOpen(false); }}>
                 <span className="mt-0.5 w-4 shrink-0 text-xs text-muted-foreground">{index + 1}</span><span className="min-w-0 flex-1"><span className="block text-sm">{row.title}</span><span className="mt-1 block text-xs text-muted-foreground">{row.module}{row.duration_minutes ? ` · ${row.duration_minutes} min` : ''}</span></span>
                 {finished ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : unlocked ? <PlayCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : <Lock className="mt-0.5 h-4 w-4 shrink-0" />}
               </Button>;
             })}</div>
           </>}
+  </>;
+
+  return <div className="min-h-screen bg-background text-foreground">
+    <SEO title="Student Studio — Fivesom Academy" description="Your courses, lessons, instructors and live classes." canonical="/academy/learning" noindex />
+    <Navbar />
+    <main className="px-4 pb-8 pt-20 sm:px-5 sm:pt-24 lg:pl-[264px] lg:pr-6">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <div className="flex items-center gap-3"><GraduationCap className="h-8 w-8 text-primary" /><div><h1 className="text-2xl font-bold">Student Studio</h1><p className="text-xs text-muted-foreground">Fivesom Academy</p></div></div>
+        <Button asChild variant="outline" size="sm"><Link to="/courses">Browse courses<ChevronRight className="h-4 w-4" /></Link></Button>
+      </header>
+      <div className="sticky top-16 z-10 mb-4 flex items-center gap-3 rounded-2xl border border-border bg-card p-2 shadow-sm lg:hidden">
+        <Button variant="secondary" size="icon" className="h-11 w-11 shrink-0 rounded-xl" aria-label="Open learning menu" onClick={() => setMenuOpen(true)}><Menu className="h-5 w-5" /></Button>
+        <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{currentSection.label}</p><p className="truncate text-xs text-muted-foreground">{course?.title || 'Choose your course'}</p></div>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setMenuOpen(true)}>Courses</Button>
+      </div>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="flex w-[88vw] max-w-sm flex-col gap-5 px-4 pb-6 pt-6">
+          <SheetHeader className="pr-6 text-left"><SheetTitle className="flex items-center gap-2"><GraduationCap className="h-6 w-6 text-primary" />Student Studio</SheetTitle><SheetDescription>Choose a section, course or lesson.</SheetDescription></SheetHeader>
+          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain pr-1">
+            {workspaceNav}
+            <div className="border-t border-border pt-5">{coursePanel}</div>
+            {course && <div className="rounded-xl bg-muted p-4"><p className="text-sm font-semibold">Your progress</p><p className="mt-1 text-xs text-muted-foreground">{done} / {lessons?.length ?? 0} lessons completed</p><Progress value={percent} className="mt-3 h-2" /><p className="mt-2 text-xs font-semibold text-primary">{percent}% completed</p></div>}
+          </div>
+        </SheetContent>
+      </Sheet>
+      {error && <p role="alert" className="mb-4 rounded-lg border border-destructive/30 p-4 text-sm text-destructive">{error}</p>}
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[270px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className="hidden min-w-0 border-border lg:block lg:fixed lg:bottom-0 lg:left-0 lg:top-16 lg:z-10 lg:w-60 lg:overflow-y-auto lg:border-r lg:bg-card lg:p-4 lg:pt-8">
+          <p className="mb-3 text-xs font-semibold uppercase text-muted-foreground">Learning workspace</p>
+          {workspaceNav}
+          <div className="mt-6 hidden border-t border-border pt-5 lg:block"><p className="text-sm font-medium">Your progress</p><p className="mt-1 text-xs text-muted-foreground">{done} / {lessons?.length ?? 0} lessons completed</p><Progress value={percent} className="mt-3 h-2" /><p className="mt-2 text-xs font-semibold text-primary">{percent}% completed</p></div>
         </aside>
-        <div className="min-w-0 space-y-4">
+        <aside className="hidden min-w-0 lg:block lg:sticky lg:top-24 lg:max-h-[calc(100dvh-115px)] lg:overflow-y-auto lg:pr-1">
+          {coursePanel}
+        </aside>
+        <div className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
           {course ? <>
             <header className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1"><h2 className="break-words text-xl font-bold">{course.title}</h2>{instructor && <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><Avatar person={instructor} size={26} /><span>{instructor.full_name} · Instructor</span></div>}</div><span className="text-xs font-medium text-primary">{percent}% complete</span></header>
             {view === 'plan' ? lesson ? <><LessonPlayer key={lesson.id} lesson={lesson} completed={completed.includes(lesson.id)} onComplete={completeLesson} />
