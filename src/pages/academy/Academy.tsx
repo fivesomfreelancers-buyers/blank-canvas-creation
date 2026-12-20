@@ -37,6 +37,7 @@ const Academy = () => {
             {user && <Button asChild variant="secondary"><Link to="/academy/learning">My Learning dashboard</Link></Button>}
             {instructor ? <Button asChild variant="outline"><Link to="/academy/studio">Instructor Studio</Link></Button>
               : <Button asChild variant="outline"><Link to="/academy/become-instructor">Become an Instructor</Link></Button>}
+            <Button asChild variant="ghost"><Link to="/academy/instructor-guide">Watch how teaching works</Link></Button>
           </div>
         </section>
 

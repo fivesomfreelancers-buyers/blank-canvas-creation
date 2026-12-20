@@ -177,7 +177,7 @@ const BecomeInstructor = () => {
 
   return shell(<>
     <div><h1 className="text-2xl font-bold sm:text-3xl">Become an Instructor</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Four short steps. Fields marked * are required. No payment is needed now.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Four short steps. Fields marked * are required. No payment is needed now. <Link to="/academy/instructor-guide" className="font-semibold text-primary underline-offset-2 hover:underline">See the animated guide</Link></p>
       {existing?.review_reason && <p className="mt-3 rounded-lg border border-border p-3 text-sm">Fivesom asked for changes: {existing.review_reason}</p>}</div>
 
     <nav aria-label="Application steps" className="grid grid-cols-4 gap-2">

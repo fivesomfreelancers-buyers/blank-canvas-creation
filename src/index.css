@@ -1038,3 +1038,15 @@
 @keyframes fs-card-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes fs-card-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .fs-bank-card, .fs-bank-card__shine { animation: none; } .fs-bank-card:hover { transform: none; } }
+
+/* Instructor guide demo */
+@keyframes guide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes guide-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes guide-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes guide-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.guide-in { animation: guide-in .5s ease-out both; }
+.guide-fill { transform-origin: left; animation: guide-fill .6s ease-out both; }
+.guide-progress { transform-origin: left; animation: guide-fill linear both; }
+.guide-pop { animation: guide-pop .4s cubic-bezier(.3, 1.5, .5, 1) both; }
+.guide-float { animation: guide-float 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .guide-in, .guide-fill, .guide-progress, .guide-pop, .guide-float { animation: none; } }
