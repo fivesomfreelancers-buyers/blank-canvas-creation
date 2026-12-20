@@ -9,12 +9,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, Trash2, Video, MessagesSquare, LayoutGrid, GraduationCap, ChevronDown, Users, Crown, BookOpen, FilePlus2, Layers, Eye, ClipboardList, Wallet, ArrowUpRight, Wifi } from 'lucide-react';
+import { Loader2, Trash2, Video, MessagesSquare, LayoutGrid, GraduationCap, ChevronDown, Users, Crown, BookOpen, FilePlus2, Layers, Eye, ClipboardList, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import LiveCenter from '@/components/academy/LiveCenter';
 import ExamCenter from '@/components/academy/ExamCenter';
 import InstructorProfile from '@/components/academy/InstructorProfile';
+import AcademyFinance from '@/components/academy/AcademyFinance';
 import CourseChat from '@/components/academy/CourseChat';
 import { ACADEMY_PLANS, courseLimit, db, uploadAcademyFile, uploadPublicCourseMedia, videoDurationSeconds } from '@/lib/academy';
 
@@ -237,32 +238,7 @@ const InstructorStudio = () => {
     </div>),
     all: table(courses), draft: table(by(['draft', 'changes_requested', 'unpublished'])), pending: table(by(['pending_review'])), published: table(by(['published'])), rejected: table(by(['rejected'])),
     profile: user ? <InstructorProfile userId={user.id} courses={courses} /> : null,
-    wallet: (<div className="space-y-6">
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <div className="space-y-4">
-          <div className="fs-bank-card" aria-label="Fivesom instructor wallet card">
-            <span className="fs-bank-card__shine" aria-hidden="true" />
-            <div className="relative flex justify-between"><p className="text-2xl font-extrabold">Fivesom</p><Wifi className="h-6 w-6 rotate-90" /></div>
-            <div className="relative mt-8"><p className="text-sm opacity-85">Available Academy Balance</p><p className="mt-2 text-4xl font-bold">Not available</p></div>
-            <p className="relative mt-8 text-xl font-semibold">{user?.user_metadata?.full_name || user?.user_metadata?.name || 'Fivesom Instructor'}</p>
-            <p className="relative mt-2 text-sm opacity-85">Instructor · {p.name} plan</p>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-5"><p className="font-semibold">Confirmed Academy earnings</p><p className="mt-2 text-sm text-muted-foreground">No verified course-payment records are connected yet. Course-price estimates and freelancer earnings are not an Academy withdrawal balance.</p></div>
-        </div>
-        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <h2 className="flex items-center gap-3 text-2xl font-bold"><ArrowUpRight className="text-primary" />Withdraw Funds</h2>
-          <dl className="mt-6 space-y-5 text-base">
-            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Minimum withdrawal</dt><dd className="font-bold">$20.00</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Fivesom fee</dt><dd className="font-bold">15%</dd></div>
-            <div className="flex justify-between gap-3 border-t border-border pt-5"><dt>Final withdraw amount</dt><dd className="font-bold text-primary">85% of withdrawal</dd></div>
-          </dl>
-          <p className="mt-5 rounded-xl bg-primary/10 p-4 text-sm text-muted-foreground">Example: withdraw $20.00 · Fivesom fee $3.00 · You receive $17.00. This is an example, not your balance.</p>
-          <Button disabled className="mt-6 h-12 w-full text-base">Withdraw</Button>
-          <p className="mt-3 text-sm text-muted-foreground">Withdrawals unlock once verified Academy payments and the instructor payout workflow are connected.</p>
-        </div>
-      </div>
-      <div className="rounded-2xl border border-border bg-card p-6"><h2 className="text-xl font-bold">Transaction History</h2><p className="mt-4 text-sm text-muted-foreground">Academy withdrawal history is not connected yet.</p></div>
-    </div>),
+    wallet: user ? <AcademyFinance instructorId={user.id} holder={user.user_metadata?.full_name || user.user_metadata?.name} /> : null,
     create, content,
     exams: <ExamCenter courses={courses} plan={plan} />,
     live: user ? <LiveCenter userId={user.id} plan={plan} courses={courses} /> : null,

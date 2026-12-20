@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { db, signedUrl } from '@/lib/academy';
 import { readAllPages } from '@/lib/paginatedRead';
+import AcademyFinance from '@/components/academy/AcademyFinance';
 import { academyManagementStats, academyInstructorBreakdown } from '@/lib/adminAcademyStats';
 
 const Box = ({ title, rows }: { title: string; rows: [string, React.ReactNode][] }) => (
@@ -103,7 +104,7 @@ const AdminAcademy = () => {
   const Panel = ({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) => (
     <Card><CardContent className="p-4"><div className="mb-3 flex items-center justify-between gap-2"><p className="font-semibold">{title}</p>{action}</div>{children}</CardContent></Card>);
   const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-4 text-center text-sm text-muted-foreground">{children}</p>;
-  const estimateNote = <p className="text-xs text-muted-foreground">Fivesom has no confirmed Academy payment records yet. Money figures are estimates: students enrolled × each course's current price.</p>;
+  const estimateNote = <p className="text-xs text-muted-foreground">The figures in this section are estimates, separate from the confirmed-payment ledger above: students enrolled × each course's current price.</p>;
 
   return (
     <div className="space-y-4">
@@ -189,11 +190,12 @@ const AdminAcademy = () => {
         </TabsContent>
 
         <TabsContent value="money" className="space-y-4">
+          <AcademyFinance nameOf={nameOf} enrollments={enrolls.map(e => ({ id: e.id, label: `${nameOf(e.student_id)} · ${courseById.get(e.course_id)?.title ?? 'Course'}` }))} />
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Stat icon={DollarSign} label="Estimated course value" value={money(listValue)} hint="At current prices" />
             <Stat icon={Users} label="Paid-course enrollments" value={st.pricedEnrollments} />
             <Stat icon={Users} label="Free enrollments" value={st.freeEnrollments} />
-            <Stat icon={DollarSign} label="Confirmed payments" value="Not recorded" hint="No payment records exist" />
+            <Stat icon={DollarSign} label="Estimated values below" value="Not cash" hint="Confirmed payments appear above" />
           </div>
           {estimateNote}
           <div className="grid gap-4 xl:grid-cols-2">

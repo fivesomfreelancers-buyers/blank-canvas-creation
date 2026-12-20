@@ -123,3 +123,4 @@
 - [ ] Expand Instructor Studio panels and add a dedicated Wallet & withdrawals view with $20 minimum and 15% fee.
 - [ ] Check desktop/mobile navigation and withdrawal presentation.
 - [ ] Connect real Academy earnings and withdrawal requests — awaiting how course payments are collected; no verified Academy payment ledger exists.
+- [ ] Add staff confirmation of external course receipts and manual payout review; verify authorization, fee and balance reservation rules.
