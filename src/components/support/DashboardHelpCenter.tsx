@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { HelpCircle, LifeBuoy, Mail, Megaphone, MessageSquare, Search, Send, ShieldCheck } from 'lucide-react';
+import { HelpCircle, LifeBuoy, Mail, Megaphone, Menu, MessageSquare, Search, Send, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import ChatArea from '@/components/chat/ChatArea';
 import ContactSupportForm from '@/components/support/ContactSupportForm';
@@ -24,6 +26,7 @@ const DashboardHelpCenter: React.FC = () => {
   const tab: Tab = TABS.some(t => t.key === requested) ? (requested as Tab) : 'support';
   const chat = useConversations('system');
   const [query, setQuery] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const setTab = (next: Tab) => setParams(current => {
     const updated = new URLSearchParams(current);
@@ -53,8 +56,8 @@ const DashboardHelpCenter: React.FC = () => {
   const unread = (key: Tab) => (key === 'support' ? support?.unreadCount : key === 'news' ? news?.unreadCount : 0) || 0;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5">
-      <header className="flex flex-wrap items-center gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-5">
+    <div className="mx-auto w-full min-w-0 max-w-6xl space-y-3 md:space-y-5">
+      <header className="hidden flex-wrap items-center gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-5 md:flex">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><LifeBuoy size={24} /></span>
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold text-foreground">Help Center</h1>
@@ -62,7 +65,29 @@ const DashboardHelpCenter: React.FC = () => {
         </div>
       </header>
 
-      <div role="tablist" aria-label="Help Center sections" className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex h-12 items-center gap-3 rounded-xl border border-border bg-card px-2 md:hidden">
+        <Button variant="secondary" size="icon" aria-label="Open Help Center menu" onClick={() => setMenuOpen(true)} className="h-10 w-10 shrink-0 rounded-lg"><Menu size={20} /></Button>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{TABS.find(t => t.key === tab)?.label}</span>
+        <span className="pr-2 text-xs text-muted-foreground">Help menu</span>
+      </div>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="w-[85vw] max-w-sm">
+          <SheetHeader className="text-left">
+            <SheetTitle>Help Center</SheetTitle>
+            <SheetDescription>Contact Fivesom or find an answer.</SheetDescription>
+          </SheetHeader>
+          <nav aria-label="Help Center menu" className="mt-6 space-y-3">
+            {TABS.map(({ key, label, icon: Icon }) => (
+              <Button key={key} variant={tab === key ? 'secondary' : 'ghost'} aria-current={tab === key ? 'page' : undefined} className="h-14 w-full justify-start gap-3 rounded-xl px-4" onClick={() => { setTab(key); setMenuOpen(false); }}>
+                <Icon size={20} className="shrink-0 text-primary" /><span className="flex-1 text-left">{label}</span>
+                {unread(key) > 0 && <span className="rounded-full bg-destructive px-2 py-0.5 text-xs text-destructive-foreground">{unread(key)}</span>}
+              </Button>
+            ))}
+          </nav>
+        </SheetContent>
+      </Sheet>
+
+      <div role="tablist" aria-label="Help Center sections" className="hidden gap-2 pb-1 md:flex">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -79,7 +104,7 @@ const DashboardHelpCenter: React.FC = () => {
       </div>
 
       {(tab === 'support' || tab === 'news') && (
-        <section aria-label={tab === 'support' ? 'Fivesom Support conversation' : 'Fivesom News'} className="flex h-[min(72dvh,680px)] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-border bg-card [&>*]:min-h-0">
+        <section aria-label={tab === 'support' ? 'Fivesom Support conversation' : 'Fivesom News'} className="flex h-[calc(100dvh-140px)] min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card md:h-[min(72dvh,680px)] md:min-h-[420px] md:rounded-2xl [&>*]:min-h-0">
           {chat.loading && !active ? (
             <p className="m-auto text-sm text-muted-foreground">Loading conversation…</p>
           ) : !active ? (

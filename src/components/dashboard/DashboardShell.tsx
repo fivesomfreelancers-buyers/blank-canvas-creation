@@ -129,7 +129,7 @@ const DashboardShell: React.FC<Props> = ({ items, active, onSelect, roleLabel, n
               </div>
             </div>
           </header>
-          <div className="p-3 sm:p-5 lg:p-6"><div className="rounded-[1.5rem] bg-muted/60 p-4 sm:p-6">
+          <div className={active === 'help' ? 'p-2 md:p-5 lg:p-6' : 'p-3 sm:p-5 lg:p-6'}><div className={active === 'help' ? 'md:rounded-[1.5rem] md:bg-muted/60 md:p-6' : 'rounded-[1.5rem] bg-muted/60 p-4 sm:p-6'}>
             {active === 'dashboard' && <section className="dash-fade mb-6 flex flex-col gap-3 rounded-3xl bg-gradient-to-r from-primary to-primary/70 p-5 text-primary-foreground shadow-lg shadow-primary/20 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div className="min-w-0">
                 <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">{greeting}{firstName ? `, ${firstName}` : ''} 👋</h1>
