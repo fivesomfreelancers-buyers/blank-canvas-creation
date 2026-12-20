@@ -125,3 +125,7 @@
 - [x] Connect dedicated confirmed Academy payments and withdrawal requests; no existing enrollments converted to payments.
 - [x] Add staff confirmation of external course receipts and manual payout review; three unit tests and rolled-back database rule checks pass.
 - [ ] Verify a real external receipt and actual payout through signed-in instructor/staff accounts — requires a real received payment and manual payout evidence.
+
+## Instructor Wallet reference layout
+- [x] Match supplied wallet layout while retaining confirmed-student-payment-only withdrawals.
+- [x] Check desktop/mobile view, zero-balance/under-minimum disabling and request dialog using mocked accounts; three wallet tests pass.

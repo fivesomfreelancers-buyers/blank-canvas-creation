@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Wallet, ArrowUpRight, Wifi } from 'lucide-react';
+import { ArrowUpRight, Wifi, Clock, TrendingUp, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { db } from '@/lib/academy';
 import { readAllPages } from '@/lib/paginatedRead';
@@ -17,6 +18,7 @@ export default function AcademyFinance({ instructorId, holder, enrollments = [],
   const staff = !instructorId;
   const client = useQueryClient();
   const [amount, setAmount] = useState('20');
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [destination, setDestination] = useState('');
   const [enrollment, setEnrollment] = useState('');
   const [paid, setPaid] = useState('');
@@ -27,7 +29,7 @@ export default function AcademyFinance({ instructorId, holder, enrollments = [],
     const [payments, withdrawals] = await Promise.all([read('academy_payments'), read('academy_withdrawals')]);
     return { payments, withdrawals };
   }});
-  const write = useMutation({ mutationFn: async ({ fn, args }: { fn: string; args: Record<string, unknown> }) => { const { data, error } = await db.rpc(fn, args); if (error) throw error; return data; }, onSuccess: (_, v) => { client.invalidateQueries({ queryKey: ['academy-finance'] }); toast.success(v.fn === 'academy_confirm_payment' ? 'Payment confirmed and credited to Academy earnings.' : v.fn === 'academy_request_withdrawal' ? 'Withdrawal request submitted for staff review.' : 'Withdrawal updated.'); }, onError: (e: any) => toast.error(e.message) });
+  const write = useMutation({ mutationFn: async ({ fn, args }: { fn: string; args: Record<string, unknown> }) => { const { data, error } = await db.rpc(fn, args); if (error) throw error; return data; }, onSuccess: (_, v) => { client.invalidateQueries({ queryKey: ['academy-finance'] }); if (v.fn === 'academy_request_withdrawal') setWithdrawOpen(false); toast.success(v.fn === 'academy_confirm_payment' ? 'Payment confirmed and credited to Academy earnings.' : v.fn === 'academy_request_withdrawal' ? 'Withdrawal request submitted for staff review.' : 'Withdrawal updated.'); }, onError: (e: any) => toast.error(e.message) });
   if (query.isLoading) return <p className="p-6 text-muted-foreground">Loading Academy wallet…</p>;
   if (query.isError) return <div className="rounded-2xl border border-destructive p-6"><p>Academy wallet could not be loaded. No balance is shown.</p><Button variant="outline" onClick={() => query.refetch()}>Retry</Button></div>;
   const { payments, withdrawals } = query.data!;
@@ -35,24 +37,52 @@ export default function AcademyFinance({ instructorId, holder, enrollments = [],
   const preview = academyWithdrawalPreview(Number(amount), totals.available);
   const confirmed = new Set(payments.map(p => p.enrollment_id));
   const availableEnrollments = enrollments.filter(e => !confirmed.has(e.id));
-  return <div className="space-y-6">
-    <div className="grid gap-4 sm:grid-cols-3">{[['Confirmed earnings', totals.total], ['Pending withdrawals', totals.pending], ['Completed withdrawals', totals.completed]].map(([label, value]) => <div key={label} className="rounded-2xl border border-border bg-card p-5"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-bold">{money(Number(value))}</p></div>)}</div>
+  return <div className={staff ? "space-y-6" : "mx-auto w-full max-w-5xl space-y-6"}>
+    {!staff && <div><h2 className="text-3xl font-bold">Wallet</h2><p className="mt-1 text-muted-foreground">Manage your earnings and withdrawals</p></div>}
+    {staff && <div className="grid gap-4 sm:grid-cols-3">{[['Confirmed earnings', totals.total], ['Pending withdrawals', totals.pending], ['Completed withdrawals', totals.completed]].map(([label, value]) => <div key={label} className="rounded-2xl border border-border bg-card p-5"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-bold">{money(Number(value))}</p></div>)}</div>}
     {staff ? <form className="space-y-4 rounded-2xl border border-border bg-card p-6" onSubmit={e => { e.preventDefault(); write.mutate({ fn: 'academy_confirm_payment', args: { _enrollment_id: enrollment, _amount: Number(paid), _reference: reference } }); }}>
       <h2 className="text-xl font-bold">Confirm external course payment</h2><p className="text-sm text-muted-foreground">Only confirm money actually received through mobile money or bank transfer. One payment per enrollment; the receipt reference must be unique.</p>
       <Label>Student & course</Label><Select value={enrollment} onValueChange={setEnrollment}><SelectTrigger aria-label="Student & course"><SelectValue placeholder="Choose enrollment" /></SelectTrigger><SelectContent>{availableEnrollments.map(e => <SelectItem key={e.id} value={e.id}>{e.label}</SelectItem>)}</SelectContent></Select>
       <div className="grid gap-4 sm:grid-cols-2"><div className="space-y-2"><Label htmlFor="academy-paid">Amount received (USD)</Label><Input id="academy-paid" type="number" min="0.01" step="0.01" required value={paid} onChange={e => setPaid(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="academy-reference">Receipt reference</Label><Input id="academy-reference" required minLength={3} maxLength={200} value={reference} onChange={e => setReference(e.target.value)} /></div></div>
       <Button disabled={!enrollment || write.isPending}>Confirm received payment</Button>
-    </form> : <div className="grid items-start gap-6 xl:grid-cols-2">
-      <div className="fs-bank-card" aria-label="Fivesom instructor wallet card"><span className="fs-bank-card__shine" aria-hidden="true" /><div className="relative flex justify-between"><p className="text-2xl font-extrabold">Fivesom</p><Wifi className="h-6 w-6 rotate-90" /></div><div className="relative mt-8"><p className="text-sm opacity-85">Available Academy Balance</p><p className="mt-2 text-5xl font-bold">{money(totals.available)}</p></div><p className="relative mt-8 text-xl font-semibold">{holder || 'Fivesom Instructor'}</p><p className="relative mt-2 text-sm opacity-85">Instructor · Academy earnings only</p></div>
-      <form className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8" onSubmit={e => { e.preventDefault(); if (preview.allowed) write.mutate({ fn: 'academy_request_withdrawal', args: { _amount: Number(amount), _destination: destination } }); }}>
-        <h2 className="flex items-center gap-3 text-2xl font-bold"><Wallet className="text-primary" />Withdraw Funds</h2>
-        <div className="space-y-2"><Label htmlFor="academy-withdraw-amount">Withdrawal amount (USD)</Label><Input id="academy-withdraw-amount" type="number" min={20} step="0.01" max={totals.available} required value={amount} onChange={e => setAmount(e.target.value)} /></div>
-        <div className="space-y-2"><Label htmlFor="academy-destination">Payment provider & account</Label><Input id="academy-destination" required minLength={5} maxLength={500} placeholder="Mobile money or bank · account name and number" value={destination} onChange={e => setDestination(e.target.value)} /></div>
-        <dl className="space-y-3"><div className="flex justify-between"><dt>Minimum withdrawal</dt><dd className="font-bold">$20.00</dd></div><div className="flex justify-between"><dt>Fivesom fee (15%)</dt><dd className="font-bold">-{money(preview.fee)}</dd></div><div className="flex justify-between border-t pt-3"><dt>Final withdraw amount</dt><dd className="text-2xl font-bold text-primary">{money(preview.net)}</dd></div></dl>
-        <Button disabled={!preview.allowed || destination.trim().length < 5 || write.isPending} className="h-12 w-full"><ArrowUpRight />Withdraw</Button>
-        <p className="text-sm text-muted-foreground">Minimum $20.00 before the 15% fee. Only payments confirmed by Admin/Founder count. Pending requests reserve your balance; staff sends the payout manually.</p>
-      </form>
-    </div>}
+    </form> : <>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start">
+        <div className="space-y-4">
+          <div className="fs-bank-card" aria-label="Fivesom instructor wallet card">
+            <span className="fs-bank-card__shine" aria-hidden="true" />
+            <div className="relative flex items-start justify-between"><p className="text-xl font-extrabold tracking-tight">Fivesom</p><Wifi className="h-6 w-6 rotate-90 opacity-90" aria-hidden="true" /></div>
+            <div className="relative mt-5 flex items-end justify-between gap-4"><span className="fs-bank-card__chip" aria-hidden="true" /><div className="text-right"><p className="text-xs font-medium opacity-85">Available Balance</p><p className="text-4xl font-extrabold tabular-nums">{money(totals.available)}</p></div></div>
+            <p className="relative mt-6 truncate text-lg font-semibold uppercase tracking-[0.28em]">{holder || 'Fivesom Instructor'}</p>
+            <div className="relative mt-3 flex items-end justify-between"><div className="text-[10px] font-semibold uppercase tracking-wider"><p className="opacity-70">Academy</p><p className="text-sm tracking-normal">Instructor</p></div><div className="flex" aria-hidden="true"><span className="fs-bank-card__dot" /><span className="fs-bank-card__dot fs-bank-card__dot--light" /></div></div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="rounded-xl border border-border bg-card p-4"><p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5" />Pending Withdrawals</p><p className="mt-1 text-2xl font-bold tabular-nums">{money(totals.pending)}</p><p className="text-[11px] text-muted-foreground">Reserved for staff review</p></div>
+            <div className="rounded-xl border border-border bg-card p-4"><p className="flex items-center gap-1.5 text-xs text-muted-foreground"><TrendingUp className="h-3.5 w-3.5" />Total Earned</p><p className="mt-1 text-2xl font-bold tabular-nums">{money(totals.total)}</p><p className="text-[11px] text-muted-foreground">Confirmed student payments</p></div>
+          </div>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
+          <h2 className="flex items-center gap-3 text-xl font-bold"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary"><ArrowUpRight className="h-5 w-5" /></span>Withdraw Funds</h2>
+          <dl className="mt-5 space-y-3 text-sm">
+            <div className="flex justify-between"><dt className="text-muted-foreground">Available balance</dt><dd className="font-bold">{money(totals.available)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Fivesom fee (15%)</dt><dd className="font-semibold text-destructive">-{money(academyWithdrawalPreview(totals.available, totals.available).fee)}</dd></div>
+            <div className="flex items-center justify-between border-t border-border pt-3"><dt className="font-semibold">Final withdraw amount</dt><dd className="text-2xl font-extrabold text-primary">{money(academyWithdrawalPreview(totals.available, totals.available).net)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Minimum withdrawal</dt><dd className="font-bold">$20.00</dd></div>
+          </dl>
+          <div className="mt-4"><div className="mb-1 flex justify-between text-[11px] text-muted-foreground"><span>{money(totals.available)} available</span><span>$20.00 minimum</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, totals.available / 20 * 100)}%` }} /></div></div>
+          <p className="mt-4 flex gap-2 rounded-xl bg-primary/10 p-3 text-xs text-muted-foreground"><Info className="h-4 w-4 shrink-0 text-primary" />Only real student payments confirmed by Admin/Founder are withdrawable. Course-price estimates and gig earnings are excluded.</p>
+          <Button disabled={totals.available < 20 || write.isPending} onClick={() => { setAmount(String(totals.available)); setWithdrawOpen(true); }} className="mt-4 h-12 w-full text-base"><ArrowUpRight />Withdraw</Button>
+          {totals.available < 20 && <p className="mt-2 text-center text-xs text-muted-foreground">Reach $20.00 to unlock withdrawals.</p>}
+        </div>
+      </div>
+      <Dialog open={withdrawOpen} onOpenChange={setWithdrawOpen}><DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl"><DialogHeader><DialogTitle>Request withdrawal</DialogTitle><DialogDescription>Choose an amount from your confirmed Academy balance. Staff sends payouts manually.</DialogDescription></DialogHeader>
+        <form className="space-y-4" onSubmit={e => { e.preventDefault(); if (preview.allowed) write.mutate({ fn: 'academy_request_withdrawal', args: { _amount: Number(amount), _destination: destination } }); }}>
+          <div className="space-y-2"><Label htmlFor="academy-withdraw-amount">Withdrawal amount (USD)</Label><Input id="academy-withdraw-amount" type="number" min={20} step="0.01" max={totals.available} required value={amount} onChange={e => setAmount(e.target.value)} /></div>
+          <div className="space-y-2"><Label htmlFor="academy-destination">Payment provider & account</Label><Input id="academy-destination" required minLength={5} maxLength={500} placeholder="Mobile money or bank · account name and number" value={destination} onChange={e => setDestination(e.target.value)} /></div>
+          <dl className="space-y-3 text-sm"><div className="flex justify-between"><dt>Fivesom fee (15%)</dt><dd>-{money(preview.fee)}</dd></div><div className="flex justify-between border-t pt-3"><dt>Final withdraw amount</dt><dd className="text-xl font-bold text-primary">{money(preview.net)}</dd></div></dl>
+          <Button disabled={!preview.allowed || destination.trim().length < 5 || write.isPending} className="h-12 w-full">Submit withdrawal request</Button>
+        </form>
+      </DialogContent></Dialog>
+    </>}
     <div className="space-y-4 rounded-2xl border border-border bg-card p-6"><h2 className="text-xl font-bold">{staff ? 'Instructor withdrawal requests' : 'Transaction History'}</h2>{!withdrawals.length && <p className="text-sm text-muted-foreground">No Academy withdrawal requests yet.</p>}
       {withdrawals.map(w => <div key={w.id} className="space-y-3 rounded-xl border border-border p-4"><div className="flex flex-wrap justify-between gap-3"><div><p className="font-semibold">{staff ? nameOf(w.instructor_id) : 'Academy withdrawal'} · {money(w.amount)}</p><p className="break-words text-sm text-muted-foreground">{w.destination}</p><p className="text-xs text-muted-foreground">{new Date(w.created_at).toLocaleDateString()} · Fee {money(w.fee_amount)} · Net {money(w.net_amount)}</p>{w.payment_reference && <p className="text-sm">Payout reference: {w.payment_reference}</p>}{w.review_note && <p className="text-sm">Staff note: {w.review_note}</p>}</div><Badge variant="secondary" className="h-fit capitalize">{w.status}</Badge></div>
         {staff && w.status === 'pending' && <div className="grid gap-3 sm:grid-cols-2"><Input aria-label={`Payout reference ${w.id}`} placeholder="Actual payout reference (after sending money)" value={reviews[w.id]?.reference ?? ''} onChange={e => setReviews({ ...reviews, [w.id]: { note: reviews[w.id]?.note ?? '', reference: e.target.value } })} /><Input aria-label={`Review note ${w.id}`} placeholder="Staff note / rejection reason" value={reviews[w.id]?.note ?? ''} onChange={e => setReviews({ ...reviews, [w.id]: { reference: reviews[w.id]?.reference ?? '', note: e.target.value } })} /><Button disabled={write.isPending || (reviews[w.id]?.reference.trim().length ?? 0) < 3} onClick={() => write.mutate({ fn: 'academy_review_withdrawal', args: { _id: w.id, _decision: 'completed', _reference: reviews[w.id]?.reference, _note: reviews[w.id]?.note } })}>Mark paid</Button><Button variant="destructive" disabled={write.isPending || (reviews[w.id]?.note.trim().length ?? 0) < 3} onClick={() => write.mutate({ fn: 'academy_review_withdrawal', args: { _id: w.id, _decision: 'rejected', _note: reviews[w.id]?.note } })}>Reject request</Button></div>}
