@@ -41,3 +41,26 @@ test('Academy figures remain separate and course prices cannot count as verified
   assert.equal(stats.pending, 1);
   assert.equal(stats.verifiedRevenue, null);
 });
+test('each instructor gets only their own distinct students and an estimated value', async () => {
+  const { academyInstructorBreakdown } = await import('../src/lib/adminAcademyStats');
+  const rows = academyInstructorBreakdown([
+    { id: 'a1', instructor_id: 'A', price: 10, status: 'published' },
+    { id: 'a2', instructor_id: 'A', price: 0, status: 'draft' },
+    { id: 'b1', instructor_id: 'B', price: 5, status: 'published' },
+  ], [
+    { id: '1', course_id: 'a1', student_id: 's1', created_at: '2026-12-02' },
+    { id: '2', course_id: 'a2', student_id: 's1', created_at: '2026-12-01' },
+    { id: '3', course_id: 'a1', student_id: 's2', created_at: '2026-12-03' },
+    { id: '4', course_id: 'b1', student_id: 's1', created_at: '2026-12-04' },
+  ], ['C']);
+  const a = rows.find(r => r.instructorId === 'A')!, b = rows.find(r => r.instructorId === 'B')!, c = rows.find(r => r.instructorId === 'C')!;
+  assert.equal(a.students.length, 2);
+  assert.equal(a.enrollments, 3);
+  assert.equal(a.pricedEnrollments, 2);
+  assert.equal(a.listValue, 20);
+  assert.equal(a.published, 1);
+  assert.deepEqual(a.students.find(s => s.studentId === 's1'), { studentId: 's1', courseIds: ['a1', 'a2'], firstJoined: '2026-12-01' });
+  assert.equal(b.students.length, 1);
+  assert.equal(b.listValue, 5);
+  assert.equal(c.students.length, 0);
+});

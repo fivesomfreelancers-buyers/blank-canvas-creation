@@ -1,4 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Input } from '@/components/ui/input';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { BookOpen, Clock, DollarSign, GraduationCap, Search, Users } from 'lucide-react';
+import { fetchAdminProfiles, displayName, type AdminProfile } from '@/lib/adminUsers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { db, signedUrl } from '@/lib/academy';
 import { readAllPages } from '@/lib/paginatedRead';
-import { academyManagementStats } from '@/lib/adminAcademyStats';
+import { academyManagementStats, academyInstructorBreakdown } from '@/lib/adminAcademyStats';
 
 const Box = ({ title, rows }: { title: string; rows: [string, React.ReactNode][] }) => (
   <Card><CardContent className="p-4"><p className="mb-2 font-semibold">{title}</p>
@@ -24,6 +29,12 @@ const AdminAcademy = () => {
   const [notes, setNotes] = useState('');
 
   const [enrolls, setEnrolls] = useState<any[]>([]);
+  const [people, setPeople] = useState<Map<string, AdminProfile>>(new Map());
+  const [peopleError, setPeopleError] = useState(false);
+  const [q, setQ] = useState('');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') || 'overview';
+  const setParam = (k: string, v: string | null) => setParams((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n; }, { replace: true });
   const load = async () => {
     try {
       const [a, c, e] = await Promise.all([
@@ -32,6 +43,8 @@ const AdminAcademy = () => {
         readAllPages<any>((f, t) => db.from('academy_enrollments').select('id,course_id,student_id,created_at').order('id').range(f, t)),
       ]);
       setApps(a); setCourses(c); setEnrolls(e);
+      // Names and emails come from the staff-only directory; the dashboard still works if it is unavailable.
+      fetchAdminProfiles([...a.map((x) => x.user_id), ...c.map((x) => x.instructor_id), ...e.map((x) => x.student_id)]).then(setPeople).catch(() => setPeopleError(true));
     } catch (err: any) { toast.error(`Could not load Academy data: ${err.message}`); }
   };
   useEffect(() => { load(); }, []);
@@ -57,42 +70,142 @@ const AdminAcademy = () => {
   };
   const pending = apps.filter((a) => a.status === 'pending_review').length;
   const st = academyManagementStats(courses, enrolls, apps);
-  const listValue = enrolls.reduce((sum, e) => sum + Number(courses.find((c) => c.id === e.course_id)?.price ?? 0), 0);
-  const perCourse = courses.map((c) => { const n = enrolls.filter((e) => e.course_id === c.id).length; return { ...c, n, value: n * Number(c.price) }; }).sort((x, y) => y.value - x.value);
-  const Stat = ({ label, value, tone }: { label: string; value: React.ReactNode; tone: string }) => (
-    <Card className={`border-l-4 ${tone}`}><CardContent className="p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="text-2xl font-bold mt-1">{value}</p></CardContent></Card>);
+  const money = (n: number) => `$${n.toFixed(2)}`;
+  const date = (d?: string) => (d ? new Date(d).toLocaleDateString() : '—');
+  const courseById = useMemo(() => new Map(courses.map((c) => [c.id, c])), [courses]);
+  const appByUser = useMemo(() => new Map(apps.map((a) => [a.user_id, a])), [apps]);
+  const nameOf = (id: string) => appByUser.get(id)?.display_name || displayName(people.get(id), 'Fivesom member');
+  const instructors = useMemo(() => academyInstructorBreakdown(courses, enrolls, apps.filter((a) => a.status === 'approved').map((a) => a.user_id)), [courses, enrolls, apps]);
+  const listValue = instructors.reduce((s, r) => s + r.listValue, 0);
+  const perCourse = useMemo(() => courses.map((c) => { const n = enrolls.filter((e) => e.course_id === c.id).length; return { ...c, n, value: n * Number(c.price) }; }).sort((x, y) => y.value - x.value || y.n - x.n), [courses, enrolls]);
+  const allStudents = useMemo(() => {
+    const m = new Map<string, { id: string; courseIds: string[]; joined: string }>();
+    for (const e of enrolls) { const s = m.get(e.student_id); if (!s) m.set(e.student_id, { id: e.student_id, courseIds: [e.course_id], joined: e.created_at }); else { s.courseIds.push(e.course_id); if (e.created_at < s.joined) s.joined = e.created_at; } }
+    return [...m.values()].sort((a, b) => b.joined.localeCompare(a.joined));
+  }, [enrolls]);
+  const needle = q.trim().toLowerCase();
+  const matches = (id: string) => !needle || `${nameOf(id)} ${people.get(id)?.email ?? ''}`.toLowerCase().includes(needle);
+  const shownInstructors = instructors.filter((r) => matches(r.instructorId));
+  const selected = instructors.find((r) => r.instructorId === params.get('instructor')) ?? shownInstructors[0];
+  const selApp = selected && appByUser.get(selected.instructorId);
+  const selProfile = selected && people.get(selected.instructorId);
+  const recent = [...enrolls].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 6);
+  const pendingCourses = courses.filter((c) => c.status === 'pending_review');
+  const planBadge = (plan?: string) => plan ? <Badge className={plan === 'platinum' ? 'bg-slate-300 text-slate-900' : 'bg-yellow-400 text-yellow-950'}>{plan}</Badge> : <Badge variant="secondary">No plan</Badge>;
+  const Person = ({ id, sub }: { id: string; sub?: React.ReactNode }) => (
+    <div className="flex min-w-0 items-center gap-3">
+      <Avatar className="h-9 w-9 shrink-0"><AvatarImage src={people.get(id)?.profile_image_url ?? undefined} className="object-cover" /><AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">{nameOf(id).slice(0, 2).toUpperCase()}</AvatarFallback></Avatar>
+      <div className="min-w-0"><p className="truncate text-sm font-medium">{nameOf(id)}</p><p className="truncate text-xs text-muted-foreground">{sub ?? people.get(id)?.email ?? '—'}</p></div>
+    </div>);
+  const Stat = ({ label, value, icon: Icon, hint }: { label: string; value: React.ReactNode; icon: React.ElementType; hint?: string }) => (
+    <Card><CardContent className="flex items-center gap-3 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
+      <div className="min-w-0"><p className="text-xs leading-tight text-muted-foreground">{label}</p><p className="text-xl font-bold leading-tight">{value}</p>{hint && <p className="text-[11px] leading-tight text-muted-foreground">{hint}</p>}</div></CardContent></Card>);
+  const Panel = ({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) => (
+    <Card><CardContent className="p-4"><div className="mb-3 flex items-center justify-between gap-2"><p className="font-semibold">{title}</p>{action}</div>{children}</CardContent></Card>);
+  const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-4 text-center text-sm text-muted-foreground">{children}</p>;
+  const estimateNote = <p className="text-xs text-muted-foreground">Fivesom has no confirmed Academy payment records yet. Money figures are estimates: students enrolled × each course's current price.</p>;
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Fivesom Academy</h1>
-      <Tabs defaultValue="overview">
-        <TabsList className="flex-wrap h-auto"><TabsTrigger value="overview">Overview</TabsTrigger><TabsTrigger value="money">Course sales</TabsTrigger><TabsTrigger value="apps">Instructor Applications {pending > 0 && <Badge className="ml-2">{pending}</Badge>}</TabsTrigger><TabsTrigger value="courses">Courses</TabsTrigger></TabsList>
+      <div className="flex flex-wrap items-end justify-between gap-2"><div><h1 className="text-2xl font-bold">Fivesom Academy</h1><p className="text-sm text-muted-foreground">Instructors, students, courses and money in one place.</p></div>
+        {peopleError && <Badge variant="destructive">Member names could not be loaded</Badge>}</div>
+      <Tabs value={tab} onValueChange={(v) => setParam('tab', v === 'overview' ? null : v)}>
+        <TabsList className="h-auto flex-wrap justify-start"><TabsTrigger value="overview">Dashboard</TabsTrigger><TabsTrigger value="instructors">Instructors</TabsTrigger><TabsTrigger value="students">Students</TabsTrigger><TabsTrigger value="money">Money</TabsTrigger><TabsTrigger value="apps">Applications {pending > 0 && <Badge className="ml-2">{pending}</Badge>}</TabsTrigger><TabsTrigger value="courses">Courses {pendingCourses.length > 0 && <Badge className="ml-2">{pendingCourses.length}</Badge>}</TabsTrigger></TabsList>
+
         <TabsContent value="overview" className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Stat label="Approved instructors" value={st.approved} tone="border-l-green-500" />
-            <Stat label="Pending applications" value={st.pending} tone="border-l-amber-500" />
-            <Stat label="Golden plan" value={st.golden} tone="border-l-yellow-400" />
-            <Stat label="Platinum plan" value={st.platinum} tone="border-l-slate-300" />
-            <Stat label="Courses" value={st.courses} tone="border-l-blue-500" />
-            <Stat label="Published courses" value={st.published} tone="border-l-blue-400" />
-            <Stat label="Students (unique)" value={st.students} tone="border-l-purple-500" />
-            <Stat label="Enrollments" value={st.enrollments} tone="border-l-purple-400" />
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <Stat icon={GraduationCap} label="Instructors" value={st.approved} hint={`${st.golden} Golden · ${st.platinum} Platinum`} />
+            <Stat icon={Users} label="Students" value={st.students} hint={`${st.enrollments} enrollments`} />
+            <Stat icon={BookOpen} label="Courses" value={st.courses} hint={`${st.published} published`} />
+            <Stat icon={DollarSign} label="Est. course value" value={money(listValue)} hint="Not confirmed" />
           </div>
-          <Card><CardContent className="p-4"><p className="font-semibold mb-3">Instructors by plan</p>
-            {apps.filter((a) => a.status === 'approved').length === 0 ? <p className="text-sm text-muted-foreground">No approved instructors yet.</p> :
-            <div className="divide-y">{apps.filter((a) => a.status === 'approved').map((a) => (<div key={a.id} className="py-2 flex items-center gap-3 text-sm"><span className="flex-1">{a.display_name || a.legal_name}</span><Badge className={a.plan === 'platinum' ? 'bg-slate-300 text-slate-900' : 'bg-yellow-400 text-yellow-950'}>{a.plan}</Badge><span className="text-muted-foreground">{courses.filter((c) => c.instructor_id === a.user_id).length} courses</span></div>))}</div>}
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Panel title="Needs your attention">
+              <div className="space-y-2 text-sm">
+                <button onClick={() => setParam('tab', 'apps')} className="flex w-full items-center justify-between rounded-lg border p-3 text-left hover:bg-muted/50"><span className="flex items-center gap-2"><Clock className="h-4 w-4 text-amber-500" />Instructor applications waiting</span><Badge variant={pending ? 'default' : 'secondary'}>{pending}</Badge></button>
+                <button onClick={() => setParam('tab', 'courses')} className="flex w-full items-center justify-between rounded-lg border p-3 text-left hover:bg-muted/50"><span className="flex items-center gap-2"><Clock className="h-4 w-4 text-amber-500" />Courses waiting for review</span><Badge variant={pendingCourses.length ? 'default' : 'secondary'}>{pendingCourses.length}</Badge></button>
+              </div>
+            </Panel>
+            <Panel title="Top instructors" action={<Button size="sm" variant="ghost" onClick={() => setParam('tab', 'instructors')}>View all</Button>}>
+              {instructors.length === 0 ? <Empty>No instructors yet.</Empty> : <div className="space-y-3">{instructors.slice(0, 5).map((r) => (
+                <button key={r.instructorId} onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set('tab', 'instructors'); n.set('instructor', r.instructorId); return n; }, { replace: true })} className="flex w-full items-center justify-between gap-3 text-left">
+                  <Person id={r.instructorId} sub={`${r.courseIds.length} courses · ${r.students.length} students`} /><span className="shrink-0 text-sm font-semibold">{money(r.listValue)}</span></button>))}</div>}
+            </Panel>
+            <Panel title="Latest enrollments" action={<Button size="sm" variant="ghost" onClick={() => setParam('tab', 'students')}>View all</Button>}>
+              {recent.length === 0 ? <Empty>No students enrolled yet.</Empty> : <div className="space-y-3">{recent.map((e) => (
+                <div key={e.id} className="flex items-center justify-between gap-3"><Person id={e.student_id} sub={courseById.get(e.course_id)?.title ?? 'Course removed'} /><span className="shrink-0 text-xs text-muted-foreground">{date(e.created_at)}</span></div>))}</div>}
+            </Panel>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="instructors">
+          <div className="grid gap-4 lg:grid-cols-[320px,1fr]">
+            <Card className="self-start"><CardContent className="p-3">
+              <div className="relative mb-2"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Search instructors" placeholder="Search instructors" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" /></div>
+              {shownInstructors.length === 0 ? <Empty>No instructors found.</Empty> : <div className="max-h-[70vh] space-y-1 overflow-y-auto">{shownInstructors.map((r) => (
+                <button key={r.instructorId} onClick={() => setParam('instructor', r.instructorId)} aria-pressed={selected?.instructorId === r.instructorId} className={`flex w-full items-center justify-between gap-2 rounded-lg p-2 text-left hover:bg-muted/60 ${selected?.instructorId === r.instructorId ? 'bg-primary/10 ring-1 ring-primary/40' : ''}`}>
+                  <Person id={r.instructorId} sub={`${r.students.length} students · ${r.courseIds.length} courses`} />{planBadge(appByUser.get(r.instructorId)?.plan)}</button>))}</div>}
+            </CardContent></Card>
+            {!selected ? <Card><CardContent className="p-6"><Empty>Select an instructor to see their details.</Empty></CardContent></Card> : (
+              <div className="min-w-0 space-y-4">
+                <Card><CardContent className="flex flex-wrap items-center gap-4 p-4">
+                  <div className="min-w-0 flex-1"><Person id={selected.instructorId} /></div>
+                  {planBadge(selApp?.plan)}<Badge variant="secondary">{(selApp?.status ?? 'no application').replace('_', ' ')}</Badge>
+                  {selApp && <Button size="sm" variant="outline" onClick={() => { setParam('tab', 'apps'); view(selApp); }}>Open application</Button>}
+                </CardContent></Card>
+                <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                  <Stat icon={Users} label="Students" value={selected.students.length} hint={`${selected.enrollments} enrollments`} />
+                  <Stat icon={BookOpen} label="Courses" value={selected.courseIds.length} hint={`${selected.published} published`} />
+                  <Stat icon={DollarSign} label="Est. earnings" value={money(selected.listValue)} hint="At current prices" />
+                  <Stat icon={GraduationCap} label="Paid enrollments" value={selected.pricedEnrollments} hint={`${selected.enrollments - selected.pricedEnrollments} free`} />
+                </div>
+                <div className="grid gap-4 xl:grid-cols-2">
+                  <Box title="Instructor details" rows={[['Email', selProfile?.email], ['Phone', selApp?.phone], ['Location', [selApp?.city, selApp?.country].filter(Boolean).join(', ')], ['Expertise', selApp?.expertise], ['Experience', selApp ? `${selApp.years_experience} years` : ''], ['Languages', selApp?.teaching_languages?.join(', ')], ['Approved', selApp?.reviewed_at ? date(selApp.reviewed_at) : '']]} />
+                  <Panel title={`Courses (${selected.courseIds.length})`}>
+                    {selected.courseIds.length === 0 ? <Empty>No courses created yet.</Empty> : <div className="divide-y text-sm">{selected.courseIds.map((id) => { const c = courseById.get(id); const n = enrolls.filter((e) => e.course_id === id).length; return (
+                      <div key={id} className="flex items-center justify-between gap-3 py-2"><div className="min-w-0"><p className="truncate font-medium">{c.title}</p><p className="text-xs text-muted-foreground">{Number(c.price) === 0 ? 'Free' : money(Number(c.price))} · {n} students · {c.status.replace('_', ' ')}</p></div><span className="shrink-0 font-semibold">{money(n * Number(c.price))}</span></div>); })}</div>}
+                  </Panel>
+                </div>
+                <Panel title={`Students of ${nameOf(selected.instructorId)} (${selected.students.length})`}>
+                  {selected.students.length === 0 ? <Empty>No students have enrolled yet.</Empty> : <div className="grid gap-2 md:grid-cols-2">{selected.students.map((s) => (
+                    <div key={s.studentId} className="rounded-lg border p-3"><Person id={s.studentId} /><p className="mt-2 text-xs text-muted-foreground">Joined {date(s.firstJoined)} · {s.courseIds.map((id) => courseById.get(id)?.title).filter(Boolean).join(', ')}</p></div>))}</div>}
+                </Panel>
+                {estimateNote}
+              </div>)}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="students" className="space-y-3">
+          <div className="relative max-w-sm"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Search students" placeholder="Search students" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" /></div>
+          <Card><CardContent className="overflow-x-auto p-0">
+            {allStudents.filter((s) => matches(s.id)).length === 0 ? <Empty>No students found.</Empty> :
+            <table className="w-full min-w-[640px] text-sm"><thead><tr className="border-b text-left text-muted-foreground"><th className="p-3">Student</th><th className="p-3">Courses</th><th className="p-3">Instructors</th><th className="p-3">Joined</th></tr></thead>
+              <tbody>{allStudents.filter((s) => matches(s.id)).map((s) => (<tr key={s.id} className="border-b align-top last:border-0">
+                <td className="p-3"><Person id={s.id} /></td>
+                <td className="p-3">{s.courseIds.map((id) => courseById.get(id)?.title).filter(Boolean).join(', ') || '—'}</td>
+                <td className="p-3">{[...new Set(s.courseIds.map((id) => courseById.get(id)?.instructor_id).filter(Boolean))].map((id) => nameOf(id as string)).join(', ') || '—'}</td>
+                <td className="p-3 whitespace-nowrap">{date(s.joined)}</td></tr>))}</tbody></table>}
           </CardContent></Card>
         </TabsContent>
+
         <TabsContent value="money" className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Stat label="Paid-course enrollments" value={st.pricedEnrollments} tone="border-l-green-500" />
-            <Stat label="Free enrollments" value={st.freeEnrollments} tone="border-l-blue-500" />
-            <Stat label="Value at current prices" value={`$${listValue.toFixed(2)}`} tone="border-l-amber-500" />
-            <Stat label="Verified payments" value="Not recorded" tone="border-l-red-500" />
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <Stat icon={DollarSign} label="Estimated course value" value={money(listValue)} hint="At current prices" />
+            <Stat icon={Users} label="Paid-course enrollments" value={st.pricedEnrollments} />
+            <Stat icon={Users} label="Free enrollments" value={st.freeEnrollments} />
+            <Stat icon={DollarSign} label="Confirmed payments" value="Not recorded" hint="No payment records exist" />
           </div>
-          <p className="text-xs text-muted-foreground">Enrollment records do not store the amount paid, so this value uses each course's current price and is not confirmed income.</p>
-          <Card><CardContent className="p-0"><table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground border-b"><th className="p-3">Course</th><th className="p-3">Price</th><th className="p-3">Students</th><th className="p-3">Value</th></tr></thead>
-            <tbody>{perCourse.map((c) => (<tr key={c.id} className="border-b last:border-0"><td className="p-3">{c.title}</td><td className="p-3">{Number(c.price) === 0 ? 'Free' : `$${Number(c.price).toFixed(2)}`}</td><td className="p-3">{c.n}</td><td className="p-3 font-semibold">${c.value.toFixed(2)}</td></tr>))}</tbody></table></CardContent></Card>
+          {estimateNote}
+          <div className="grid gap-4 xl:grid-cols-2">
+            <Panel title="By instructor">
+              {instructors.length === 0 ? <Empty>No instructors yet.</Empty> : <div className="divide-y">{[...instructors].sort((a, b) => b.listValue - a.listValue).map((r) => (
+                <div key={r.instructorId} className="flex items-center justify-between gap-3 py-2"><Person id={r.instructorId} sub={`${r.pricedEnrollments} paid-course · ${r.enrollments - r.pricedEnrollments} free enrollments`} /><span className="shrink-0 font-semibold">{money(r.listValue)}</span></div>))}</div>}
+            </Panel>
+            <Panel title="By course">
+              {perCourse.length === 0 ? <Empty>No courses yet.</Empty> : <div className="divide-y text-sm">{perCourse.map((c) => (
+                <div key={c.id} className="flex items-center justify-between gap-3 py-2"><div className="min-w-0"><p className="truncate font-medium">{c.title}</p><p className="truncate text-xs text-muted-foreground">{nameOf(c.instructor_id)} · {Number(c.price) === 0 ? 'Free' : money(Number(c.price))} · {c.n} students</p></div><span className="shrink-0 font-semibold">{money(c.value)}</span></div>))}</div>}
+            </Panel>
+          </div>
         </TabsContent>
         <TabsContent value="apps" className="space-y-3">
           {open ? (<div className="space-y-3 text-sm">
