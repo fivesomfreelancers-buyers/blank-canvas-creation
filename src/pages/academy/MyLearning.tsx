@@ -104,7 +104,7 @@ export default function MyLearning() {
     <SEO title="Student Studio — Fivesom Academy" description="Your courses, lessons, instructors and live classes." canonical="/academy/learning" noindex />
     <Navbar />
     <main className="px-4 pb-8 pt-20 sm:px-5 sm:pt-24 lg:pl-[264px] lg:pr-6">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+      <header className="mb-4 hidden flex-wrap items-center justify-between gap-3 border-b border-border pb-4 lg:flex">
         <div className="flex items-center gap-3"><GraduationCap className="h-8 w-8 text-primary" /><div><h1 className="text-2xl font-bold">Student Studio</h1><p className="text-xs text-muted-foreground">Fivesom Academy</p></div></div>
         <Button asChild variant="outline" size="sm"><Link to="/courses">Browse courses<ChevronRight className="h-4 w-4" /></Link></Button>
       </header>
