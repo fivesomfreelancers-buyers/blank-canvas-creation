@@ -31,6 +31,9 @@ const DashboardHelpCenter: React.FC = () => {
     return updated;
   });
 
+  // Load the user's existing Support and News conversations when the Help Center opens.
+  useEffect(() => { chat.fetchConversations(); }, []);
+
   const support = chat.systemConversations.find(c => c.kind === 'support');
   const news = chat.systemConversations.find(c => c.kind === 'news');
   const active = tab === 'support' ? support : tab === 'news' ? news : undefined;
@@ -98,6 +101,7 @@ const DashboardHelpCenter: React.FC = () => {
               handleImageUpload={chat.handleImageUpload}
               deleteMessage={chat.deleteMessage}
               replaceAttachment={chat.replaceAttachment}
+              hideFaq
             />
           )}
         </section>

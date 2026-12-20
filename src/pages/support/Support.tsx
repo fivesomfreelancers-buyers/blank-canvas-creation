@@ -50,24 +50,17 @@ const Support = () => {
       description: "Your protection and platform policies",
       items: [
         {
-          icon: Shield,
-          title: "Trust & Safety",
-          description: "Learn how we protect users and payments",
-          link: "/support/help-center",
-          color: "from-purple-400 to-pink-500"
-        },
-        {
           icon: FileText,
           title: "Terms of Service",
           description: "Platform terms and conditions",
-          link: "/support/terms",
+          link: "/legal/terms",
           color: "from-orange-400 to-red-500"
         },
         {
           icon: Lock,
           title: "Privacy Policy",
           description: "How we handle your data",
-          link: "/support/privacy",
+          link: "/legal/privacy",
           color: "from-indigo-400 to-purple-500"
         }
       ]

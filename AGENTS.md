@@ -38,3 +38,6 @@
 - Links follow their own target: the global click handler only strips `_blank` from in-app workspace paths and never forces a new tab, so browsing stays in one tab.
 
 - Course landing pages keep instructor showcases compact via an opt-in display variant; community chat and live invitations stay in Studio workspaces to avoid duplicate learning interfaces.
+
+- Job details and service types open inside their parent pages via query links built in `src/lib/publicPaths.ts`; retired page addresses redirect through `LegacyRedirect` so old links never 404.
+- Fivesom Support and News render in the dashboard Help Center from the same system conversations; dashboard Messages lists private chats only, while the universal inbox keeps both for members without a dashboard.

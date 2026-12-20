@@ -46,6 +46,8 @@ interface ChatAreaProps {
   replaceAttachment?: (messageId: string, file: File) => void | Promise<unknown>;
   /** Shown on mobile to return to the conversation list */
   onBack?: () => void;
+  /** Hide the in-chat question list where the page already shows the FAQ */
+  hideFaq?: boolean;
 }
 
 
@@ -96,6 +98,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({
   deleteAttachment,
   replaceAttachment,
   onBack,
+  hideFaq,
 }) => {
   const getInitials = (name: string) =>
     name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
@@ -238,7 +241,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({
                 })
               )}
               {partnerTyping && <TypingBubble />}
-              {selectedKind === 'support' && <SupportFAQ key={selectedConvo.conversationId} />}
+              {selectedKind === 'support' && !hideFaq && <SupportFAQ key={selectedConvo.conversationId} />}
               <div ref={messagesEndRef} />
               </ConversationContent>
               <ConversationScrollButton className="bottom-3 h-10 w-10" />

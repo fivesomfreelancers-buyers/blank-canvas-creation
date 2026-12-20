@@ -112,4 +112,9 @@
 
 ## Support self-service FAQ
 - [x] Add exactly 12 grouped questions and detailed selected answers to Support and its existing conversation.
-- [ ] Check every answer, return navigation, mobile layout and retained message composer.
+- [x] Questions now live in the dashboard Help Center FAQ tab.
+
+## Route clean-up and central Help Center (Dec 20)
+- [x] Retire /index, /support/trust-safety, /freelancer/payouts, /services/:cat/:sub, /jobs/:jobId and /select-role as pages; old addresses redirect (checked in browser).
+- [x] Dashboard Help Center with Support chat, Fivesom News, FAQ and Contact; Support/News removed from dashboard Messages; mocked desktop/mobile check passed.
+- [ ] Verify a real support message, staff reply and notification signed in — external user-managed authentication cannot supply a testing session.
