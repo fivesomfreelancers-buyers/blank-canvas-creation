@@ -9,6 +9,8 @@ import { AuthProvider } from "@/hooks/useAuth";
 import HumanVerificationGate from "@/components/security/HumanVerificationGate";
 import MobileFormAssist from "@/components/mobile/MobileFormAssist";
 import DashboardRedirect from '@/components/DashboardRedirect';
+import LegacyRedirect from '@/components/LegacyRedirect';
+import { jobPath, servicePath } from '@/lib/publicPaths';
 
 // The homepage stays in the main bundle so the first paint is instant.
 import Index from "./pages/Index";
@@ -24,7 +26,6 @@ const LiveClassroom = lazy(() => import('./pages/academy/LiveClassroom'));
 const Courses = lazy(() => import('./pages/academy/Courses'));
 const MyLearning = lazy(() => import('./pages/academy/MyLearning'));
 const ExamGame = lazy(() => import('./pages/academy/ExamGame'));
-const JobDetails = lazy(() => import('./pages/jobs/JobDetails'));
 const PublicJobs = lazy(() => import('./pages/jobs/PublicJobs'));
 const ApplyJob = lazy(() => import('./pages/jobs/ApplyJob'));
 const PostJob = lazy(() => import('./pages/jobs/PostJob'));
@@ -39,7 +40,6 @@ const FreelancerMarket = lazy(() => import("./pages/markets/FreelancerMarket"));
 const Support = lazy(() => import("./pages/support/Support"));
 const HelpCenter = lazy(() => import("./pages/support/HelpCenter"));
 const SupportContact = lazy(() => import("./pages/support/Contact"));
-const TrustSafety = lazy(() => import("./pages/support/TrustSafety"));
 const About = lazy(() => import("./pages/About"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
@@ -67,8 +67,6 @@ const DeliverySuccess = lazy(() => import("./pages/freelancer/DeliverySuccess"))
 const FreelancerOrderDetails = lazy(() => import("./pages/freelancer/FreelancerOrderDetails"));
 const FreelancerWallet = lazy(() => import("./pages/freelancer/FreelancerWallet"));
 const FreelancerWithdraw = lazy(() => import("./pages/freelancer/FreelancerWithdraw"));
-const FreelancerPayouts = lazy(() => import("./pages/freelancer/FreelancerPayouts"));
-const FreelancerHelp = lazy(() => import("./pages/freelancer/FreelancerHelp"));
 const FreelancerSettings = lazy(() => import("./pages/freelancer/FreelancerSettings"));
 const FreelancerProfile = lazy(() => import("./pages/freelancer/FreelancerProfile"));
 const FreelancerVerify = lazy(() => import("./pages/freelancer/FreelancerVerify"));
@@ -77,7 +75,6 @@ const BuyerBrowse = lazy(() => import("./pages/buyer/BuyerBrowse"));
 const BuyerOrders = lazy(() => import("./pages/buyer/BuyerOrders"));
 const BuyerMessages = lazy(() => import("./pages/buyer/BuyerMessages"));
 const BuyerPayments = lazy(() => import("./pages/buyer/BuyerPayments"));
-const BuyerHelp = lazy(() => import("./pages/buyer/BuyerHelp"));
 const BuyerSettings = lazy(() => import("./pages/buyer/BuyerSettings"));
 const BuyerOrderDetails = lazy(() => import("./pages/buyer/BuyerOrderDetails"));
 const SubmitRequirements = lazy(() => import("./pages/buyer/SubmitRequirements"));
@@ -133,6 +130,7 @@ const App = () => (
             <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/index" element={<Navigate to="/" replace />} />
               <Route path="/explore" element={<Explore />} />
               <Route path="/academy" element={<Academy />} />
               <Route path="/courses" element={<Courses />} />
@@ -144,7 +142,7 @@ const App = () => (
               <Route path="/academy/classroom/:sessionId" element={<LiveClassroom />} />
               <Route path="/academy/exam/:gameId" element={<ProtectedRoute require="authenticated"><ExamGame /></ProtectedRoute>} />
               <Route path="/jobs" element={<PublicJobs />} />
-              <Route path="/jobs/:jobId" element={<JobDetails />} />
+              <Route path="/jobs/:jobId" element={<LegacyRedirect to={p => jobPath(p.jobId || '')} />} />
               <Route path="/jobs/:jobId/apply" element={<ProtectedRoute require="freelancer"><ApplyJob /></ProtectedRoute>} />
               <Route path="/buyer/jobs" element={<ProtectedRoute require="buyer"><div className="min-h-screen bg-background p-4 sm:p-8"><MyJobs /></div></ProtectedRoute>} />
               <Route path="/buyer/jobs/new" element={<ProtectedRoute require="buyer"><PostJob /></ProtectedRoute>} />
@@ -152,7 +150,7 @@ const App = () => (
               <Route path="/freelancer/applications" element={<ProtectedRoute require="freelancer"><div className="min-h-screen bg-background p-4 sm:p-8"><MyApplications /></div></ProtectedRoute>} />
               <Route path="/services" element={<Services />} />
               <Route path="/services/:categorySlug" element={<ServiceCategory />} />
-              <Route path="/services/:categorySlug/:subcategorySlug" element={<ServiceCategory />} />
+              <Route path="/services/:categorySlug/:subcategorySlug" element={<LegacyRedirect to={p => servicePath(p.categorySlug || '', p.subcategorySlug)} />} />
               <Route path="/gig/:slug" element={<GigDetails />} />
               <Route path="/how-it-works" element={<HowItWorks />} />
               {/* Documentation: /docs, /docs/:slug, /docs/:lang and /docs/:lang/:slug */}
@@ -167,7 +165,7 @@ const App = () => (
               <Route path="/support" element={<Support />} />
               <Route path="/support/help-center" element={<HelpCenter />} />
               <Route path="/support/contact" element={<SupportContact />} />
-              <Route path="/support/trust-safety" element={<TrustSafety />} />
+              <Route path="/support/trust-safety" element={<LegacyRedirect to="/support/help-center" />} />
               <Route path="/about" element={<About />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
@@ -188,7 +186,7 @@ const App = () => (
               <Route path="/inbox" element={<ProtectedRoute require="authenticated"><Inbox /></ProtectedRoute>} />
 
               <Route path="/verify-email" element={<ProtectedRoute require="authenticated"><VerifyEmail /></ProtectedRoute>} />
-              <Route path="/select-role" element={<ProtectedRoute require="authenticated"><RoleSelection /></ProtectedRoute>} />
+              <Route path="/select-role" element={<LegacyRedirect to="/choose-role" />} />
               <Route path="/choose-role" element={<ProtectedRoute require="authenticated"><RoleSelection /></ProtectedRoute>} />
               <Route path="/become-buyer" element={<ProtectedRoute><UpgradeRole role="buyer" /></ProtectedRoute>} />
               <Route path="/become-freelancer" element={<ProtectedRoute><UpgradeRole role="freelancer" /></ProtectedRoute>} />
@@ -211,8 +209,8 @@ const App = () => (
               <Route path="/freelancer/delivery-success/:orderId" element={<ProtectedRoute require="freelancer"><DeliverySuccess /></ProtectedRoute>} />
               <Route path="/freelancer/wallet" element={<ProtectedRoute require="freelancer"><FreelancerWallet /></ProtectedRoute>} />
               <Route path="/freelancer/wallet/withdraw" element={<ProtectedRoute require="freelancer"><FreelancerWithdraw /></ProtectedRoute>} />
-              <Route path="/freelancer/payouts" element={<ProtectedRoute require="freelancer"><FreelancerPayouts /></ProtectedRoute>} />
-              <Route path="/freelancer/help" element={<ProtectedRoute require="freelancer"><FreelancerHelp /></ProtectedRoute>} />
+              <Route path="/freelancer/payouts" element={<LegacyRedirect to="/freelancer/dashboard?section=wallet" />} />
+              <Route path="/freelancer/help" element={<DashboardRedirect role="freelancer" section="help" />} />
               <Route path="/freelancer/settings" element={<ProtectedRoute require="freelancer"><FreelancerSettings /></ProtectedRoute>} />
               <Route path="/freelancer/profile" element={<Navigate to="/freelancer/dashboard?section=profile" replace />} />
               <Route path="/freelancer/verify" element={<ProtectedRoute require="freelancer"><FreelancerVerify /></ProtectedRoute>} />
@@ -226,7 +224,7 @@ const App = () => (
               <Route path="/buyer/orders" element={<Navigate to="/buyer/dashboard?section=orders" replace />} />
               <Route path="/buyer/messages" element={<DashboardRedirect role="buyer" section="messages" />} />
               <Route path="/buyer/payments" element={<ProtectedRoute require="buyer"><BuyerPayments /></ProtectedRoute>} />
-              <Route path="/buyer/help" element={<ProtectedRoute require="buyer"><BuyerHelp /></ProtectedRoute>} />
+              <Route path="/buyer/help" element={<DashboardRedirect role="buyer" section="help" />} />
               <Route path="/buyer/settings" element={<Navigate to="/buyer/dashboard?section=settings" replace />} />
               <Route path="/buyer/order/:orderId" element={<ProtectedRoute require="buyer"><BuyerOrderDetails /></ProtectedRoute>} />
               <Route path="/buyer/orders/:orderId" element={<ProtectedRoute require="buyer"><BuyerOrderDetails /></ProtectedRoute>} />

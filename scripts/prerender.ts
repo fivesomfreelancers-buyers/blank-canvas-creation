@@ -157,7 +157,6 @@ const fixed: [string, string, string, string, string][] = [
   ["/vip", "FIVESOM VIP — Featured Seller Membership", "FIVESOM VIP gives freelancers featured placement and a VIP badge on their gigs and profile.", "FIVESOM VIP membership", "VIP freelancers are featured across the marketplace."],
   ["/support", "FIVESOM Support — Help for Buyers and Freelancers", "Contact FIVESOM support for help with orders, payments, disputes and your account.", "FIVESOM support", "Our support team helps buyers and freelancers with orders, payments and disputes."],
   ["/support/help-center", "FIVESOM Help Center", "Answers to common questions about orders, payments, escrow, verification and accounts on FIVESOM.", "FIVESOM help center", "Find answers about orders, payments and your account."],
-  ["/support/trust-safety", "Trust & Safety on FIVESOM", "How FIVESOM keeps buyers and freelancers safe: escrow payments, identity verification, in-platform messaging and dispute resolution.", "Trust and safety on FIVESOM", "Escrow payments, verified sellers and support-led dispute resolution protect every order."],
   ["/support/contact", "Contact FIVESOM", "Get in touch with the FIVESOM team by email or through the support form.", "Contact FIVESOM", "Email fivesomsupport@gmail.com or use the contact form."],
   ["/register", "Join FIVESOM — Hire or Sell Freelance Services", "Create a free FIVESOM account as a buyer to hire African freelancers, or as a freelancer to sell your services worldwide.", "Join FIVESOM", "Choose whether you want to hire freelancers or sell your services."],
   ["/register/freelancer", "Become a Freelancer on FIVESOM", "Sign up free as a freelancer on FIVESOM, publish gigs and sell your skills to clients worldwide with escrow-protected payment.", "Join FIVESOM as a freelancer", "Register, complete your profile and publish your first gig."],
@@ -173,7 +172,7 @@ for (const [path, title, description, h1, text] of fixed) {
 // Categories + subcategories
 for (const c of CATEGORIES) {
   const content = getCategoryContent(c.slug);
-  const related = links(`${c.name} types`, c.subcategories.map((s) => ({ href: `/services/${c.slug}/${s.slug}`, label: `${s.name} services` })));
+  const related = links(`${c.name} types`, c.subcategories.map((s) => ({ href: `/services/${c.slug}?type=${s.slug}`, label: `${s.name} services` })));
   pages.push({
     path: `/services/${c.slug}`,
     title: `${c.name} Services | Hire African Freelancers | FIVESOM`,
@@ -182,17 +181,6 @@ for (const c of CATEGORIES) {
     body: `${crumbHtml([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: c.name, path: `/services/${c.slug}` }])}${(content?.intro || []).map((p) => `<p>${e(p)}</p>`).join("")}${content?.deliverables?.length ? `<section><h2>What you can order</h2><ul>${content.deliverables.map((d) => `<li>${e(d)}</li>`).join("")}</ul></section>` : ""}${related}${faqHtml(content?.faqs || [])}`,
     jsonLd: [crumbs([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: c.name, path: `/services/${c.slug}` }])],
   });
-  for (const s of c.subcategories) {
-    const trail = [{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: c.name, path: `/services/${c.slug}` }, { name: s.name, path: `/services/${c.slug}/${s.slug}` }];
-    pages.push({
-      path: `/services/${c.slug}/${s.slug}`,
-      title: `${s.name} Services | ${c.name} | FIVESOM`,
-      description: `Order ${s.name.toLowerCase()} from African freelancers on FIVESOM. Compare packages, prices and delivery times; payment stays in escrow until you accept the work.`,
-      h1: `${s.name} services`,
-      body: `${crumbHtml(trail)}<p>${e(s.name)} is part of ${e(c.name)} on FIVESOM. Freelancers list packages with a clear price and delivery time.</p>${related}`,
-      jsonLd: [crumbs(trail)],
-    });
-  }
 }
 
 // Country / market pages
@@ -244,13 +232,8 @@ async function dynamicPages() {
   const jobs = await rest<{ id: string; title: string; description: string; requirements: string; deliverables: string }>(
     `jobs?select=id,title,description,requirements,deliverables&status=eq.published&application_deadline=gt.${encodeURIComponent(new Date().toISOString())}&limit=5000`,
   );
-  for (const job of jobs) pages.push({
-    path: `/jobs/${job.id}`, title: `${clip(job.title, 60)} | FIVESOM Jobs`,
-    description: clip(job.description, 155), h1: job.title,
-    body: `<p>${e(job.description)}</p><h2>Requirements</h2><p>${e(job.requirements)}</p><h2>Deliverables</h2><p>${e(job.deliverables)}</p><a href="/jobs/${e(job.id)}/apply">Apply Job</a>`,
-  });
   const jobsIndex = pages.find(p => p.path === '/jobs');
-  if (jobsIndex) jobsIndex.body += links('Open projects', jobs.map(j => ({ href: canonicalSeoUrl(`/jobs/${j.id}`), label: j.title }))) + '<a href="/buyer/jobs/new">Post a Job</a>';
+  if (jobsIndex) jobsIndex.body += links('Open projects', jobs.map(j => ({ href: `/jobs?job=${j.id}`, label: j.title }))) + '<a href="/buyer/jobs/new">Post a Job</a>';
   const isImg = (u?: string | null) => (u && /^https:\/\//.test(u) ? u : undefined);
 
   // Link real active services from discovery pages even without JavaScript.

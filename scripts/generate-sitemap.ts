@@ -56,18 +56,12 @@ const staticEntries: SitemapEntry[] = [
   { path: "/support", changefreq: "monthly", priority: "0.4" },
   { path: "/support/contact", changefreq: "monthly", priority: "0.4" },
   { path: "/support/help-center", changefreq: "monthly", priority: "0.4" },
-  { path: "/support/trust-safety", changefreq: "monthly", priority: "0.4" },
 ];
 
 // Dedicated SEO landing pages: one per category and one per service type,
 // straight from the app's single source of truth for categories.
 const categoryEntries: SitemapEntry[] = CATEGORIES.flatMap((c) => [
   { path: `/services/${c.slug}`, changefreq: "daily" as const, priority: "0.8" },
-  ...c.subcategories.map((s) => ({
-    path: `/services/${c.slug}/${s.slug}`,
-    changefreq: "weekly" as const,
-    priority: "0.7",
-  })),
 ]);
 const populatedServicePaths = new Set<string>();
 
@@ -141,10 +135,6 @@ async function dynamicEntries(): Promise<SitemapEntry[]> {
   );
 
   const entries: SitemapEntry[] = [];
-  const jobs = await rest<{ id: string }>(
-    `jobs?select=id&status=eq.published&application_deadline=gt.${encodeURIComponent(new Date().toISOString())}`,
-  );
-  for (const job of jobs) entries.push({ path: `/jobs/${job.id}`, changefreq: 'daily', priority: '0.8' });
   const activeFreelancerIds = new Set<string>();
 
   for (const post of posts) {
@@ -161,7 +151,6 @@ async function dynamicEntries(): Promise<SitemapEntry[]> {
     if (!gig.slug) continue;
     if (gig.category_slug) {
       populatedServicePaths.add(`/services/${gig.category_slug}`);
-      if (gig.subcategory_slug) populatedServicePaths.add(`/services/${gig.category_slug}/${gig.subcategory_slug}`);
     }
     activeFreelancerIds.add(gig.freelancer_id);
     // Gig gallery images are listed with the Gig URL so Google Images can index

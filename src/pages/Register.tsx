@@ -46,7 +46,7 @@ const Register = () => {
     fetchAccountState()
       .then((state) => {
         const landing = accountLandingPath(state);
-        if (landing !== '/select-role') navigate(landing, { replace: true });
+        if (landing !== '/choose-role') navigate(landing, { replace: true });
         else setCheckingAccount(false);
       })
       .catch(() => setCheckingAccount(false));

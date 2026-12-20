@@ -79,7 +79,8 @@ const ContactSupportForm: React.FC = () => {
       toast.success('Message sent! Our support team will reply shortly.');
       setSubject('');
       setMessage('');
-      const target = userRole === 'freelancer' ? '/freelancer/messages' : '/buyer/messages';
+      const target = userRole === 'freelancer' ? '/freelancer/dashboard?section=help&tab=support'
+        : userRole === 'buyer' ? '/buyer/dashboard?section=help&tab=support' : '/inbox';
       setTimeout(() => navigate(target), 600);
     } catch (err: any) {
       toast.error(err.message || 'Failed to send. Please try again.');
@@ -116,7 +117,7 @@ const ContactSupportForm: React.FC = () => {
         {sending ? 'Sending…' : 'Send Message'}
       </Button>
       <p className="text-xs text-muted-foreground">
-        Your message will be delivered directly to Fivesom Support. You can continue the conversation from your Messages / Support inbox.
+        Your message will be delivered directly to Fivesom Support. Replies appear in Help Center → Support chat.
       </p>
     </div>
   );

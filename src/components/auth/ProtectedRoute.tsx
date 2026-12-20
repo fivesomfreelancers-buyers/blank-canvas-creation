@@ -89,7 +89,7 @@ const ProtectedRoute: React.FC<Props> = ({ children, require = 'authenticated' }
   if (!state.emailVerified) return <Navigate to="/verify-email" replace />;
 
   // 5. No account type chosen yet → the single role-selection screen.
-  if (!state.selectedRole) return <Navigate to="/select-role" replace />;
+  if (!state.selectedRole) return <Navigate to="/choose-role" replace />;
 
   // 6. Required setup form unfinished → finish it before any dashboard.
   if (state.onboardingStatus !== 'complete') {

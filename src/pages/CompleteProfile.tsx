@@ -5,7 +5,7 @@ const CompleteProfile = () => {
   const { role } = useParams<{ role: string }>();
 
   if (role !== 'buyer' && role !== 'freelancer') {
-    return <Navigate to="/select-role" replace />;
+    return <Navigate to="/choose-role" replace />;
   }
 
   // Legacy links now use the same atomic, database-authoritative completion

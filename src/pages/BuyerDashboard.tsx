@@ -80,7 +80,7 @@ const BuyerDashboard = () => {
   const myIdentity = useMyPhoto();
   const navigate = useNavigate();
   const { newDeliveryCount, markSeen } = useNewDeliveries();
-  const { unreadCount } = useUnreadMessages();
+  const { dmUnread: unreadCount, supportUnread } = useUnreadMessages();
 
   const fetchProfile = async () => {
     if (!user) return;
@@ -252,7 +252,7 @@ const BuyerDashboard = () => {
     { title: 'My Jobs', icon: Briefcase, key: 'jobs' },
     { title: 'Messages', icon: MessageSquare, key: 'messages', count: unreadCount },
     { title: 'Student Studio', icon: GraduationCap, key: 'learning', group: 'secondary' as const },
-    { title: 'Help Center', icon: HelpCircle, key: 'help', group: 'secondary' as const },
+    { title: 'Help Center', icon: HelpCircle, key: 'help', group: 'secondary' as const, count: supportUnread },
     { title: 'Settings', icon: Settings, key: 'settings', group: 'secondary' as const },
   ];
 

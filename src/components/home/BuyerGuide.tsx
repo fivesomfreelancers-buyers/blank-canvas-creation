@@ -24,7 +24,7 @@ export default function BuyerGuide() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild><Link to="/buyer/jobs/new" onClick={() => trackBuyerEvent('post_project_click')}>Post Your Project <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
           <Button asChild variant="outline"><Link to="/services">Compare freelance services <ArrowRight className="h-4 w-4" /></Link></Button>
-          <Button asChild variant="outline"><Link to="/support/trust-safety">Payments and dispute support</Link></Button>
+          <Button asChild variant="outline"><Link to="/support/help-center">Payments and dispute support</Link></Button>
         </div>
       </div>
     </section>

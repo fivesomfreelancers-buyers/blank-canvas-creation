@@ -24,6 +24,12 @@ const MessagesRedirect: React.FC = () => {
       return;
     }
 
+    // /support/messages is the Fivesom Support entry: it opens the dashboard Help Center.
+    if (location.pathname.startsWith('/support/') && (userRole === 'freelancer' || userRole === 'buyer')) {
+      navigate(`/${userRole}/dashboard?section=help&tab=support`, { replace: true });
+      return;
+    }
+
     const suffix = conversationId ? `&c=${encodeURIComponent(conversationId)}` : '';
 
     if (userRole === 'freelancer') {
@@ -34,7 +40,7 @@ const MessagesRedirect: React.FC = () => {
       // Neutral member: the universal inbox works without a role upgrade.
       navigate(`/inbox${conversationId ? `?c=${encodeURIComponent(conversationId)}` : ''}`, { replace: true, state });
     }
-  }, [user, userRole, isLoading, navigate, location.search]);
+  }, [user, userRole, isLoading, navigate, location.search, location.pathname]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">

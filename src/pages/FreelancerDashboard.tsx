@@ -61,7 +61,7 @@ const FreelancerDashboard = () => {
   const [activeDisputes, setActiveDisputes] = useState<any[]>([]);
   const navigate = useNavigate();
   const { newOrderCount, markSeen } = useNewOrders();
-  const { unreadCount } = useUnreadMessages();
+  const { dmUnread: unreadCount, supportUnread } = useUnreadMessages();
   const myIdentity = useMyPhoto();
   const [weekly, setWeekly] = useState<{ day: string; orders: number }[]>([]);
 
@@ -569,7 +569,7 @@ const FreelancerDashboard = () => {
     { title: 'My Profile', icon: User, key: 'profile' },
     ...(isInstructor ? [{ title: 'Instructor Studio', icon: GraduationCap, key: 'instructor', group: 'secondary' as const }] : []),
     ...(!isInstructor ? [{ title: 'Student Studio', icon: GraduationCap, key: 'learning', group: 'secondary' as const }] : []),
-    { title: 'Help Center', icon: HelpCircle, key: 'help', group: 'secondary' as const },
+    { title: 'Help Center', icon: HelpCircle, key: 'help', group: 'secondary' as const, count: supportUnread },
     { title: 'Settings', icon: Settings, key: 'settings', group: 'secondary' as const },
   ];
 

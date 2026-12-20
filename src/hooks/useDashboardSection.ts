@@ -8,6 +8,7 @@ export function useDashboardSection() {
     setParams(current => {
       const updated = new URLSearchParams(current);
       updated.set('section', next);
+      if (next !== 'help') updated.delete('tab');
       if (next !== 'messages') {
         updated.delete('c'); updated.delete('u'); updated.delete('conversation');
       }

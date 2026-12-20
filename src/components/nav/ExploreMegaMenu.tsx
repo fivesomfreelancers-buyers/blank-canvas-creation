@@ -39,7 +39,7 @@ const loadTags = () => {
 };
 
 const exploreHref = (cat?: string, sub?: string, q?: string) => {
-  if (cat && !q) return `/services/${cat}${sub ? `/${sub}` : ''}`;
+  if (cat && !q) return `/services/${cat}${sub ? `?type=${sub}` : ''}`;
   const p = new URLSearchParams();
   if (cat) p.set('category', cat);
   if (sub) p.set('subcategory', sub);

@@ -20,13 +20,14 @@ const SupportLink: React.FC<SupportLinkProps> = ({ children = 'Fivesom Support',
     e.preventDefault();
     if (!user) {
       toast.info('Create a free account to chat with Fivesom Support', {
-        description: 'Sign up or log in, then Support will be waiting in your Messages inbox.',
+        description: 'Sign up or log in, then Support will be waiting in your Help Center.',
         duration: 6000,
       });
       navigate('/register', { state: { from: '/support/messages' } });
       return;
     }
-    navigate(userRole === 'freelancer' ? '/freelancer/messages' : '/buyer/messages');
+    navigate(userRole === 'freelancer' ? '/freelancer/dashboard?section=help&tab=support'
+      : userRole === 'buyer' ? '/buyer/dashboard?section=help&tab=support' : '/inbox');
   };
 
   return (

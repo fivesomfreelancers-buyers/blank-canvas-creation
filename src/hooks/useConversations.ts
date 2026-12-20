@@ -39,7 +39,8 @@ export interface ChatMessage {
 const SUPPORT_LOGO = supportLogoAsset;
 const NEWS_LOGO = newsLogoAsset;
 
-export function useConversations() {
+/** scope 'dm' lists only private chats; 'system' only Fivesom Support / News; 'all' keeps both (universal inbox). */
+export function useConversations(scope: 'all' | 'dm' | 'system' = 'all') {
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
@@ -565,12 +566,15 @@ export function useConversations() {
 
   const selectedConvo = conversations.find(c => c.conversationId === selectedConversationId);
   const filteredConvos = conversations.filter(c =>
-    c.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
+    (scope === 'all' || (scope === 'dm') === (c.kind === 'dm'))
+    && c.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
   );
+  const systemConversations = conversations.filter(c => c.kind !== 'dm');
 
 
   return {
     conversations: filteredConvos,
+    systemConversations,
     messages,
     selectedConvo,
     selectedConversationId,

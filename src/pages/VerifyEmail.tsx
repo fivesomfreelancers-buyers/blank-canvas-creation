@@ -48,7 +48,7 @@ const VerifyEmail = () => {
     setChecking(false);
     if (data.user?.email_confirmed_at) {
       const pending = readOnboardingDraft();
-      navigate(pending ? `/register/${pending.role}` : '/select-role', { replace: true });
+      navigate(pending ? `/register/${pending.role}` : '/choose-role', { replace: true });
       return;
     }
     toast({
@@ -61,7 +61,7 @@ const VerifyEmail = () => {
   useEffect(() => {
     if (!isLoading && emailVerified) {
       const pending = readOnboardingDraft();
-      navigate(pending ? `/register/${pending.role}` : '/select-role', { replace: true });
+      navigate(pending ? `/register/${pending.role}` : '/choose-role', { replace: true });
     }
   }, [isLoading, emailVerified, navigate]);
 

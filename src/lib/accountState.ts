@@ -70,5 +70,5 @@ export const accountLandingPath = (state: AccountState): string => {
     return state.selectedRole === 'freelancer' ? '/freelancer/dashboard' : '/buyer/dashboard';
   }
   if (state.selectedRole) return `/register/${state.selectedRole}`;
-  return '/select-role';
+  return '/choose-role';
 };

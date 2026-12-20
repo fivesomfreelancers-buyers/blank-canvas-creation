@@ -53,7 +53,7 @@ const Support = () => {
           icon: Shield,
           title: "Trust & Safety",
           description: "Learn how we protect users and payments",
-          link: "/support/trust-safety",
+          link: "/support/help-center",
           color: "from-purple-400 to-pink-500"
         },
         {

@@ -1,3 +1,4 @@
+import { servicePath } from '@/lib/publicPaths';
 import React from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Star, Circle } from 'lucide-react';
@@ -28,8 +29,9 @@ const PAGE_SIZE = 24;
  * Every page links out to the real gig pages so Google can crawl them.
  */
 const ServiceCategory: React.FC = () => {
-  const { categorySlug, subcategorySlug } = useParams<{ categorySlug: string; subcategorySlug?: string }>();
+  const { categorySlug } = useParams<{ categorySlug: string }>();
   const [searchParams] = useSearchParams();
+  const subcategorySlug = searchParams.get('type') || undefined;
   const page = Math.max(1, Number(searchParams.get('page') || 1));
 
   const { user } = useAuth();
@@ -71,7 +73,8 @@ const ServiceCategory: React.FC = () => {
   }
 
   const name = subcategory ? `${subcategory.name}` : category.name;
-  const path = subcategory ? `/services/${category.slug}/${subcategory.slug}` : `/services/${category.slug}`;
+  const path = servicePath(category.slug, subcategory?.slug);
+  const pageLink = (n: number) => `${path}${n > 1 ? `${path.includes('?') ? '&' : '?'}page=${n}` : ''}`;
   const url = canonicalSeoUrl(path);
 
   const title = subcategory
@@ -210,7 +213,7 @@ const ServiceCategory: React.FC = () => {
           <ul className="flex flex-wrap justify-center gap-2 mb-12">
             <li><Link to={`/services/${category.slug}`} className={`inline-flex px-4 py-2 rounded-full text-sm transition-colors ${!subcategory ? 'bg-primary text-primary-foreground' : 'bg-muted/70 text-foreground hover:bg-primary/15'}`}>All {category.name}</Link></li>
             {category.subcategories.map((s) => (
-              <li key={s.slug}><Link to={`/services/${category.slug}/${s.slug}`} className={`inline-flex px-4 py-2 rounded-full text-sm transition-colors ${s.slug === subcategory?.slug ? 'bg-primary text-primary-foreground' : 'bg-muted/70 text-foreground hover:bg-primary/15'}`}>{s.name}</Link></li>
+              <li key={s.slug}><Link to={servicePath(category.slug, s.slug)} className={`inline-flex px-4 py-2 rounded-full text-sm transition-colors ${s.slug === subcategory?.slug ? 'bg-primary text-primary-foreground' : 'bg-muted/70 text-foreground hover:bg-primary/15'}`}>{s.name}</Link></li>
             ))}
           </ul>
 
@@ -258,7 +261,7 @@ const ServiceCategory: React.FC = () => {
               <div className="flex items-center justify-center gap-3 mt-8">
                 {page > 1 && (
                   <Button asChild variant="outline" size="sm">
-                    <Link to={`${path}${page - 1 > 1 ? `?page=${page - 1}` : ''}`} rel="prev">
+                    <Link to={pageLink(page - 1)} rel="prev">
                       Previous
                     </Link>
                   </Button>
@@ -268,7 +271,7 @@ const ServiceCategory: React.FC = () => {
                 </span>
                 {page < totalPages && (
                   <Button asChild variant="outline" size="sm">
-                    <Link to={`${path}?page=${page + 1}`} rel="next">
+                    <Link to={pageLink(page + 1)} rel="next">
                       Next
                     </Link>
                   </Button>
@@ -304,7 +307,7 @@ const ServiceCategory: React.FC = () => {
                 .map((s) => (
                   <li key={s.slug}>
                     <Link
-                      to={`/services/${category.slug}/${s.slug}`}
+                      to={servicePath(category.slug, s.slug)}
                       className="inline-flex items-center gap-1 px-4 py-2 rounded-full text-sm bg-muted/70 text-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
                     >
                       {s.name}

@@ -216,11 +216,6 @@ const Contact = () => {
                       Help Center
                     </Button>
                   </Link>
-                  <Link to="/support/trust-safety">
-                    <Button variant="outline" className="w-full justify-start">
-                      Trust & Safety
-                    </Button>
-                  </Link>
                   <Link to="/docs">
                     <Button variant="outline" className="w-full justify-start">
                       Documentation

@@ -89,11 +89,6 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/support/trust-safety" className={linkClass}>
-                  Trust &amp; Safety
-                </Link>
-              </li>
-              <li>
                 <Link to="/legal/terms" className={linkClass}>
                   Terms of Service
                 </Link>

@@ -1,3 +1,4 @@
+import { servicePath } from '@/lib/publicPaths';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
@@ -73,7 +74,7 @@ const Services: React.FC = () => {
                     {c.subcategories.map((s) => (
                       <li key={s.slug}>
                         <Link
-                          to={`/services/${c.slug}/${s.slug}`}
+                          to={servicePath(c.slug, s.slug)}
                           className="inline-flex px-3 py-1.5 rounded-full text-xs bg-muted/70 text-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
                         >
                           {s.name}

@@ -99,12 +99,12 @@ const RoleSelection = () => {
       .then((state) => {
         const landing = accountLandingPath(state);
         const pendingRole = readOnboardingDraft()?.role ?? null;
-        if (landing === '/select-role' && pendingRole) {
+        if (landing === '/choose-role' && pendingRole) {
           void saveOnboardingRole(pendingRole).catch(() => undefined);
           navigate(`/register/${pendingRole}`, { replace: true });
           return;
         }
-        if (landing !== '/select-role') navigate(landing, { replace: true });
+        if (landing !== '/choose-role') navigate(landing, { replace: true });
       })
       .catch(() => undefined);
   }, [user, authLoading, navigate]);
@@ -137,7 +137,7 @@ const RoleSelection = () => {
 
   return (
     <>
-      <SEO title="Choose How You Use Fivesom" description="Join Fivesom as a freelancer to sell your skills, or as a buyer to hire skilled freelancers." canonical="/select-role" noindex />
+      <SEO title="Choose How You Use Fivesom" description="Join Fivesom as a freelancer to sell your skills, or as a buyer to hire skilled freelancers." canonical="/choose-role" noindex />
       <Navbar />
       <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary/10 px-4 pb-16 pt-28">
         <div className="mx-auto w-full max-w-5xl">

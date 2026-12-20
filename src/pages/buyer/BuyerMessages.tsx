@@ -1,11 +1,19 @@
 import React, { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useConversations } from '@/hooks/useConversations';
 import MessagesLayout from '@/components/chat/MessagesLayout';
 
 const BuyerMessages = () => {
   const location = useLocation();
-  const chat = useConversations();
+  const navigate = useNavigate();
+  const chat = useConversations('dm');
+
+  // Fivesom Support and News now live in the Help Center; old links to them land there.
+  useEffect(() => {
+    const targetId = location.state?.openConversationId || new URLSearchParams(location.search).get('c');
+    const system = targetId ? chat.systemConversations.find(c => c.conversationId === targetId) : undefined;
+    if (system) navigate(`/buyer/dashboard?section=help&tab=${system.kind}`, { replace: true });
+  }, [location.state, location.search, chat.systemConversations.length]);
 
   useEffect(() => {
     chat.fetchConversations();

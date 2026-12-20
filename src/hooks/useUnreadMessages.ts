@@ -42,6 +42,7 @@ function showBrowserNotif(title: string, body: string) {
 export function useUnreadMessages() {
   const { user } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [supportUnread, setSupportUnread] = useState(0);
   const initialized = useRef(false);
 
   const refresh = async () => {
@@ -61,6 +62,7 @@ export function useUnreadMessages() {
       (s: number, r: any) => s + (Number(r.unread_user) || 0), 0,
     );
     setUnreadCount((dm.count || 0) + sysCount);
+    setSupportUnread(sysCount);
   };
 
   useEffect(() => {
@@ -111,5 +113,6 @@ export function useUnreadMessages() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  return { unreadCount, refresh };
+  // dmUnread = private chats only; supportUnread = Fivesom Support + News (shown on Help Center).
+  return { unreadCount, dmUnread: Math.max(0, unreadCount - supportUnread), supportUnread, refresh };
 }
