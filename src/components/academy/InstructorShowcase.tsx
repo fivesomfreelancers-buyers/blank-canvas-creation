@@ -116,8 +116,8 @@ export function ShowcaseEditor({ userId, baseDone = 0, baseTotal = 0, scope = 'i
 export function ShowcaseDisplay({ userId, showStrength = false, scope = 'instructor', compact = false }: { userId: string; showStrength?: boolean; scope?: Scope; compact?: boolean }) {
   const { data } = useShowcase(userId, scope);
   const done = SECTIONS.filter((s) => data[s.key].length > 0).length;
-  if (compact) return <div className="grid items-start gap-2 sm:grid-cols-2">{SECTIONS.filter((s) => data[s.key].length > 0).map((s) => <div key={s.key} className="min-w-0 rounded-xl border border-border bg-card/80 p-3">
-    <h3 className="mb-2 flex items-center gap-2 text-xs font-bold"><s.icon className="h-4 w-4 shrink-0 text-primary" />{s.key === 'portfolio' ? 'Portfolio' : s.key === 'experience' ? 'Professional Experience' : s.key === 'education' ? 'Education' : 'Certifications'}</h3>
+  if (compact) return <div className="grid items-start gap-3 sm:grid-cols-2">{SECTIONS.filter((s) => data[s.key].length > 0).map((s) => <div key={s.key} className="min-w-0 rounded-xl border border-border bg-card/80 p-4">
+    <h3 className="mb-2 flex items-center gap-2 text-sm font-bold"><s.icon className="h-4 w-4 shrink-0 text-primary" />{s.key === 'portfolio' ? 'Portfolio' : s.key === 'experience' ? 'Professional Experience' : s.key === 'education' ? 'Education' : 'Certifications'}</h3>
     <ul className="space-y-2">{data[s.key].map((it, i) => <li key={i} className="flex items-start gap-2 border-t border-border/60 pt-2">
       {it.image && <img src={it.image} alt={it.title || ''} className="h-10 w-10 shrink-0 rounded-md object-cover" />}
       <div className="min-w-0 text-xs"><p className="font-semibold leading-snug">{it.title || it.name || it.role || it.school}</p>

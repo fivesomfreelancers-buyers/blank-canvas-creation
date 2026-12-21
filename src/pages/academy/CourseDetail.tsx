@@ -128,6 +128,7 @@ const CourseDetail = () => {
             })}</div>
             {lessons.length === 0 && <p className="text-sm text-muted-foreground">No lessons yet.</p>}
           </section>
+          <InstructorCard instructorId={course.instructor_id} />
           {course.description && <section className="space-y-4"><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">About this course</h2><p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{course.description}</p></section>}
         </div>
         <aside className="order-first min-w-0 space-y-5 lg:order-none lg:self-start">
@@ -152,7 +153,6 @@ const CourseDetail = () => {
               </div>
             </div>
           </div>
-          <InstructorCard instructorId={course.instructor_id} />
         </aside>
       </main>
       <Footer />
