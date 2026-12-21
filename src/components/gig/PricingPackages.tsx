@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowRight, ArrowLeft, Plus, X } from 'lucide-react';
 import { GigData, PackageData } from '../../pages/CreateGig';
+import { GigAdvice } from './GigFieldHelp';
 
 interface PricingPackagesProps {
   gigData: GigData;
@@ -107,6 +108,7 @@ const PackageCard = ({ packageType, pkg, updatePackage, togglePackage, addFeatur
           <div>
             <Label htmlFor={`${packageType}-name`}>Package name</Label>
             <Input id={`${packageType}-name`} value={pkg.name} onChange={(e) => updatePackage(packageType, { name: e.target.value })} placeholder={`${labels[packageType]} package`} className="mt-1.5" />
+            <div className="mt-3"><GigAdvice topic="Package name" /></div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -124,12 +126,14 @@ const PackageCard = ({ packageType, pkg, updatePackage, togglePackage, addFeatur
               </select>
             </div>
           </div>
+          <div className="space-y-3"><GigAdvice topic="Price" /><GigAdvice topic="Revisions" /></div>
           <div>
             <Label htmlFor={`${packageType}-delivery`}>Delivery time *</Label>
             <select id={`${packageType}-delivery`} value={pkg.deliveryTime} onChange={(e) => updatePackage(packageType, { deliveryTime: e.target.value })} className={`${selectClass} mt-1.5`}>
               <option value="">Select delivery time</option>
               {deliveryOptions.map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
+            <div className="mt-3"><GigAdvice topic="Delivery" /></div>
           </div>
           <div>
             <div className="flex items-center justify-between gap-2">
@@ -152,6 +156,7 @@ const PackageCard = ({ packageType, pkg, updatePackage, togglePackage, addFeatur
                 <Button type="button" size="icon" variant="outline" onClick={add} disabled={!newFeature.trim()} aria-label={`Add item to ${labels[packageType]}`}><Plus className="h-4 w-4" /></Button>
               </div>
             )}
+            <div className="mt-3"><GigAdvice topic="Included" /></div>
           </div>
         </div>
       ) : (

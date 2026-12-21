@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ArrowRight, ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { GigData, FAQ } from '../../pages/CreateGig';
+import GigFieldHelp from './GigFieldHelp';
 
 interface GigDescriptionProps {
   gigData: GigData;
@@ -21,7 +22,7 @@ const FormRow = ({ children, title, description, htmlFor }: { children: React.Re
       <Label htmlFor={htmlFor} className="text-base font-semibold text-foreground">{title}</Label>
       <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
     </div>
-    <div className="min-w-0">{children}</div>
+    <GigFieldHelp topic={title}>{children}</GigFieldHelp>
   </div>
 );
 
@@ -52,7 +53,7 @@ const GigDescription = ({ gigData, updateGigData, onNext, onPrevious }: GigDescr
         <p className={`mt-2 text-xs ${reqLen >= 20 ? 'text-primary' : 'text-muted-foreground'}`}>{reqLen >= 20 ? 'Minimum reached' : `Minimum 20 characters · ${reqLen}/20`}</p>
       </FormRow>
 
-      <section>
+      <GigFieldHelp topic="FAQs"><section>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h3 className="text-base font-semibold text-foreground">Frequently asked questions <span className="font-normal text-muted-foreground">(optional)</span></h3>
@@ -78,7 +79,7 @@ const GigDescription = ({ gigData, updateGigData, onNext, onPrevious }: GigDescr
             ))}
           </div>
         )}
-      </section>
+      </section></GigFieldHelp>
 
       <div className="flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
         <Button onClick={onPrevious} variant="outline" className="w-full gap-2 sm:w-auto"><ArrowLeft className="h-4 w-4" />Back</Button>

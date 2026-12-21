@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Upload, X, Image, Video, FileText, CheckCircle } from 'lucide-react';
 import { GigData } from '../../pages/CreateGig';
+import GigFieldHelp from './GigFieldHelp';
 
 interface GalleryPublishProps {
   gigData: GigData;
@@ -83,7 +84,7 @@ const GalleryPublish = ({ gigData, updateGigData, onPrevious, onPublish }: Galle
         <p className="mt-1 text-sm text-muted-foreground">Add clear work samples, then review and publish your Gig.</p>
       </div>
 
-      <section className="space-y-4 border-b border-border pb-8">
+      <GigFieldHelp topic="Images"><section className="space-y-4 border-b border-border pb-8">
         <SectionHeading title="Images (3 required, or add a video)" description="Use high-quality images that show buyers what you can create. JPG, PNG or WEBP, up to 5MB each." />
         {totalImages > 0 && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -112,9 +113,9 @@ const GalleryPublish = ({ gigData, updateGigData, onPrevious, onPublish }: Galle
           </label>
         )}
         {imageError && <p className="text-sm text-destructive">{imageError}</p>}
-      </section>
+      </section></GigFieldHelp>
 
-      <section className="space-y-4 border-b border-border pb-8">
+      <GigFieldHelp topic="Video"><section className="space-y-4 border-b border-border pb-8">
         <SectionHeading title="Video (optional)" description="Add one video up to 60 seconds and 100MB. A separate video thumbnail is required." />
         <div className="grid gap-4 md:grid-cols-2">
           <div>
@@ -153,9 +154,9 @@ const GalleryPublish = ({ gigData, updateGigData, onPrevious, onPublish }: Galle
             )}
           </div>
         </div>
-      </section>
+      </section></GigFieldHelp>
 
-      <section className="space-y-4 border-b border-border pb-8">
+      <GigFieldHelp topic="Documents"><section className="space-y-4 border-b border-border pb-8">
         <SectionHeading title="Documents (optional)" description="Add portfolio samples or supporting PDF, DOC, DOCX or TXT files." />
         {gigData.documents.length > 0 && (
           <ul className="space-y-2">
@@ -171,7 +172,7 @@ const GalleryPublish = ({ gigData, updateGigData, onPrevious, onPublish }: Galle
           <FileText className="mb-2 h-7 w-7 text-muted-foreground" /><span className="font-medium text-primary">Upload documents</span><span className="mt-1 text-xs text-muted-foreground">PDF, DOC, DOCX or TXT</span>
           <input id="documents" type="file" multiple accept=".pdf,.doc,.docx,.txt" onChange={handleDocumentUpload} className="sr-only" />
         </label>
-      </section>
+      </section></GigFieldHelp>
 
       <section className="rounded-lg border border-primary/20 bg-primary/5 p-4 sm:p-5">
         <h3 className="flex items-center gap-2 font-semibold text-foreground"><CheckCircle className="h-5 w-5 text-primary" />Review your Gig</h3>

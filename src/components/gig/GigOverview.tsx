@@ -6,6 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowRight, X } from 'lucide-react';
 import { GigData } from '../../pages/CreateGig';
 import { CATEGORIES, getCategoryBySlug } from '@/lib/categories';
+import GigFieldHelp from './GigFieldHelp';
+import { gigTitleFeedback } from '@/lib/gigTitleFeedback';
 
 interface GigOverviewProps {
   gigData: GigData;
@@ -21,7 +23,7 @@ const FormRow = ({ children, title, description, htmlFor }: { children: React.Re
       <Label htmlFor={htmlFor} className="text-base font-semibold text-foreground">{title}</Label>
       <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
     </div>
-    <div className="min-w-0">{children}</div>
+    <GigFieldHelp topic={title}>{children}</GigFieldHelp>
   </div>
 );
 
@@ -30,6 +32,7 @@ const selectClass = 'h-11 w-full rounded-md border border-input bg-background px
 const GigOverview = ({ gigData, updateGigData, onNext }: GigOverviewProps) => {
   const [newTag, setNewTag] = useState('');
   const activeCategory = getCategoryBySlug(gigData.category);
+  const titleIssues = gigTitleFeedback(gigData.title);
 
   const addTag = () => {
     const tag = newTag.trim();
@@ -53,11 +56,18 @@ const GigOverview = ({ gigData, updateGigData, onNext }: GigOverviewProps) => {
           id="title"
           value={gigData.title}
           onChange={(e) => updateGigData({ title: e.target.value })}
-          className="h-20 items-start pb-8 pt-3 text-base"
+          className={`h-20 items-start pb-8 pt-3 text-base ${titleIssues.length ? 'border-destructive text-destructive focus-visible:ring-destructive' : ''}`}
+          spellCheck
+          aria-invalid={titleIssues.length > 0}
+          aria-describedby="title-feedback title-count"
           placeholder="I will design a professional modern logo"
           maxLength={80}
         />
-        <p className="-mt-7 pr-3 text-right text-xs text-muted-foreground">{gigData.title.length} / 80 max</p>
+        <p id="title-count" className="-mt-7 pr-3 text-right text-xs text-muted-foreground">{gigData.title.length} / 80 max</p>
+        <div id="title-feedback" aria-live="polite" className="mt-4 space-y-1 text-xs leading-5 text-destructive">
+          {titleIssues.map((issue) => <p key={issue}>{issue}</p>)}
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">Writing hints check common mistakes; also use your browser’s spelling suggestions.</p>
       </FormRow>
 
       <FormRow title="Category *" htmlFor="category" description="Choose the category and subcategory that best match your service.">
