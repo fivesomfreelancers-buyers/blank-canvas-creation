@@ -129,7 +129,7 @@ const BecomeInstructor = () => {
       <h1 className="text-2xl sm:text-3xl font-bold capitalize">Instructor application: {existing.status.replace('_', ' ')}</h1>
       {existing.status === 'pending_review' && <>
         <p className="text-muted-foreground">Your application was submitted successfully. The Fivesom team will review it soon.</p>
-        <Button size="lg" className="w-full sm:w-auto" disabled={!!busy} onClick={approveNow}>{busy || 'Approve now (Admin / Founder)'}</Button>
+        <Button size="lg" className="w-full sm:w-auto" disabled={!!busy} onClick={approveNow}>{busy || 'Approve now\u00a0'}</Button>
       </>}
       {existing.status === 'approved' && <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <Button size="lg" asChild><Link to="/academy/studio">Open Instructor Studio — add lessons</Link></Button>
