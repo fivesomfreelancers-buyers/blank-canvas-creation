@@ -11,7 +11,7 @@ import { useGigSearch } from '@/hooks/useGigSearch';
 import { MARKETPLACE_POSITIONING } from '@/content/marketplacePositioning';
 
 const Index = () => {
-  const { gigs } = useGigSearch({ pageSize: 48 });
+  const { gigs } = useGigSearch({ pageSize: 100 });
 
   return (
     <div className="min-h-screen bg-background transition-colors duration-300">

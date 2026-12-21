@@ -26,6 +26,8 @@ import { Search, Sparkles, Code2, Palette, PenLine, Video, Megaphone, ArrowRight
 import type { SearchGigResult } from '@/hooks/useGigSearch';
 import { useTopFreelancers, RatingStars } from './FeaturedFreelancers';
 import { gigsForHomeWorkGroup, HOME_WORK_GROUPS } from '@/lib/homeWorkDiscovery';
+import { dailyPick } from '@/lib/dailyRotation';
+import { useDayNumber } from '@/hooks/useDayNumber';
 
 const TABS = [
   { label: 'AI Services', q: 'AI', icon: Sparkles },
@@ -62,12 +64,15 @@ export default function CanvaHome({ gigs }: { gigs: SearchGigResult[] }) {
   const top = useTopFreelancers(gigs);
   const SLICES = [[0, 3], [3, 5], [5, 7], [7, 10]];
   const go = (s: string) => nav(`/explore?q=${encodeURIComponent(s)}`);
+  const day = useDayNumber();
   const withImg = gigs.filter(g => g.image);
-  const tabGigs = withImg.filter(g => `${g.title} ${g.category} ${g.tags.join(' ')}`.toLowerCase().includes(TABS[tab].q.toLowerCase())).slice(0, 4);
+  const tabGigs = withImg.filter(g => `${g.title} ${g.category} ${g.tags.join(' ')}`.toLowerCase().includes(TABS[tab].q.toLowerCase()));
+  // A different set of gigs every day, in the hero and in the category grid below.
+  const todayTabGigs = dailyPick(tabGigs, 4, day);
   // When a hero tab (e.g. Marketing) has no matching gigs yet, still show real gigs instead of an empty area.
-  const heroGigs = tabGigs.length > 0 ? tabGigs : withImg.slice(0, 4);
+  const heroGigs = todayTabGigs.length > 0 ? todayTabGigs : dailyPick(withImg, 4, day);
   const activeGroup = HOME_WORK_GROUPS[workGroupIndex];
-  const workGigs = gigsForHomeWorkGroup(withImg, activeGroup.id).slice(0, 13);
+  const workGigs = dailyPick(gigsForHomeWorkGroup(withImg, activeGroup.id), 13, day);
   const WORK_SHAPES = [[0, 4], [4, 8], [8, 10], [10, 13]];
   const SHAPE_STYLE = [
     { c: 'cv-grad-magenta', t: 'Find the perfect gig for your next project', cta: 'Explore all gigs' },
