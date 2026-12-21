@@ -118,7 +118,7 @@ const BecomeInstructor = () => {
     setBusy('Approving…');
     const { error } = await db.rpc('review_instructor_application', { _id: existing.id, _decision: 'approved', _reason: null, _notes: 'Approved instantly (testing)' });
     setBusy('');
-    if (error) { toast.error(error.message.includes('authorized') ? 'Only Fivesom Admin or Founder can approve instantly.' : error.message); return; }
+    if (error) { toast.error(error.message.includes('authorized') ? 'Only Fivesom Team can approve instantly.' : error.message); return; }
     const { data } = await db.from('instructor_applications').select('*').eq('user_id', user.id).maybeSingle();
     setExisting(data); toast.success('Approved. You can now add lessons in Instructor Studio.');
   };
