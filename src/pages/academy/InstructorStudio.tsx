@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import SEO from '@/components/SEO';
@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, Trash2, Video, MessagesSquare, LayoutGrid, GraduationCap, ChevronDown, Users, Crown, BookOpen, FilePlus2, Layers, Eye, ClipboardList, Wallet } from 'lucide-react';
+import { Loader2, Trash2, Video, MessagesSquare, LayoutGrid, GraduationCap, ChevronDown, Users, Crown, BookOpen, FilePlus2, Layers, Eye, ClipboardList, Wallet, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import LiveCenter from '@/components/academy/LiveCenter';
@@ -18,6 +18,7 @@ import InstructorProfile from '@/components/academy/InstructorProfile';
 import AcademyFinance from '@/components/academy/AcademyFinance';
 import CourseChat from '@/components/academy/CourseChat';
 import { ACADEMY_PLANS, courseLimit, db, uploadAcademyFile, uploadPublicCourseMedia, videoDurationSeconds } from '@/lib/academy';
+import { courseIntroError } from '@/lib/courseIntroMedia';
 
 const emptyCourse = { title: '', short_description: '', description: '', category: '', language: 'English', level: 'Beginner', price: '0', duration: '', objectives: '', requirements: '' };
 
@@ -31,6 +32,22 @@ const InstructorStudio = () => {
   const [form, setForm] = useState<any>(emptyCourse);
   const [thumb, setThumb] = useState<File | null>(null);
   const [intro, setIntro] = useState<File | null>(null);
+  const [introError, setIntroError] = useState('');
+  const [checkingIntro, setCheckingIntro] = useState(false);
+  const introSelection = useRef(0);
+  const chooseIntro = async (input: HTMLInputElement) => {
+    const version = ++introSelection.current;
+    const file = input.files?.[0];
+    setIntro(null); setIntroError('');
+    if (!file) { setCheckingIntro(false); return; }
+    setCheckingIntro(true);
+    const error = courseIntroError(await videoDurationSeconds(file));
+    if (version !== introSelection.current) return;
+    setCheckingIntro(false);
+    if (error) { setIntroError(error); input.value = ''; return; }
+    setIntro(file);
+  };
+  const mediaSelected = (file: File | null) => file && <p role="status" className="flex items-center gap-1.5 text-xs text-emerald-600"><CheckCircle2 className="h-4 w-4 shrink-0" /><span className="break-all">Selected: {file.name}</span></p>;
   const [selected, setSelected] = useState<any>(null);
   const [lessons, setLessons] = useState<any[]>([]);
   const [lf, setLf] = useState<any>({ module: 'Module 1', title: '', description: '', duration: '', text: '', preview: false });
@@ -67,9 +84,11 @@ const InstructorStudio = () => {
 
   const createCourse = async (submitForReview: boolean) => {
     if (!user) return;
+    if (checkingIntro || introError) { toast.error(introError || 'Please wait while the intro video is checked.'); return; }
     if (!form.title.trim() || !form.short_description.trim() || !form.description.trim() || !form.category.trim()) { toast.error('Title, short description, description and category are required.'); return; }
     try {
       setBusy('Saving course…');
+      if (intro) { const error = courseIntroError(await videoDurationSeconds(intro)); if (error) throw new Error(error); }
       const thumbnail_url = thumb ? await uploadPublicCourseMedia(user.id, thumb) : null;
       const intro_video_url = intro ? await uploadPublicCourseMedia(user.id, intro) : null;
       const { error } = await db.from('academy_courses').insert({ ...form, price: Number(form.price) || 0, instructor_id: user.id, thumbnail_url, intro_video_url, status: submitForReview ? 'published' : 'draft' });
@@ -191,7 +210,7 @@ const InstructorStudio = () => {
         <div className="space-y-1.5"><Label>Lesson title *</Label><Input value={lf.title} onChange={(e) => setLf({ ...lf, title: e.target.value })} /></div>
         <div className="space-y-1.5 sm:col-span-2"><Label>Lesson description</Label><Input value={lf.description} onChange={(e) => setLf({ ...lf, description: e.target.value })} /></div>
         <div className="space-y-1.5"><Label>Duration (minutes)</Label><Input type="number" value={lf.duration} onChange={(e) => setLf({ ...lf, duration: e.target.value })} /></div>
-        <div className="space-y-1.5"><Label>Video lesson</Label><Input type="file" accept="video/*" onChange={(e) => setLv(e.target.files?.[0] ?? null)} /></div>
+        <div className="space-y-1.5"><Label>Video lesson</Label><Input type="file" accept="video/*" onChange={(e) => setLv(e.target.files?.[0] ?? null)} />{mediaSelected(lv)}</div>
         <div className="space-y-1.5"><Label>PDF / document</Label><Input type="file" onChange={(e) => setLa(e.target.files?.[0] ?? null)} /></div>
         <label className="flex items-center gap-2 text-sm"><Checkbox checked={lf.preview} onCheckedChange={(v) => setLf({ ...lf, preview: !!v })} /> Free preview lesson</label>
         <div className="space-y-1.5 sm:col-span-2"><Label>Text lesson</Label><Textarea rows={3} value={lf.text} onChange={(e) => setLf({ ...lf, text: e.target.value })} /></div>
@@ -209,10 +228,10 @@ const InstructorStudio = () => {
         <div className="space-y-1.5"><Label>Course price (USD, 0 = free)</Label><Input type="number" min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
         {txt('duration', 'Estimated duration')}
         {txt('objectives', 'What students will learn', true)}{txt('requirements', 'Requirements', true)}
-        <div className="space-y-1.5"><Label>Thumbnail</Label><Input type="file" accept="image/*" onChange={(e) => setThumb(e.target.files?.[0] ?? null)} /></div>
-        <div className="space-y-1.5"><Label>Intro video</Label><Input type="file" accept="video/*" onChange={(e) => setIntro(e.target.files?.[0] ?? null)} /></div>
+        <div className="space-y-1.5"><Label htmlFor="course-thumbnail">Thumbnail</Label><Input id="course-thumbnail" type="file" accept="image/*" onChange={(e) => setThumb(e.target.files?.[0] ?? null)} />{mediaSelected(thumb)}</div>
+        <div className="space-y-1.5"><Label htmlFor="course-intro">Intro video</Label><Input id="course-intro" type="file" accept="video/*" aria-invalid={!!introError} aria-describedby="course-intro-hint" onChange={(e) => chooseIntro(e.currentTarget)} /><p id="course-intro-hint" className="text-xs text-muted-foreground">Maximum 1 minute (60 seconds).</p>{checkingIntro && <p role="status" className="text-xs text-muted-foreground">Checking video length…</p>}{introError && <p role="alert" className="text-sm text-destructive">{introError}</p>}{mediaSelected(intro)}</div>
       </div>
-      <div className="flex flex-wrap gap-3"><Button variant="outline" disabled={!!busy} onClick={() => createCourse(false)}>Save draft</Button><Button disabled={!!busy} onClick={() => createCourse(true)}>{busy || 'Submit for approval'}</Button></div>
+      <div className="flex flex-wrap gap-3"><Button variant="outline" disabled={!!busy || checkingIntro || !!introError} onClick={() => createCourse(false)}>Save draft</Button><Button disabled={!!busy || checkingIntro || !!introError} onClick={() => createCourse(true)}>{busy || 'Submit for approval'}</Button></div>
     </div>) : <p className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">You have used all {limit} course slot(s) on your {p.name} plan.</p>;
 
   const body: Record<string, React.ReactNode> = {

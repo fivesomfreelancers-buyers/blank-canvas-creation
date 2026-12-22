@@ -21,7 +21,7 @@ const tips: Record<string, { title: string; text: string; example: string }> = {
 export const GigAdvice = ({ topic }: { topic: string }) => {
   const tip = tips[topic];
   if (!tip) return null;
-  return <aside aria-label={`${topic} guidance`} className="relative min-w-0 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm shadow-sm lg:before:absolute lg:before:-left-1.5 lg:before:top-6 lg:before:h-3 lg:before:w-3 lg:before:rotate-45 lg:before:border-b lg:before:border-l lg:before:border-primary/20 lg:before:bg-card">
+  return <aside aria-label={`${topic} guidance`} className="z-30 mt-3 hidden min-w-0 rounded-xl border border-primary/20 bg-card p-4 text-sm shadow-lg group-hover/gig-help:block group-focus-within/gig-help:block lg:absolute lg:left-full lg:top-0 lg:ml-3 lg:mt-0 lg:w-[230px] lg:before:absolute lg:before:-left-1.5 lg:before:top-6 lg:before:h-3 lg:before:w-3 lg:before:rotate-45 lg:before:border-b lg:before:border-l lg:before:border-primary/20 lg:before:bg-card">
     <div className="flex items-start gap-2"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><h4 className="font-semibold leading-5 text-foreground">{tip.title}</h4></div>
     <p className="mt-2 leading-6 text-muted-foreground">{tip.text}</p>
     <p className="mt-3 border-t border-primary/15 pt-3 text-xs leading-5 text-muted-foreground"><span className="font-semibold text-primary">Try this: </span>{tip.example}</p>
@@ -29,5 +29,5 @@ export const GigAdvice = ({ topic }: { topic: string }) => {
 };
 
 export default function GigFieldHelp({ topic, children }: { topic: string; children: React.ReactNode }) {
-  return <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_230px] lg:gap-6"><div className="min-w-0">{children}</div><GigAdvice topic={topic} /></div>;
+  return <div className="min-w-0 lg:pr-[246px]"><div className="group/gig-help relative min-w-0"><div className="min-w-0">{children}</div><GigAdvice topic={topic} /></div></div>;
 }

@@ -1,3 +1,2 @@
 # Current tasks
-- Add contextual gig form guidance and title writing feedback.
-- Check title feedback tests and desktop/mobile form behaviour.
+No open tasks. Course intro limits, media checks, course preview placement and contextual gig guidance verified with mocked desktop/mobile checks; title and duration tests passed.

@@ -73,7 +73,7 @@ const CourseDetail = () => {
     <div className="min-h-screen bg-background">
       <SEO title={`${course.title} — Fivesom Academy`} description={course.short_description} canonical={`/academy/course/${course.id}`} />
       <Navbar />
-      <main className="mx-auto grid max-w-6xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_360px]">
+      <main className="mx-auto grid max-w-6xl gap-10 px-4 pb-8 pt-24 sm:px-6 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-12">
           <div className="space-y-5">
             <Link to="/courses" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> All courses</Link>
@@ -129,7 +129,6 @@ const CourseDetail = () => {
             {lessons.length === 0 && <p className="text-sm text-muted-foreground">No lessons yet.</p>}
           </section>
           <InstructorCard instructorId={course.instructor_id} />
-          {course.description && <section className="space-y-4"><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">About this course</h2><p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{course.description}</p></section>}
         </div>
         <aside className="order-first min-w-0 space-y-5 lg:order-none lg:self-start">
           <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -153,6 +152,7 @@ const CourseDetail = () => {
               </div>
             </div>
           </div>
+          {course.description && <section className="space-y-4 rounded-2xl border border-border bg-card p-6"><h2 className="text-xl font-bold tracking-tight">About this course</h2><p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{course.description}</p></section>}
         </aside>
       </main>
       <Footer />

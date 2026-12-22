@@ -98,44 +98,45 @@ const PackageCard = ({ packageType, pkg, updatePackage, togglePackage, addFeatur
   const add = () => { addFeature(packageType, newFeature); setNewFeature(''); };
 
   return (
-    <section className={`overflow-hidden rounded-lg border bg-card ${pkg.isActive ? 'border-primary/50' : 'border-border'}`}>
+    <section className={`rounded-lg border bg-card ${pkg.isActive ? 'border-primary/50' : 'border-border'}`}>
       <header className={`flex items-center justify-between border-b px-4 py-3 ${pkg.isActive ? 'border-primary/20 bg-primary/5' : 'border-border bg-muted/40'}`}>
         <h3 className="font-semibold uppercase tracking-wide text-foreground">{labels[packageType]}</h3>
         <Button type="button" variant={pkg.isActive ? 'default' : 'outline'} size="sm" onClick={() => togglePackage(packageType)}>{pkg.isActive ? 'Active' : 'Activate'}</Button>
       </header>
       {pkg.isActive ? (
         <div className="space-y-5 p-4">
-          <div>
+          <div className="group/gig-help relative">
             <Label htmlFor={`${packageType}-name`}>Package name</Label>
             <Input id={`${packageType}-name`} value={pkg.name} onChange={(e) => updatePackage(packageType, { name: e.target.value })} placeholder={`${labels[packageType]} package`} className="mt-1.5" />
-            <div className="mt-3"><GigAdvice topic="Package name" /></div>
+            <GigAdvice topic="Package name" />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            <div className="group/gig-help relative">
               <Label htmlFor={`${packageType}-price`}>Price (USD) *</Label>
               <div className="relative mt-1.5">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
                 <Input id={`${packageType}-price`} inputMode="decimal" value={pkg.price} onChange={(e) => updatePackage(packageType, { price: e.target.value.replace(/[^0-9.]/g, '') })} className="pl-7" placeholder="15" />
               </div>
+              <GigAdvice topic="Price" />
             </div>
-            <div>
+            <div className="group/gig-help relative">
               <Label htmlFor={`${packageType}-revisions`}>Revisions *</Label>
               <select id={`${packageType}-revisions`} value={pkg.revisions} onChange={(e) => updatePackage(packageType, { revisions: e.target.value })} className={`${selectClass} mt-1.5`}>
                 <option value="">Select</option>
                 {revisionOptions.map((option) => <option key={option} value={option}>{option}</option>)}
               </select>
+              <GigAdvice topic="Revisions" />
             </div>
           </div>
-          <div className="space-y-3"><GigAdvice topic="Price" /><GigAdvice topic="Revisions" /></div>
-          <div>
+          <div className="group/gig-help relative">
             <Label htmlFor={`${packageType}-delivery`}>Delivery time *</Label>
             <select id={`${packageType}-delivery`} value={pkg.deliveryTime} onChange={(e) => updatePackage(packageType, { deliveryTime: e.target.value })} className={`${selectClass} mt-1.5`}>
               <option value="">Select delivery time</option>
               {deliveryOptions.map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
-            <div className="mt-3"><GigAdvice topic="Delivery" /></div>
+            <GigAdvice topic="Delivery" />
           </div>
-          <div>
+          <div className="group/gig-help relative">
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor={`${packageType}-feature`}>What’s included *</Label>
               <span className="text-xs text-muted-foreground">{pkg.features.length}/10 · min. 3</span>
@@ -156,7 +157,7 @@ const PackageCard = ({ packageType, pkg, updatePackage, togglePackage, addFeatur
                 <Button type="button" size="icon" variant="outline" onClick={add} disabled={!newFeature.trim()} aria-label={`Add item to ${labels[packageType]}`}><Plus className="h-4 w-4" /></Button>
               </div>
             )}
-            <div className="mt-3"><GigAdvice topic="Included" /></div>
+            <GigAdvice topic="Included" />
           </div>
         </div>
       ) : (
