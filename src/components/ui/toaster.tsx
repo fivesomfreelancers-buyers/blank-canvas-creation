@@ -1,4 +1,5 @@
 import { useToast } from "@/hooks/use-toast"
+import { safeNotice } from "@/lib/safeNotice"
 import {
   Toast,
   ToastClose,
@@ -17,9 +18,9 @@ export function Toaster() {
         return (
           <Toast key={id} {...props}>
             <div className="grid gap-1">
-              {title && <ToastTitle>{title}</ToastTitle>}
+              {title && <ToastTitle>{safeNotice(title)}</ToastTitle>}
               {description && (
-                <ToastDescription>{description}</ToastDescription>
+                <ToastDescription>{safeNotice(description)}</ToastDescription>
               )}
             </div>
             {action}

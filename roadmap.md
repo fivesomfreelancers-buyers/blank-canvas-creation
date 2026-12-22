@@ -1,2 +1,3 @@
 # Current tasks
-No open tasks. Course intro limits, media checks, course preview placement and contextual gig guidance verified with mocked desktop/mobile checks; title and duration tests passed.
+- Sanitize shared toast notifications and inline error displays without changing server operations.
+- Check safe-message rules and exercise failed actions in desktop/mobile previews.
